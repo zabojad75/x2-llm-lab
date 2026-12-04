@@ -1,0 +1,10 @@
+{"model":"qwen2.5-coder:1.5b","ctx":8192,"load_s":1.30,"ptok":40,"psec":0.200506,"pps":199.50,"etok":80,"esec":0.882201,"eps":90.68}
+{"model":"qwen2.5-coder:1.5b","ctx":32768,"load_s":0.00,"ptok":40,"psec":0.015784,"pps":2534.21,"etok":80,"esec":0.845703,"eps":94.60}
+{"model":"qwen3:8b","ctx":8192,"load_s":4.05,"ptok":21,"psec":0.577988,"pps":36.33,"etok":416,"esec":19.787999,"eps":21.02}
+{"model":"qwen3:8b","ctx":32768,"load_s":0.00,"ptok":21,"psec":0.064372,"pps":326.23,"etok":493,"esec":25.302475,"eps":19.48}
+{"model":"mistral-nemo:12b","ctx":8192,"load_s":54.59,"ptok":14,"psec":4.808345,"pps":2.91,"etok":229,"esec":16.938318,"eps":13.52}
+{"model":"mistral-nemo:12b","ctx":32768,"load_s":0.02,"ptok":14,"psec":0.070201,"pps":199.43,"etok":229,"esec":17.104827,"eps":13.39}
+{"model":"gpt-oss:20b","ctx":8192,"load_s":16.68,"ptok":78,"psec":6.186975,"pps":12.61,"etok":313,"esec":39.803188,"eps":7.86}
+{"model":"gpt-oss:20b","ctx":32768,"load_s":0.01,"ptok":78,"psec":0.44402,"pps":175.67,"etok":283,"esec":36.917441,"eps":7.67}
+{"model":"qwen3-coder:30b","ctx":8192,"load_s":48.77,"ptok":19,"psec":15.6744,"pps":1.21,"etok":168,"esec":10.15314,"eps":16.55}
+{"model":"qwen3-coder:30b","ctx":32768,"load_s":0.03,"ptok":19,"psec":0.043848,"pps":433.32,"etok":217,"esec":7.219893,"eps":30.06}

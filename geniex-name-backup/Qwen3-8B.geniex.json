@@ -1,0 +1,100 @@
+{
+ "Name": "NPU/Qwen3-8B",
+ "ModelName": "qwen3_8b",
+ "ModelType": "llm",
+ "PluginId": "qairt",
+ "ModelFile": {
+  "W4A16": {
+   "Name": "part5_of_5.bin",
+   "Downloaded": true,
+   "Size": 1554554880
+  }
+ },
+ "MMProjFile": {
+  "Name": "",
+  "Downloaded": false,
+  "Size": 0
+ },
+ "TokenizerFile": {
+  "Name": "",
+  "Downloaded": false,
+  "Size": 0
+ },
+ "ExtraFiles": [
+  {
+   "Name": "part1_of_5.bin",
+   "Downloaded": true,
+   "Size": 1244921856
+  },
+  {
+   "Name": "sample_prompt.txt",
+   "Downloaded": true,
+   "Size": 160
+  },
+  {
+   "Name": "tokenizer.json",
+   "Downloaded": true,
+   "Size": 11422654
+  },
+  {
+   "Name": "htp_backend_ext_config.json",
+   "Downloaded": true,
+   "Size": 217
+  },
+  {
+   "Name": "special_tokens_map.json",
+   "Downloaded": true,
+   "Size": 610
+  },
+  {
+   "Name": "genie_config.json",
+   "Downloaded": true,
+   "Size": 1639
+  },
+  {
+   "Name": "part3_of_5.bin",
+   "Downloaded": true,
+   "Size": 919769088
+  },
+  {
+   "Name": "config.json",
+   "Downloaded": true,
+   "Size": 729
+  },
+  {
+   "Name": "metadata.json",
+   "Downloaded": true,
+   "Size": 72469
+  },
+  {
+   "Name": "merges.txt",
+   "Downloaded": true,
+   "Size": 1671853
+  },
+  {
+   "Name": "vocab.json",
+   "Downloaded": true,
+   "Size": 2776833
+  },
+  {
+   "Name": "part4_of_5.bin",
+   "Downloaded": true,
+   "Size": 919797760
+  },
+  {
+   "Name": "tokenizer_config.json",
+   "Downloaded": true,
+   "Size": 9778
+  },
+  {
+   "Name": "added_tokens.json",
+   "Downloaded": true,
+   "Size": 707
+  },
+  {
+   "Name": "part2_of_5.bin",
+   "Downloaded": true,
+   "Size": 919719936
+  }
+ ]
+}

@@ -1,0 +1,2705 @@
+{
+ "next": 2065,
+ "jobs": [
+  {
+   "id": 1965,
+   "ts": 1796284818.9290557,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284819.608001,
+   "duration": 0.68,
+   "usage": {
+    "input_tokens": 2399,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 2399
+   }
+  },
+  {
+   "id": 1966,
+   "ts": 1796284819.679952,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284820.275692,
+   "duration": 0.6,
+   "usage": {
+    "input_tokens": 2201,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 2201
+   }
+  },
+  {
+   "id": 1967,
+   "ts": 1796284820.3956027,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284820.8807182,
+   "duration": 0.49,
+   "usage": {
+    "input_tokens": 1724,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 1724
+   }
+  },
+  {
+   "id": 1968,
+   "ts": 1796284820.9202278,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284821.4893346,
+   "duration": 0.57,
+   "usage": {
+    "input_tokens": 2045,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 2045
+   }
+  },
+  {
+   "id": 1969,
+   "ts": 1796284822.2947736,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1239 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284824.3446324,
+   "duration": 2.05,
+   "started": 1796284822.2971473,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 916,
+    "total_tokens": 918,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 916,
+    "prompt_ms": 1975.8410000000001,
+    "prompt_per_token_ms": 2.1570316593886463,
+    "prompt_per_second": 463.60005688716853,
+    "predicted_n": 2,
+    "predicted_ms": 44.473,
+    "predicted_per_token_ms": 44.473,
+    "predicted_per_second": 22.485553032176828
+   }
+  },
+  {
+   "id": 1970,
+   "ts": 1796284825.1522481,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1220 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284827.229653,
+   "duration": 2.08,
+   "started": 1796284825.1560087,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 904,
+    "total_tokens": 906,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 904,
+    "prompt_ms": 1939.209,
+    "prompt_per_token_ms": 2.1451426991150444,
+    "prompt_per_second": 466.16945362774203,
+    "predicted_n": 2,
+    "predicted_ms": 43.696,
+    "predicted_per_token_ms": 43.696,
+    "predicted_per_second": 22.88538996704504
+   }
+  },
+  {
+   "id": 1971,
+   "ts": 1796284828.0347686,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1205 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284830.1126776,
+   "duration": 2.08,
+   "started": 1796284828.0359225,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 899,
+    "total_tokens": 901,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 899,
+    "prompt_ms": 1933.232,
+    "prompt_per_token_ms": 2.150424916573971,
+    "prompt_per_second": 465.0243736913107,
+    "predicted_n": 2,
+    "predicted_ms": 45.452,
+    "predicted_per_token_ms": 45.452,
+    "predicted_per_second": 22.001232068995865
+   }
+  },
+  {
+   "id": 1972,
+   "ts": 1796284830.1504743,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284830.8134234,
+   "duration": 0.66,
+   "usage": {
+    "input_tokens": 2387,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 2387
+   }
+  },
+  {
+   "id": 1973,
+   "ts": 1796284830.8253825,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284831.0364609,
+   "duration": 0.21,
+   "usage": {
+    "input_tokens": 626,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 626
+   }
+  },
+  {
+   "id": 1974,
+   "ts": 1796284832.651755,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~305 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284833.4252994,
+   "duration": 0.77,
+   "started": 1796284832.6531124,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 248,
+    "total_tokens": 250,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 248,
+    "prompt_ms": 672.845,
+    "prompt_per_token_ms": 2.713084677419355,
+    "prompt_per_second": 368.5841464230246,
+    "predicted_n": 2,
+    "predicted_ms": 43.342,
+    "predicted_per_token_ms": 43.342,
+    "predicted_per_second": 23.072308615200036
+   }
+  },
+  {
+   "id": 1975,
+   "ts": 1796284833.4278042,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~285 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284834.1744375,
+   "duration": 0.75,
+   "started": 1796284833.4571044,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 236,
+    "total_tokens": 238,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 236,
+    "prompt_ms": 637.612,
+    "prompt_per_token_ms": 2.701745762711864,
+    "prompt_per_second": 370.13105148585663,
+    "predicted_n": 2,
+    "predicted_ms": 42.624,
+    "predicted_per_token_ms": 42.624,
+    "predicted_per_second": 23.46096096096096
+   }
+  },
+  {
+   "id": 1976,
+   "ts": 1796284834.1816561,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~271 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284834.9108741,
+   "duration": 0.73,
+   "started": 1796284834.2060854,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 231,
+    "total_tokens": 233,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 231,
+    "prompt_ms": 628.222,
+    "prompt_per_token_ms": 2.7195757575757575,
+    "prompt_per_second": 367.7044102244111,
+    "predicted_n": 2,
+    "predicted_ms": 43.146,
+    "predicted_per_token_ms": 43.146,
+    "predicted_per_second": 23.177119547582627
+   }
+  },
+  {
+   "id": 1977,
+   "ts": 1796284834.935915,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284835.6177025,
+   "duration": 0.68,
+   "usage": {
+    "input_tokens": 2462,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 2462
+   }
+  },
+  {
+   "id": 1978,
+   "ts": 1796284835.6329346,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "done",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 ok",
+   "finished": 1796284835.9224544,
+   "duration": 0.29,
+   "usage": {
+    "input_tokens": 932,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 932
+   }
+  },
+  {
+   "id": 1979,
+   "ts": 1796284836.7300172,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~499 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284837.6982996,
+   "duration": 0.97,
+   "started": 1796284836.73081,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 356,
+    "total_tokens": 358,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 356,
+    "prompt_ms": 885.522,
+    "prompt_per_token_ms": 2.487421348314607,
+    "prompt_per_second": 402.0227617156886,
+    "predicted_n": 2,
+    "predicted_ms": 44.575,
+    "predicted_per_token_ms": 44.575,
+    "predicted_per_second": 22.43409983174425
+   }
+  },
+  {
+   "id": 1980,
+   "ts": 1796284837.7004356,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~480 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284838.6308358,
+   "duration": 0.93,
+   "started": 1796284837.7227843,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 344,
+    "total_tokens": 346,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 344,
+    "prompt_ms": 823.307,
+    "prompt_per_token_ms": 2.3933343023255813,
+    "prompt_per_second": 417.82712888387925,
+    "predicted_n": 2,
+    "predicted_ms": 52.314,
+    "predicted_per_token_ms": 52.314,
+    "predicted_per_second": 19.115341973467906
+   }
+  },
+  {
+   "id": 1981,
+   "ts": 1796284838.632433,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~465 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796284839.5273721,
+   "duration": 0.89,
+   "started": 1796284838.6331084,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 339,
+    "total_tokens": 341,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 339,
+    "prompt_ms": 817.998,
+    "prompt_per_token_ms": 2.4129734513274337,
+    "prompt_per_second": 414.4264411404429,
+    "predicted_n": 2,
+    "predicted_ms": 44.314,
+    "predicted_per_token_ms": 44.314,
+    "predicted_per_second": 22.566231890598907
+   }
+  },
+  {
+   "id": 1982,
+   "ts": 1796284839.606224,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~1366 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284851.1781473,
+   "duration": 11.57,
+   "usage": {
+    "completion_tokens": 18,
+    "prompt_tokens": 71,
+    "total_tokens": 89,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 71,
+    "prompt_ms": 74.868,
+    "prompt_per_second": 948.3357375647806,
+    "predicted_n": 18,
+    "predicted_ms": 879.229,
+    "predicted_per_second": 20.472482140602732
+   }
+  },
+  {
+   "id": 1983,
+   "ts": 1796284851.1924646,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~2671 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284854.1052163,
+   "duration": 2.91,
+   "usage": {
+    "completion_tokens": 33,
+    "prompt_tokens": 1616,
+    "total_tokens": 1649,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 1616,
+    "prompt_ms": 1087.123,
+    "prompt_per_second": 1486.4923288349155,
+    "predicted_n": 33,
+    "predicted_ms": 1717.779,
+    "predicted_per_second": 19.21085308412782
+   }
+  },
+  {
+   "id": 1984,
+   "ts": 1796284854.2244022,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~1492 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284855.7148888,
+   "duration": 1.49,
+   "usage": {
+    "completion_tokens": 26,
+    "prompt_tokens": 206,
+    "total_tokens": 232,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 206,
+    "prompt_ms": 148.895,
+    "prompt_per_second": 1383.525303065919,
+    "predicted_n": 26,
+    "predicted_ms": 1299.296,
+    "predicted_per_second": 20.01083663768687
+   }
+  },
+  {
+   "id": 1985,
+   "ts": 1796284855.755188,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~1647 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284857.5299602,
+   "duration": 1.77,
+   "usage": {
+    "completion_tokens": 28,
+    "prompt_tokens": 392,
+    "total_tokens": 420,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 392,
+    "prompt_ms": 316.125,
+    "prompt_per_second": 1240.0158165282721,
+    "predicted_n": 28,
+    "predicted_ms": 1417.505,
+    "predicted_per_second": 19.753016744209013
+   }
+  },
+  {
+   "id": 1986,
+   "ts": 1796284857.6418667,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~2720 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284860.197519,
+   "duration": 2.56,
+   "usage": {
+    "completion_tokens": 28,
+    "prompt_tokens": 1571,
+    "total_tokens": 1599,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 1571,
+    "prompt_ms": 1075.478,
+    "prompt_per_second": 1460.7458265069115,
+    "predicted_n": 28,
+    "predicted_ms": 1433.207,
+    "predicted_per_second": 19.536605668267043
+   }
+  },
+  {
+   "id": 1987,
+   "ts": 1796284860.2162197,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~2745 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284862.9842958,
+   "duration": 2.77,
+   "usage": {
+    "completion_tokens": 33,
+    "prompt_tokens": 1526,
+    "total_tokens": 1559,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 1526,
+    "prompt_ms": 1023.29,
+    "prompt_per_second": 1491.268359897976,
+    "predicted_n": 33,
+    "predicted_ms": 1700.838,
+    "predicted_per_second": 19.402200562311048
+   }
+  },
+  {
+   "id": 1988,
+   "ts": 1796284863.011185,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~1353 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284864.1522703,
+   "duration": 1.14,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 65,
+    "total_tokens": 86,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 65,
+    "prompt_ms": 70.548,
+    "prompt_per_second": 921.3585076827125,
+    "predicted_n": 21,
+    "predicted_ms": 1032.287,
+    "predicted_per_second": 20.34317975524249
+   }
+  },
+  {
+   "id": 1989,
+   "ts": 1796284864.1959562,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "done",
+   "detail": "~2000 tok \u00b7 python \u00b7 ok",
+   "finished": 1796284865.9078505,
+   "duration": 1.71,
+   "usage": {
+    "completion_tokens": 22,
+    "prompt_tokens": 884,
+    "total_tokens": 906,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "timings": {
+    "prompt_n": 884,
+    "prompt_ms": 556.331,
+    "prompt_per_second": 1588.9820987865137,
+    "predicted_n": 22,
+    "predicted_ms": 1118.531,
+    "predicted_per_second": 19.66865469084004
+   }
+  },
+  {
+   "id": 1990,
+   "ts": 1796376011.7532496,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1421 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796376014.5159764,
+   "duration": 2.76,
+   "started": 1796376011.7664337,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 13,
+    "prompt_tokens": 301,
+    "total_tokens": 314,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 301,
+    "prompt_ms": 1444.0140000000001,
+    "prompt_per_token_ms": 4.797388704318937,
+    "prompt_per_second": 208.44673251090362,
+    "predicted_n": 13,
+    "predicted_ms": 1277.238,
+    "predicted_per_token_ms": 106.43650000000001,
+    "predicted_per_second": 9.395273238033944
+   }
+  },
+  {
+   "id": 1991,
+   "ts": 1796376011.9188783,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1182 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796376021.2474794,
+   "duration": 9.33,
+   "started": 1796376015.3238666,
+   "wait": 2.6,
+   "usage": {
+    "completion_tokens": 34,
+    "prompt_tokens": 499,
+    "total_tokens": 533,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 499,
+    "prompt_ms": 2360.199,
+    "prompt_per_token_ms": 4.729857715430862,
+    "prompt_per_second": 211.42285036134663,
+    "predicted_n": 34,
+    "predicted_ms": 3540.166,
+    "predicted_per_token_ms": 107.27775757575758,
+    "predicted_per_second": 9.321596783879626
+   }
+  },
+  {
+   "id": 1992,
+   "ts": 1796376022.119933,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~17706 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796376396.2850893,
+   "duration": 374.17,
+   "started": 1796376022.1229591,
+   "wait": 0.0
+  },
+  {
+   "id": 1993,
+   "ts": 1796376397.1476297,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1489 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796376417.2801938,
+   "duration": 20.13,
+   "started": 1796376397.149597,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 140,
+    "prompt_tokens": 750,
+    "total_tokens": 890,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 750,
+    "prompt_ms": 3525.568,
+    "prompt_per_token_ms": 4.700757333333334,
+    "prompt_per_second": 212.7316789805217,
+    "predicted_n": 140,
+    "predicted_ms": 15072.989,
+    "predicted_per_token_ms": 108.43876978417266,
+    "predicted_per_second": 9.22179403169471
+   }
+  },
+  {
+   "id": 1994,
+   "ts": 1796376418.1062322,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1860 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796376427.487605,
+   "duration": 9.38,
+   "started": 1796376418.1130183,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 28,
+    "prompt_tokens": 1270,
+    "total_tokens": 1298,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1270,
+    "prompt_ms": 6222.84,
+    "prompt_per_token_ms": 4.899874015748032,
+    "prompt_per_second": 204.08687994549112,
+    "predicted_n": 28,
+    "predicted_ms": 3125.939,
+    "predicted_per_token_ms": 115.77551851851851,
+    "predicted_per_second": 8.63740463265598
+   }
+  },
+  {
+   "id": 1995,
+   "ts": 1796377783.8213995,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796378726.25954,
+   "duration": 942.44
+  },
+  {
+   "id": 1996,
+   "ts": 1796377844.709342,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1362 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377847.47724,
+   "duration": 2.77,
+   "started": 1796377844.7724926,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1217,
+    "total_tokens": 1219,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1217,
+    "prompt_ms": 2610.4900000000002,
+    "prompt_per_token_ms": 2.1450205423171735,
+    "prompt_per_second": 466.1960015169565,
+    "predicted_n": 2,
+    "predicted_ms": 45.254,
+    "predicted_per_token_ms": 45.254,
+    "predicted_per_second": 22.097494144164052
+   }
+  },
+  {
+   "id": 1997,
+   "ts": 1796377848.3585114,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1343 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377851.0547705,
+   "duration": 2.7,
+   "started": 1796377848.3621104,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1205,
+    "total_tokens": 1207,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1205,
+    "prompt_ms": 2616.525,
+    "prompt_per_token_ms": 2.171390041493776,
+    "prompt_per_second": 460.5344875359494,
+    "predicted_n": 2,
+    "predicted_ms": 45.274,
+    "predicted_per_token_ms": 45.274,
+    "predicted_per_second": 22.087732473384282
+   }
+  },
+  {
+   "id": 1998,
+   "ts": 1796377851.864096,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1328 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377854.5502203,
+   "duration": 2.69,
+   "started": 1796377851.868969,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1200,
+    "total_tokens": 1202,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1200,
+    "prompt_ms": 2608.002,
+    "prompt_per_token_ms": 2.173335,
+    "prompt_per_second": 460.12234653194287,
+    "predicted_n": 2,
+    "predicted_ms": 43.983000000000004,
+    "predicted_per_token_ms": 43.983000000000004,
+    "predicted_per_second": 22.736057112975466
+   }
+  },
+  {
+   "id": 1999,
+   "ts": 1796377854.593124,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796378797.0201337,
+   "duration": 942.43
+  },
+  {
+   "id": 2000,
+   "ts": 1796377915.4814734,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1362 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377918.225037,
+   "duration": 2.74,
+   "started": 1796377915.4864364,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1216,
+    "total_tokens": 1218,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1216,
+    "prompt_ms": 2669.795,
+    "prompt_per_token_ms": 2.1955550986842107,
+    "prompt_per_second": 455.4656818220125,
+    "predicted_n": 2,
+    "predicted_ms": 44.352000000000004,
+    "predicted_per_token_ms": 44.352000000000004,
+    "predicted_per_second": 22.546897546897544
+   }
+  },
+  {
+   "id": 2001,
+   "ts": 1796377919.0642817,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1343 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377921.7741244,
+   "duration": 2.71,
+   "started": 1796377919.068313,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1204,
+    "total_tokens": 1206,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1204,
+    "prompt_ms": 2594.4900000000002,
+    "prompt_per_token_ms": 2.1548920265780733,
+    "prompt_per_second": 464.06037410049754,
+    "predicted_n": 2,
+    "predicted_ms": 45.426,
+    "predicted_per_token_ms": 45.426,
+    "predicted_per_second": 22.013824681900232
+   }
+  },
+  {
+   "id": 2002,
+   "ts": 1796377922.5856326,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1328 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377925.2459474,
+   "duration": 2.66,
+   "started": 1796377922.5864732,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1199,
+    "total_tokens": 1201,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1199,
+    "prompt_ms": 2593.024,
+    "prompt_per_token_ms": 2.162655546288574,
+    "prompt_per_second": 462.39448612893676,
+    "predicted_n": 2,
+    "predicted_ms": 45.196,
+    "predicted_per_token_ms": 45.196,
+    "predicted_per_second": 22.125851845296044
+   }
+  },
+  {
+   "id": 2003,
+   "ts": 1796377925.2741442,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796378867.7090335,
+   "duration": 942.43
+  },
+  {
+   "id": 2004,
+   "ts": 1796377986.1044347,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1129 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377988.522796,
+   "duration": 2.42,
+   "started": 1796377986.1064143,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1039,
+    "total_tokens": 1041,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1039,
+    "prompt_ms": 2340.3450000000003,
+    "prompt_per_token_ms": 2.252497593840231,
+    "prompt_per_second": 443.95163960869013,
+    "predicted_n": 2,
+    "predicted_ms": 46.604,
+    "predicted_per_token_ms": 46.604,
+    "predicted_per_second": 21.45738563213458
+   }
+  },
+  {
+   "id": 2005,
+   "ts": 1796377989.3280365,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1109 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377991.6236265,
+   "duration": 2.3,
+   "started": 1796377989.3298194,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1027,
+    "total_tokens": 1029,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1027,
+    "prompt_ms": 2222.863,
+    "prompt_per_token_ms": 2.164423563777994,
+    "prompt_per_second": 462.0167774622188,
+    "predicted_n": 2,
+    "predicted_ms": 46.967,
+    "predicted_per_token_ms": 46.967,
+    "predicted_per_second": 21.2915451274299
+   }
+  },
+  {
+   "id": 2006,
+   "ts": 1796377992.4288054,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1095 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796377994.7998092,
+   "duration": 2.37,
+   "started": 1796377992.4297764,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1022,
+    "total_tokens": 1024,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1022,
+    "prompt_ms": 2303.701,
+    "prompt_per_token_ms": 2.2541105675146773,
+    "prompt_per_second": 443.63396117812164,
+    "predicted_n": 2,
+    "predicted_ms": 46.618,
+    "predicted_per_token_ms": 46.618,
+    "predicted_per_second": 21.450941696340468
+   }
+  },
+  {
+   "id": 2007,
+   "ts": 1796377994.8086283,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796378937.1740348,
+   "duration": 942.37
+  },
+  {
+   "id": 2008,
+   "ts": 1796378055.6856346,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1418 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378058.2349267,
+   "duration": 2.55,
+   "started": 1796378055.6911764,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1131,
+    "total_tokens": 1133,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1131,
+    "prompt_ms": 2478.5460000000003,
+    "prompt_per_token_ms": 2.1914641909814327,
+    "prompt_per_second": 456.315920705123,
+    "predicted_n": 2,
+    "predicted_ms": 44.906,
+    "predicted_per_token_ms": 44.906,
+    "predicted_per_second": 22.268739143989666
+   }
+  },
+  {
+   "id": 2009,
+   "ts": 1796378059.0442224,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1398 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378061.5492408,
+   "duration": 2.51,
+   "started": 1796378059.0458739,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1119,
+    "total_tokens": 1121,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1119,
+    "prompt_ms": 2435.761,
+    "prompt_per_token_ms": 2.176730116175156,
+    "prompt_per_second": 459.4046788662763,
+    "predicted_n": 2,
+    "predicted_ms": 45.563,
+    "predicted_per_token_ms": 45.563,
+    "predicted_per_second": 21.94763294778658
+   }
+  },
+  {
+   "id": 2010,
+   "ts": 1796378062.3551214,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1384 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378064.8385844,
+   "duration": 2.48,
+   "started": 1796378062.3568113,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1114,
+    "total_tokens": 1116,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1114,
+    "prompt_ms": 2409.324,
+    "prompt_per_token_ms": 2.1627684021543985,
+    "prompt_per_second": 462.37035782651066,
+    "predicted_n": 2,
+    "predicted_ms": 44.903,
+    "predicted_per_token_ms": 44.903,
+    "predicted_per_second": 22.270226933612456
+   }
+  },
+  {
+   "id": 2011,
+   "ts": 1796378064.8590198,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379007.2859936,
+   "duration": 942.43
+  },
+  {
+   "id": 2012,
+   "ts": 1796378125.6679802,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1440 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378128.6591659,
+   "duration": 2.99,
+   "started": 1796378125.6713347,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1358,
+    "total_tokens": 1360,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1358,
+    "prompt_ms": 2914.312,
+    "prompt_per_token_ms": 2.1460324005891014,
+    "prompt_per_second": 465.97618923437165,
+    "predicted_n": 2,
+    "predicted_ms": 44.775,
+    "predicted_per_token_ms": 44.775,
+    "predicted_per_second": 22.33389168062535
+   }
+  },
+  {
+   "id": 2013,
+   "ts": 1796378129.4632585,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1421 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378132.4668124,
+   "duration": 3.0,
+   "started": 1796378129.4649336,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1346,
+    "total_tokens": 1348,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1346,
+    "prompt_ms": 2927.889,
+    "prompt_per_token_ms": 2.1752518573551263,
+    "prompt_per_second": 459.71688134352087,
+    "predicted_n": 2,
+    "predicted_ms": 44.112,
+    "predicted_per_token_ms": 44.112,
+    "predicted_per_second": 22.669568371418208
+   }
+  },
+  {
+   "id": 2014,
+   "ts": 1796378133.2714965,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1406 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378136.226335,
+   "duration": 2.95,
+   "started": 1796378133.2733064,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1341,
+    "total_tokens": 1343,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1341,
+    "prompt_ms": 2878.184,
+    "prompt_per_token_ms": 2.1462967934377333,
+    "prompt_per_second": 465.9187876800093,
+    "predicted_n": 2,
+    "predicted_ms": 46.133,
+    "predicted_per_token_ms": 46.133,
+    "predicted_per_second": 21.67645719983526
+   }
+  },
+  {
+   "id": 2015,
+   "ts": 1796378136.2336972,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379078.6678388,
+   "duration": 942.43
+  },
+  {
+   "id": 2016,
+   "ts": 1796378197.077648,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1347 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378199.3713553,
+   "duration": 2.29,
+   "started": 1796378197.0804825,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1044,
+    "total_tokens": 1046,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1044,
+    "prompt_ms": 2216.358,
+    "prompt_per_token_ms": 2.1229482758620692,
+    "prompt_per_second": 471.04303546629194,
+    "predicted_n": 2,
+    "predicted_ms": 44.211,
+    "predicted_per_token_ms": 44.211,
+    "predicted_per_second": 22.61880527470539
+   }
+  },
+  {
+   "id": 2017,
+   "ts": 1796378200.181641,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1327 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378202.4404979,
+   "duration": 2.26,
+   "started": 1796378200.1823797,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1032,
+    "total_tokens": 1034,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1032,
+    "prompt_ms": 2193.0860000000002,
+    "prompt_per_token_ms": 2.1250833333333334,
+    "prompt_per_second": 470.569781577193,
+    "predicted_n": 2,
+    "predicted_ms": 44.49,
+    "predicted_per_token_ms": 44.49,
+    "predicted_per_second": 22.47696111485727
+   }
+  },
+  {
+   "id": 2018,
+   "ts": 1796378203.2459464,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1313 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378205.5035858,
+   "duration": 2.26,
+   "started": 1796378203.2475696,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1027,
+    "total_tokens": 1029,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1027,
+    "prompt_ms": 2186.329,
+    "prompt_per_token_ms": 2.128850048685492,
+    "prompt_per_second": 469.7371713040443,
+    "predicted_n": 2,
+    "predicted_ms": 44.049,
+    "predicted_per_token_ms": 44.049,
+    "predicted_per_second": 22.701990964607596
+   }
+  },
+  {
+   "id": 2019,
+   "ts": 1796378205.514125,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379147.94543,
+   "duration": 942.43
+  },
+  {
+   "id": 2020,
+   "ts": 1796378266.3916173,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1218 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378269.0008745,
+   "duration": 2.61,
+   "started": 1796378266.3929293,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1151,
+    "total_tokens": 1153,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1151,
+    "prompt_ms": 2540.329,
+    "prompt_per_token_ms": 2.207062554300608,
+    "prompt_per_second": 453.09091853850424,
+    "predicted_n": 2,
+    "predicted_ms": 45.579,
+    "predicted_per_token_ms": 45.579,
+    "predicted_per_second": 21.939928475833167
+   }
+  },
+  {
+   "id": 2021,
+   "ts": 1796378269.8127534,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1198 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378272.372473,
+   "duration": 2.56,
+   "started": 1796378269.8135538,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1139,
+    "total_tokens": 1141,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1139,
+    "prompt_ms": 2493.332,
+    "prompt_per_token_ms": 2.1890535557506583,
+    "prompt_per_second": 456.8184261061102,
+    "predicted_n": 2,
+    "predicted_ms": 44.263,
+    "predicted_per_token_ms": 44.263,
+    "predicted_per_second": 22.592232790366673
+   }
+  },
+  {
+   "id": 2022,
+   "ts": 1796378273.1775131,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1184 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378275.728139,
+   "duration": 2.55,
+   "started": 1796378273.1782618,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1134,
+    "total_tokens": 1136,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1134,
+    "prompt_ms": 2477.4990000000003,
+    "prompt_per_token_ms": 2.1847433862433863,
+    "prompt_per_second": 457.719660028117,
+    "predicted_n": 2,
+    "predicted_ms": 45.381,
+    "predicted_per_token_ms": 45.381,
+    "predicted_per_second": 22.035653687666645
+   }
+  },
+  {
+   "id": 2023,
+   "ts": 1796378275.7446465,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379218.1739173,
+   "duration": 942.43
+  },
+  {
+   "id": 2024,
+   "ts": 1796378336.6362793,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1344 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378338.9450731,
+   "duration": 2.31,
+   "started": 1796378336.6391294,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1044,
+    "total_tokens": 1046,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1044,
+    "prompt_ms": 2238.09,
+    "prompt_per_token_ms": 2.1437643678160923,
+    "prompt_per_second": 466.4691768427543,
+    "predicted_n": 2,
+    "predicted_ms": 46.76,
+    "predicted_per_token_ms": 46.76,
+    "predicted_per_second": 21.3857998289136
+   }
+  },
+  {
+   "id": 2025,
+   "ts": 1796378339.7630486,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1324 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378342.0639634,
+   "duration": 2.3,
+   "started": 1796378339.7646978,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1032,
+    "total_tokens": 1034,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1032,
+    "prompt_ms": 2232.922,
+    "prompt_per_token_ms": 2.1636841085271317,
+    "prompt_per_second": 462.17467515658853,
+    "predicted_n": 2,
+    "predicted_ms": 43.852000000000004,
+    "predicted_per_token_ms": 43.852000000000004,
+    "predicted_per_second": 22.80397701359117
+   }
+  },
+  {
+   "id": 2026,
+   "ts": 1796378342.870994,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1310 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378345.1552722,
+   "duration": 2.28,
+   "started": 1796378342.8726976,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1027,
+    "total_tokens": 1029,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1027,
+    "prompt_ms": 2207.89,
+    "prompt_per_token_ms": 2.1498442064264847,
+    "prompt_per_second": 465.1499848271427,
+    "predicted_n": 2,
+    "predicted_ms": 44.453,
+    "predicted_per_token_ms": 44.453,
+    "predicted_per_second": 22.495669583605153
+   }
+  },
+  {
+   "id": 2027,
+   "ts": 1796378345.164801,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379287.552222,
+   "duration": 942.39
+  },
+  {
+   "id": 2028,
+   "ts": 1796378406.0319562,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~563 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378407.2910442,
+   "duration": 1.26,
+   "started": 1796378406.0375721,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 476,
+    "total_tokens": 478,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 476,
+    "prompt_ms": 1121.931,
+    "prompt_per_token_ms": 2.356997899159664,
+    "prompt_per_second": 424.26851562172715,
+    "predicted_n": 2,
+    "predicted_ms": 46.426,
+    "predicted_per_token_ms": 46.426,
+    "predicted_per_second": 21.539654503941755
+   }
+  },
+  {
+   "id": 2029,
+   "ts": 1796378407.2982204,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~543 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378408.4561422,
+   "duration": 1.16,
+   "started": 1796378407.3021243,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 464,
+    "total_tokens": 466,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 464,
+    "prompt_ms": 1056.336,
+    "prompt_per_token_ms": 2.276586206896552,
+    "prompt_per_second": 439.2541767013526,
+    "predicted_n": 2,
+    "predicted_ms": 45.298,
+    "predicted_per_token_ms": 45.298,
+    "predicted_per_second": 22.076029846792352
+   }
+  },
+  {
+   "id": 2030,
+   "ts": 1796378409.2711763,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~529 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378410.4929082,
+   "duration": 1.22,
+   "started": 1796378409.276228,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 459,
+    "total_tokens": 461,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 459,
+    "prompt_ms": 1086.713,
+    "prompt_per_token_ms": 2.367566448801743,
+    "prompt_per_second": 422.37462881183905,
+    "predicted_n": 2,
+    "predicted_ms": 45.653,
+    "predicted_per_token_ms": 45.653,
+    "predicted_per_second": 21.904365540052133
+   }
+  },
+  {
+   "id": 2031,
+   "ts": 1796378410.566287,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379353.0005653,
+   "duration": 942.43
+  },
+  {
+   "id": 2032,
+   "ts": 1796378471.448405,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~459 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378472.7420104,
+   "duration": 1.29,
+   "started": 1796378471.4532335,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 472,
+    "total_tokens": 474,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 472,
+    "prompt_ms": 1114.328,
+    "prompt_per_token_ms": 2.360864406779661,
+    "prompt_per_second": 423.5736695120288,
+    "predicted_n": 2,
+    "predicted_ms": 45.107,
+    "predicted_per_token_ms": 45.107,
+    "predicted_per_second": 22.16950805861618
+   }
+  },
+  {
+   "id": 2033,
+   "ts": 1796378472.750205,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~440 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378473.9912949,
+   "duration": 1.24,
+   "started": 1796378472.75438,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 460,
+    "total_tokens": 462,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 460,
+    "prompt_ms": 1051.498,
+    "prompt_per_token_ms": 2.2858652173913043,
+    "prompt_per_second": 437.4711126412033,
+    "predicted_n": 2,
+    "predicted_ms": 46.608000000000004,
+    "predicted_per_token_ms": 46.608000000000004,
+    "predicted_per_second": 21.455544112598695
+   }
+  },
+  {
+   "id": 2034,
+   "ts": 1796378474.8706436,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~425 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378476.1427908,
+   "duration": 1.27,
+   "started": 1796378474.8754914,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 455,
+    "total_tokens": 457,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 455,
+    "prompt_ms": 1077.613,
+    "prompt_per_token_ms": 2.36838021978022,
+    "prompt_per_second": 422.2295016856701,
+    "predicted_n": 2,
+    "predicted_ms": 45.384,
+    "predicted_per_token_ms": 45.384,
+    "predicted_per_second": 22.03419707385863
+   }
+  },
+  {
+   "id": 2035,
+   "ts": 1796378476.1960876,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379418.629341,
+   "duration": 942.43
+  },
+  {
+   "id": 2036,
+   "ts": 1796378579.3782036,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1375 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378582.498313,
+   "duration": 3.12,
+   "started": 1796378579.383982,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1392,
+    "total_tokens": 1394,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1392,
+    "prompt_ms": 3053.483,
+    "prompt_per_token_ms": 2.1935941091954025,
+    "prompt_per_second": 455.8728507740177,
+    "predicted_n": 2,
+    "predicted_ms": 44.597,
+    "predicted_per_token_ms": 44.597,
+    "predicted_per_second": 22.423032939435387
+   }
+  },
+  {
+   "id": 2037,
+   "ts": 1796378583.30533,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1355 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378586.3522048,
+   "duration": 3.05,
+   "started": 1796378583.3070753,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1380,
+    "total_tokens": 1382,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1380,
+    "prompt_ms": 2972.896,
+    "prompt_per_token_ms": 2.154272463768116,
+    "prompt_per_second": 464.19383658224166,
+    "predicted_n": 2,
+    "predicted_ms": 44.804,
+    "predicted_per_token_ms": 44.804,
+    "predicted_per_second": 22.31943576466387
+   }
+  },
+  {
+   "id": 2038,
+   "ts": 1796378587.1586738,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1341 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378590.2141774,
+   "duration": 3.06,
+   "started": 1796378587.1631422,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1375,
+    "total_tokens": 1377,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1375,
+    "prompt_ms": 2972.977,
+    "prompt_per_token_ms": 2.162165090909091,
+    "prompt_per_second": 462.4993735235759,
+    "predicted_n": 2,
+    "predicted_ms": 45.89,
+    "predicted_per_token_ms": 45.89,
+    "predicted_per_second": 21.791239921551536
+   }
+  },
+  {
+   "id": 2039,
+   "ts": 1796378590.2306163,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379490.3386328,
+   "duration": 900.11
+  },
+  {
+   "id": 2040,
+   "ts": 1796378651.0352983,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~700 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378652.5580785,
+   "duration": 1.52,
+   "started": 1796378651.0414379,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 613,
+    "total_tokens": 615,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 613,
+    "prompt_ms": 1436.439,
+    "prompt_per_token_ms": 2.343293637846656,
+    "prompt_per_second": 426.74976104101876,
+    "predicted_n": 2,
+    "predicted_ms": 46.732,
+    "predicted_per_token_ms": 46.732,
+    "predicted_per_second": 21.398613369853635
+   }
+  },
+  {
+   "id": 2041,
+   "ts": 1796378652.5597293,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~680 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378653.9741278,
+   "duration": 1.41,
+   "started": 1796378652.560369,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 601,
+    "total_tokens": 603,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 601,
+    "prompt_ms": 1349.542,
+    "prompt_per_token_ms": 2.245494176372712,
+    "prompt_per_second": 445.3362696381439,
+    "predicted_n": 2,
+    "predicted_ms": 44.618,
+    "predicted_per_token_ms": 44.618,
+    "predicted_per_second": 22.412479268456675
+   }
+  },
+  {
+   "id": 2042,
+   "ts": 1796378654.7784827,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~666 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378656.1803756,
+   "duration": 1.4,
+   "started": 1796378654.7799265,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 596,
+    "total_tokens": 598,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 596,
+    "prompt_ms": 1335.893,
+    "prompt_per_token_ms": 2.241431208053691,
+    "prompt_per_second": 446.14351598518743,
+    "predicted_n": 2,
+    "predicted_ms": 42.998,
+    "predicted_per_token_ms": 42.998,
+    "predicted_per_second": 23.256895669566028
+   }
+  },
+  {
+   "id": 2043,
+   "ts": 1796378656.1947854,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379556.304468,
+   "duration": 900.11
+  },
+  {
+   "id": 2044,
+   "ts": 1796378717.0542285,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~244 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378717.7518806,
+   "duration": 0.7,
+   "started": 1796378717.0550997,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 199,
+    "total_tokens": 201,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 199,
+    "prompt_ms": 616.885,
+    "prompt_per_token_ms": 3.099924623115578,
+    "prompt_per_second": 322.5884889404022,
+    "predicted_n": 2,
+    "predicted_ms": 43.198,
+    "predicted_per_token_ms": 43.198,
+    "predicted_per_second": 23.149219871290338
+   }
+  },
+  {
+   "id": 2045,
+   "ts": 1796378717.7541974,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~224 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378718.3984125,
+   "duration": 0.64,
+   "started": 1796378717.7550285,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 187,
+    "total_tokens": 189,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 187,
+    "prompt_ms": 582.2620000000001,
+    "prompt_per_token_ms": 3.1137005347593587,
+    "prompt_per_second": 321.16126417317287,
+    "predicted_n": 2,
+    "predicted_ms": 42.269,
+    "predicted_per_token_ms": 42.269,
+    "predicted_per_second": 23.657999952684
+   }
+  },
+  {
+   "id": 2046,
+   "ts": 1796378718.4000905,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~210 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378719.0431342,
+   "duration": 0.64,
+   "started": 1796378718.400772,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 182,
+    "total_tokens": 184,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 182,
+    "prompt_ms": 562.217,
+    "prompt_per_token_ms": 3.0891043956043953,
+    "prompt_per_second": 323.71842189048004,
+    "predicted_n": 2,
+    "predicted_ms": 43.04,
+    "predicted_per_token_ms": 43.04,
+    "predicted_per_second": 23.234200743494423
+   }
+  },
+  {
+   "id": 2047,
+   "ts": 1796378719.0506682,
+   "model": "LiquidAI/d1-2B-GGUF:Q4_0",
+   "decision": "NPU-decide",
+   "status": "error",
+   "detail": "\u00b7 3 question(s) \u00b7 python \u00b7 backend timeout",
+   "finished": 1796379619.0859854,
+   "duration": 900.04
+  },
+  {
+   "id": 2048,
+   "ts": 1796378779.934897,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1432 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378782.813655,
+   "duration": 2.88,
+   "started": 1796378779.93657,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1273,
+    "total_tokens": 1275,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1273,
+    "prompt_ms": 2808.347,
+    "prompt_per_token_ms": 2.206085624509034,
+    "prompt_per_second": 453.2915626167279,
+    "predicted_n": 2,
+    "predicted_ms": 45.274,
+    "predicted_per_token_ms": 45.274,
+    "predicted_per_second": 22.087732473384282
+   }
+  },
+  {
+   "id": 2049,
+   "ts": 1796378783.6207442,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1412 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378786.4634984,
+   "duration": 2.84,
+   "started": 1796378783.622044,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1261,
+    "total_tokens": 1263,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1261,
+    "prompt_ms": 2763.122,
+    "prompt_per_token_ms": 2.1912149088025377,
+    "prompt_per_second": 456.36783319737606,
+    "predicted_n": 2,
+    "predicted_ms": 47.098,
+    "predicted_per_token_ms": 47.098,
+    "predicted_per_second": 21.232324090194915
+   }
+  },
+  {
+   "id": 2050,
+   "ts": 1796378787.2684805,
+   "model": "tev1-4b",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1398 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796378790.1593852,
+   "duration": 2.89,
+   "started": 1796378787.2693007,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 1256,
+    "total_tokens": 1258,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1256,
+    "prompt_ms": 2810.654,
+    "prompt_per_token_ms": 2.237781847133758,
+    "prompt_per_second": 446.8710840964416,
+    "predicted_n": 2,
+    "predicted_ms": 48.313,
+    "predicted_per_token_ms": 48.313,
+    "predicted_per_second": 20.698362759505724
+   }
+  },
+  {
+   "id": 2051,
+   "ts": 1796378790.4748404,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "error",
+   "detail": "~1765 tok \u00b7 python \u00b7 backend HTTP 500",
+   "finished": 1796378805.8220742,
+   "duration": 15.35
+  },
+  {
+   "id": 2052,
+   "ts": 1796378805.8879964,
+   "model": "NPU/Qwen3-8B:W4A16",
+   "decision": "NPU",
+   "status": "error",
+   "detail": "~2780 tok \u00b7 python \u00b7 backend HTTP 500",
+   "finished": 1796378805.955476,
+   "duration": 0.07
+  },
+  {
+   "id": 2053,
+   "ts": 1796379165.1012955,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1684 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796379169.2804406,
+   "duration": 4.18,
+   "started": 1796379165.1052754,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 15,
+    "prompt_tokens": 548,
+    "total_tokens": 563,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 548,
+    "prompt_ms": 2676.216,
+    "prompt_per_token_ms": 4.883605839416059,
+    "prompt_per_second": 204.76673033865728,
+    "predicted_n": 15,
+    "predicted_ms": 1477.77,
+    "predicted_per_token_ms": 105.55499999999999,
+    "predicted_per_second": 9.473734072284591
+   }
+  },
+  {
+   "id": 2054,
+   "ts": 1796379165.1768363,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~784 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796379209.0513754,
+   "duration": 43.87,
+   "started": 1796379170.0853803,
+   "wait": 4.1,
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 267,
+    "prompt_ms": 1241.354,
+    "prompt_per_token_ms": 4.649265917602996,
+    "prompt_per_second": 215.08771873293193,
+    "predicted_n": 371,
+    "predicted_ms": 37690.752,
+    "predicted_per_token_ms": 101.8668972972973,
+    "predicted_per_second": 9.816731701187601
+   },
+   "sse_events": 372
+  },
+  {
+   "id": 2055,
+   "ts": 1796379209.9057236,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1697 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796379235.2463136,
+   "duration": 25.34,
+   "started": 1796379209.9067793,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 191,
+    "prompt_tokens": 969,
+    "total_tokens": 1160,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 969,
+    "prompt_ms": 4513.912,
+    "prompt_per_token_ms": 4.658319917440661,
+    "prompt_per_second": 214.6696701220582,
+    "predicted_n": 191,
+    "predicted_ms": 20801.89,
+    "predicted_per_token_ms": 109.48363157894737,
+    "predicted_per_second": 9.133785439688413
+   }
+  },
+  {
+   "id": 2056,
+   "ts": 1796379236.0627604,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1417 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796379242.3117118,
+   "duration": 6.25,
+   "started": 1796379236.0641186,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 24,
+    "prompt_tokens": 828,
+    "total_tokens": 852,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 828,
+    "prompt_ms": 3737.926,
+    "prompt_per_token_ms": 4.514403381642512,
+    "prompt_per_second": 221.51321347720634,
+    "predicted_n": 24,
+    "predicted_ms": 2460.1240000000003,
+    "predicted_per_token_ms": 106.96191304347828,
+    "predicted_per_second": 9.349122239366794
+   }
+  },
+  {
+   "id": 2057,
+   "ts": 1796379383.8445685,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1342 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796379443.8546865,
+   "duration": 60.01,
+   "started": 1796379383.8464825,
+   "wait": 0.0,
+   "timings": {
+    "cache_n": 637,
+    "prompt_n": 205,
+    "prompt_ms": 1177.095,
+    "prompt_per_token_ms": 5.741926829268293,
+    "prompt_per_second": 174.15756587191348,
+    "predicted_n": 492,
+    "predicted_ms": 58783.294,
+    "predicted_per_token_ms": 119.72157637474542,
+    "predicted_per_second": 8.352713272583873,
+    "draft_n": 64,
+    "draft_n_accepted": 7
+   },
+   "sse_events": 493
+  },
+  {
+   "id": 2058,
+   "ts": 1796379444.7264013,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~2318 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796379468.1406574,
+   "duration": 23.41,
+   "started": 1796379444.7271776,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 195,
+    "prompt_tokens": 1590,
+    "total_tokens": 1785,
+    "prompt_tokens_details": {
+     "cached_tokens": 958
+    }
+   },
+   "timings": {
+    "cache_n": 958,
+    "prompt_n": 632,
+    "prompt_ms": 3529.1,
+    "prompt_per_token_ms": 5.584018987341772,
+    "prompt_per_second": 179.08248561956307,
+    "predicted_n": 195,
+    "predicted_ms": 19815.066,
+    "predicted_per_token_ms": 102.13951546391752,
+    "predicted_per_second": 9.790530094625979
+   }
+  },
+  {
+   "id": 2059,
+   "ts": 1796380715.7610385,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~1908 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796380778.1486895,
+   "duration": 62.39,
+   "started": 1796380715.7768426,
+   "wait": 0.0,
+   "timings": {
+    "cache_n": 1333,
+    "prompt_n": 116,
+    "prompt_ms": 9334.759,
+    "prompt_per_token_ms": 80.47206034482758,
+    "prompt_per_second": 12.426673254231845,
+    "predicted_n": 547,
+    "predicted_ms": 52113.179000000004,
+    "predicted_per_token_ms": 95.44538278388279,
+    "predicted_per_second": 10.477196181027452,
+    "draft_n": 256,
+    "draft_n_accepted": 110
+   },
+   "sse_events": 548
+  },
+  {
+   "id": 2060,
+   "ts": 1796380779.0278504,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~2471 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796380805.118301,
+   "duration": 26.09,
+   "started": 1796380779.0306025,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 186,
+    "prompt_tokens": 1752,
+    "total_tokens": 1938,
+    "prompt_tokens_details": {
+     "cached_tokens": 584
+    }
+   },
+   "timings": {
+    "cache_n": 584,
+    "prompt_n": 1168,
+    "prompt_ms": 6433.558,
+    "prompt_per_token_ms": 5.508183219178083,
+    "prompt_per_second": 181.54806407278835,
+    "predicted_n": 186,
+    "predicted_ms": 19563.424,
+    "predicted_per_token_ms": 105.74823783783783,
+    "predicted_per_second": 9.456422352242635,
+    "draft_n": 64,
+    "draft_n_accepted": 11
+   }
+  },
+  {
+   "id": 2061,
+   "ts": 1796381026.8326933,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~2500 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796381050.9073944,
+   "duration": 24.07,
+   "started": 1796381026.8463051,
+   "wait": 0.0,
+   "timings": {
+    "cache_n": 1998,
+    "prompt_n": 91,
+    "prompt_ms": 753.7570000000001,
+    "prompt_per_token_ms": 8.283043956043956,
+    "prompt_per_second": 120.72856371483117,
+    "predicted_n": 657,
+    "predicted_ms": 23220.212,
+    "predicted_per_token_ms": 35.39666463414634,
+    "predicted_per_second": 28.251249385664526,
+    "draft_n": 576,
+    "draft_n_accepted": 504
+   },
+   "sse_events": 658
+  },
+  {
+   "id": 2062,
+   "ts": 1796381051.783993,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~2333 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796381073.95473,
+   "duration": 22.17,
+   "started": 1796381051.7874956,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 171,
+    "prompt_tokens": 1638,
+    "total_tokens": 1809,
+    "prompt_tokens_details": {
+     "cached_tokens": 586
+    }
+   },
+   "timings": {
+    "cache_n": 586,
+    "prompt_n": 1052,
+    "prompt_ms": 5689.349,
+    "prompt_per_token_ms": 5.408126425855514,
+    "prompt_per_second": 184.90691993055796,
+    "predicted_n": 171,
+    "predicted_ms": 16409.561,
+    "predicted_per_token_ms": 96.52682941176471,
+    "predicted_per_second": 10.359814013306023,
+    "draft_n": 64,
+    "draft_n_accepted": 28
+   }
+  },
+  {
+   "id": 2063,
+   "ts": 1796381222.5033498,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~3241 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796381267.783063,
+   "duration": 45.28,
+   "started": 1796381222.5045335,
+   "wait": 0.0,
+   "timings": {
+    "cache_n": 2748,
+    "prompt_n": 121,
+    "prompt_ms": 949.658,
+    "prompt_per_token_ms": 7.848413223140496,
+    "prompt_per_second": 127.41429019710253,
+    "predicted_n": 810,
+    "predicted_ms": 44245.904,
+    "predicted_per_token_ms": 54.69209394313968,
+    "predicted_per_second": 18.284178350158694,
+    "draft_n": 576,
+    "draft_n_accepted": 477
+   },
+   "sse_events": 811
+  },
+  {
+   "id": 2064,
+   "ts": 1796381268.616264,
+   "model": "Bielik-11B-v3.0-Instruct.Q8_0",
+   "decision": "GPU",
+   "status": "done",
+   "detail": "~2349 tok \u00b7 :8081 \u00b7 python \u00b7 ok",
+   "finished": 1796381303.427589,
+   "duration": 34.81,
+   "started": 1796381268.620144,
+   "wait": 0.0,
+   "usage": {
+    "completion_tokens": 246,
+    "prompt_tokens": 1644,
+    "total_tokens": 1890,
+    "prompt_tokens_details": {
+     "cached_tokens": 586
+    }
+   },
+   "timings": {
+    "cache_n": 586,
+    "prompt_n": 1058,
+    "prompt_ms": 5780.774,
+    "prompt_per_token_ms": 5.463869565217392,
+    "prompt_per_second": 183.02047442089935,
+    "predicted_n": 246,
+    "predicted_ms": 28926.100000000002,
+    "predicted_per_token_ms": 118.0657142857143,
+    "predicted_per_second": 8.469859400333954,
+    "draft_n": 64,
+    "draft_n_accepted": 0
+   }
+  }
+ ]
+}

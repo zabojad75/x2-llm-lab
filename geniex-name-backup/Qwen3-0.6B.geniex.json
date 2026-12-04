@@ -1,0 +1,65 @@
+{
+ "Name": "NPU/Qwen3-0.6B",
+ "ModelName": "qwen3_0_6b",
+ "ModelType": "llm",
+ "PluginId": "qairt",
+ "ModelFile": {
+  "W4A16": {
+   "Name": "part2_of_2.bin",
+   "Downloaded": true,
+   "Size": 442507264
+  }
+ },
+ "MMProjFile": {
+  "Name": "",
+  "Downloaded": false,
+  "Size": 0
+ },
+ "TokenizerFile": {
+  "Name": "",
+  "Downloaded": false,
+  "Size": 0
+ },
+ "ExtraFiles": [
+  {
+   "Name": "sample_prompt.txt",
+   "Downloaded": true,
+   "Size": 160
+  },
+  {
+   "Name": "htp_backend_ext_config.json",
+   "Downloaded": true,
+   "Size": 217
+  },
+  {
+   "Name": "metadata.json",
+   "Downloaded": true,
+   "Size": 52291
+  },
+  {
+   "Name": "tokenizer.json",
+   "Downloaded": true,
+   "Size": 11422650
+  },
+  {
+   "Name": "genie_config.json",
+   "Downloaded": true,
+   "Size": 1513
+  },
+  {
+   "Name": "part1_of_2.bin",
+   "Downloaded": true,
+   "Size": 311324672
+  },
+  {
+   "Name": "tokenizer_config.json",
+   "Downloaded": true,
+   "Size": 5067
+  },
+  {
+   "Name": "config.json",
+   "Downloaded": true,
+   "Size": 1417
+  }
+ ]
+}

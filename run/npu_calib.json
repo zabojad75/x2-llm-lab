@@ -1,0 +1,17 @@
+{
+ "NPU/Qwen3-8B:W4A16": {
+  "chars_per_token": 2.846,
+  "samples": 76,
+  "updated": 1796284866.0
+ },
+ "NPU/Gemma-4-E4B-it:W4A16": {
+  "chars_per_token": 3.814,
+  "samples": 60,
+  "updated": 1796222940.0
+ },
+ "NPU/Hy-MT2-1.8B:Q4_0": {
+  "chars_per_token": 3.469,
+  "samples": 49,
+  "updated": 1796208505.0
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "Name": "NPU/Gemma-4-E4B-it",
+ "ModelName": "gemma_4_e4b_it",
+ "ModelType": "vlm",
+ "PluginId": "qairt",
+ "ModelFile": {
+  "W4A16": {
+   "Name": "part3_of_4.bin",
+   "Downloaded": true,
+   "Size": 444555264
+  }
+ },
+ "MMProjFile": {
+  "Name": "",
+  "Downloaded": false,
+  "Size": 0
+ },
+ "TokenizerFile": {
+  "Name": "",
+  "Downloaded": false,
+  "Size": 0
+ },
+ "ExtraFiles": [
+  {
+   "Name": "embedding_int16_lut.bin",
+   "Downloaded": true,
+   "Size": 1342177280
+  },
+  {
+   "Name": "part2_of_4.bin",
+   "Downloaded": true,
+   "Size": 438833152
+  },
+  {
+   "Name": "part1_of_4.bin",
+   "Downloaded": true,
+   "Size": 1193074688
+  },
+  {
+   "Name": "embed_tokens_encodings.json",
+   "Downloaded": true,
+   "Size": 128
+  },
+  {
+   "Name": "vision_encoder.bin",
+   "Downloaded": true,
+   "Size": 484106240
+  },
+  {
+   "Name": "htp_backend_ext_config.json",
+   "Downloaded": true,
+   "Size": 217
+  },
+  {
+   "Name": "tokenizer.json",
+   "Downloaded": true,
+   "Size": 32169626
+  },
+  {
+   "Name": "embed_token_int16_lut.bin",
+   "Downloaded": true,
+   "Size": 5637144576
+  },
+  {
+   "Name": "sample_prompt.txt",
+   "Downloaded": true,
+   "Size": 107
+  },
+  {
+   "Name": "tokenizer_config.json",
+   "Downloaded": true,
+   "Size": 22674
+  },
+  {
+   "Name": "genie_config.json",
+   "Downloaded": true,
+   "Size": 3551
+  },
+  {
+   "Name": "part4_of_4.bin",
+   "Downloaded": true,
+   "Size": 343445504
+  },
+  {
+   "Name": "metadata.json",
+   "Downloaded": true,
+   "Size": 112990
+  },
+  {
+   "Name": "embed_encodings.json",
+   "Downloaded": true,
+   "Size": 127
+  },
+  {
+   "Name": "config.json",
+   "Downloaded": true,
+   "Size": 2359
+  }
+ ]
+}
