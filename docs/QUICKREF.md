@@ -23,6 +23,20 @@ Add a model: drop any `.gguf` into `%USERPROFILE%\llmnpu\models\` — the panel
 picks it up automatically (no registration needed). For a serve key, add one
 line to `serve_gpu.bat`.
 
+### Bielik (Polish)
+
+`scripts/download_models.sh` fetches `bielik-11b-v3.1-Q8_0.gguf` (or paste the
+URL into panel → ⤓ Download). No serve key needed on the panel side: the alias
+is the filename stem minus the quant suffix, so it is served as `bielik-11b-v3.1`
+at 32K ctx.
+
+v3.1 is the same 11B size as v3.0 — a drop-in swap, but delete the v3.0 `.gguf`
+afterwards: the `bielik` prefix matches both, and `_find_model_file` takes the
+first alphabetically, so leaving both makes which one loads ambiguous.
+
+Translation is covered by `Hy-MT2-1.8B-BF16.gguf` (already installed); no
+separate translator is downloaded.
+
 ## API access (OpenAI-compatible)
 
 From Windows: `http://localhost:8081/v1` (GPU), `http://localhost:18181/v1` (NPU)
