@@ -20,8 +20,10 @@ REM HIDDEN=1 marks the second pass, which actually runs the server
 if "%HIDDEN%"=="" goto :hide
 
 :run
-REM Stop an existing instance on THIS port only (the GPU lane :8081, the mail
-REM judge :8083 and any other llama-server.exe must survive).
+REM Safety (2026-12-10 crash): one big model at a time. Starting the CPU lane
+REM stops the GPU lane (:8081) first — but leaves the mail judge (:8083) alone.
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":8081 " ^| findstr "LISTENING"') do taskkill /F /PID %%p >nul 2>&1
+REM Stop an existing instance on THIS port only.
 for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":%PORT% " ^| findstr "LISTENING"') do taskkill /F /PID %%p >nul 2>&1
 ping -n 3 127.0.0.1 >nul
 if not exist "%BASE%\logs" mkdir "%BASE%\logs"

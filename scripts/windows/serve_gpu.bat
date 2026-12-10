@@ -50,6 +50,9 @@ wscript.exe "%BASE%\scripts\hidden.vbs" cmd /c "%BASE%\scripts\serve_gpu.bat" %1
 endlocal & exit /b 0
 
 :run
+REM Safety (2026-12-10 crash): one big model at a time. Starting the GPU lane
+REM stops the CPU lane (:8082) first — but leaves the mail judge (:8083) alone.
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":8082 " ^| findstr "LISTENING"') do taskkill /F /PID %%p >nul 2>&1
 REM Stop an existing instance on THIS port only. (The old `taskkill /IM
 REM llama-server.exe` killed every llama-server, including the mail judge on
 REM :8083, which runs on the same GPU.)

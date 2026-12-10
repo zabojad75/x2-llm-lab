@@ -668,10 +668,27 @@ def _launch_hidden(target: Path):
                       "cmd", "/c", to_win(target)],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+def _stop_other_lane(other: str, other_port: int):
+    """Safety: only one llama lane at a time. Launching lane A stops lane B
+    and WAITS for its port (and RAM) to be released before A loads — two
+    big models cannot coexist on the 48 GB host (this exact overlap took the
+    whole laptop down on 2026-12-10). INTENT + epoch bump make the poller
+    show a clean 'off · stopped' instead of 'crashed'."""
+    try:
+        other_up = _http_ok(f"http://{GATEWAY}:{other_port}/health", 2)
+    except Exception:
+        other_up = False
+    if other_up or _port_pids(other_port):
+        INTENT[other] = {"action": "stop", "since": time.time()}
+        _bump_action(other)
+        _port_kill_sync(other_port)
+
 def start_gpu(model_file: str, ctx: int, alias: str, my_epoch: int):
     """model_file / alias / ctx MUST already be validated (_model_path,
     _safe_alias, _safe_ctx): they are written into a .bat file."""
     def _start():
+        # mutual exclusion: starting the GPU lane stops the CPU lane first
+        _stop_other_lane("cpu", CPU_PORT)
         # hot-switch safety: if a server is running on OUR port (or lingering),
         # kill it and WAIT until the port is freed — otherwise the new instance
         # fails to bind 8081 and dies silently. Port-scoped: the CPU lane and
@@ -699,6 +716,8 @@ def start_cpu(model_file: str, ctx: int, alias: str, my_epoch: int):
     """CPU lane on Unsloth's llama.cpp build (:8082). Same validation contract
     as start_gpu: model_file / alias / ctx are already allowlist-checked."""
     def _start():
+        # mutual exclusion: starting the CPU lane stops the GPU lane first
+        _stop_other_lane("gpu", GPU_PORT)
         if cpu_up() or _port_pids(CPU_PORT):
             _port_kill_sync(CPU_PORT)
         if ACTION_EPOCH["cpu"] != my_epoch:
