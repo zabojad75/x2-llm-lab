@@ -749,6 +749,7 @@ pre {
                 <option value="24576">24k</option>
                 <option value="32768">32k</option>
                 <option value="65536">64k</option>
+                <option value="131072">128k</option>
               </select>
               <span class="label" id="ctxHint"></span>
             </div>
@@ -757,6 +758,34 @@ pre {
               <button type="button" id="btnGpuRestart" class="btn">Restart</button>
               <button type="button" id="btnStop" class="btn danger">Stop</button>
               <button type="button" id="btnDel" class="btn danger">Delete</button>
+            </div>
+          </div>
+          <div class="card" id="cardCpu">
+            <div class="card-head">
+              <span class="card-title">CPU · Unsloth build</span>
+              <span class="chips">
+                <span class="chip" id="cpuChip">–</span>
+                <span class="chip" id="cpuCtxChip" title="loaded context">–</span>
+              </span>
+            </div>
+            <div class="row">
+              <select id="cpuModel" class="mono"></select>
+            </div>
+            <div class="row">
+              <span class="label">context</span>
+              <select id="cpuCtx">
+                <option value="8192">8k</option>
+                <option value="16384">16k</option>
+                <option value="32768">32k</option>
+                <option value="65536" selected>64k</option>
+                <option value="131072">128k</option>
+              </select>
+              <span class="label" id="cpuCtxHint"></span>
+            </div>
+            <div class="row">
+              <button type="button" id="btnCpuStart" class="btn primary">Start</button>
+              <button type="button" id="btnCpuRestart" class="btn">Restart</button>
+              <button type="button" id="btnCpuStop" class="btn danger">Stop</button>
             </div>
           </div>
         </div>
@@ -857,6 +886,10 @@ pre {
               <pre id="gpuLog"></pre>
             </div>
             <div class="log-block">
+              <span class="label">CPU</span>
+              <pre id="cpuLog"></pre>
+            </div>
+            <div class="log-block">
               <span class="label">NPU</span>
               <pre id="npuLog"></pre>
             </div>
@@ -893,11 +926,15 @@ function age(ts) { const s = Math.floor((Date.now() - ts*1000)/1000); return s <
 let S = null;
 function chip(el, state, label) { el.className = 'chip ' + state; el.textContent = label; }
 
-let lastState = {gpu:'?', npu:'?', stt:'?'};
+let lastState = {gpu:'?', cpu:'?', npu:'?', stt:'?'};
 let lastReflected = null;
+let lastCpuReflected = null;
 let lastRamSeen = null;
 let lastEstKey = '';
 let lastGpuHolds = null;
+let lastCpuHolds = null;
+let lastCpuEstKey = '';
+let cpuEstSeq = 0;
 
 async function poll() {
   try { S = await api('/status'); } catch { return; }
@@ -923,13 +960,38 @@ async function poll() {
   if (g.model && g.ctx) {
     // Format the context size as k notation (16384 → "16k")
     const ctxValue = g.ctx;
-    const ctxLabel = (ctxValue >= 1024 && ctxValue % 1024 === 0) ? 
-      (ctxValue/1024)+'k' : 
+    const ctxLabel = (ctxValue >= 1024 && ctxValue % 1024 === 0) ?
+      (ctxValue/1024)+'k' :
       ''+ctxValue;
     chip($('gpuCtxChip'), g.state, ctxLabel);
   } else {
     chip($('gpuCtxChip'), 'off', '–');
   }
+
+  // ---- CPU lane (Unsloth build, :8082) — same pattern as the GPU card
+  const cp = S.cpu || {state:'off'};
+  let cpuLabel = cp.state;
+  if (cp.state === 'ready') cpuLabel = cp.model ? cp.model.split('/').pop().slice(0,22) : 'ready';
+  else if (cp.state === 'busy') cpuLabel = (cp.model ? cp.model.split('/').pop().slice(0,22) + ' · ' : '') + (cp.toks ? cp.toks.toFixed(0)+' t/s' : 'busy');
+  else if (cp.state === 'starting') cpuLabel = 'starting… '+age(cp.since);
+  else if (cp.state === 'stopping') cpuLabel = 'stopping…';
+  else if (cp.state === 'crashed') cpuLabel = 'CRASHED';
+  chip($('cpuChip'), cp.state, cpuLabel);
+
+  const cpuHoldsNow = (cp.state === 'ready' || cp.state === 'busy');
+  if (lastCpuHolds !== null && cpuHoldsNow !== lastCpuHolds) {
+    cpuCtxChanged(true);
+  }
+  lastCpuHolds = cpuHoldsNow;
+
+  if (cp.model && cp.ctx) {
+    const cctxLabel = (cp.ctx >= 1024 && cp.ctx % 1024 === 0) ? (cp.ctx/1024)+'k' : ''+cp.ctx;
+    chip($('cpuCtxChip'), cp.state, cctxLabel);
+  } else {
+    chip($('cpuCtxChip'), 'off', '–');
+  }
+  $('cpuDetail') && ($('cpuDetail').textContent = cp.detail || '–');
+  $('cpuLog').textContent = (cp.log_tail || []).join('\n');
   
   let npuLabel = n.state;
   if (n.state === 'ready') npuLabel = 'ready';
@@ -999,6 +1061,23 @@ async function poll() {
     });
     if (modelNames.includes(selected)) $('model').value = selected;
   }
+
+  // CPU card keeps its own copy of the same model list
+  const cpuModelNames = Array.from($('cpuModel').options).map(o => o.value);
+  if (JSON.stringify(modelNames) !== JSON.stringify(cpuModelNames)) {
+    const cpuSel = $('cpuModel').value;
+    $('cpuModel').innerHTML = '';
+    S.models.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.name;
+      let text = `${m.name} (${(m.size/1e9).toFixed(1)} GB)`;
+      if (m.expected && m.size < m.expected) text += ` ▮${Math.round(100*m.size/m.expected)}%`;
+      else if (m.partial) text += ' ▮downloading';
+      opt.textContent = text;
+      $('cpuModel').appendChild(opt);
+    });
+    if (modelNames.includes(cpuSel)) $('cpuModel').value = cpuSel;
+  }
   
   if (g.model && g.model !== lastReflected) {
     const modelSelect = $('model');
@@ -1010,16 +1089,32 @@ async function poll() {
     }
     lastReflected = g.model;
   }
+
+  if (cp.model && cp.model !== lastCpuReflected) {
+    const cpuModelSelect = $('cpuModel');
+    for (let i = 0; i < cpuModelSelect.options.length; i++) {
+      if (cpuModelSelect.options[i].value.includes(cp.model)) {
+        cpuModelSelect.value = cpuModelSelect.options[i].value;
+        break;
+      }
+    }
+    lastCpuReflected = cp.model;
+  }
   
   const estKey = $('model').value + '@' + $('ctx').value;
   const ramChanged = (S.ram_free != null && lastRamSeen !== S.ram_free);
   const gpuStateChanged = (S.gpu.state !== lastState.gpu);
-  
+
   if (estKey !== lastEstKey || ramChanged || gpuStateChanged) {
     lastRamSeen = S.ram_free;
     ctxChanged(ramChanged || gpuStateChanged);
   }
-  
+
+  const cpuEstKey = $('cpuModel').value + '@' + $('cpuCtx').value;
+  if (cpuEstKey !== lastCpuEstKey || ramChanged) {
+    cpuCtxChanged(ramChanged);
+  }
+
   renderJobs();
   renderModelsList();
   
@@ -1028,6 +1123,12 @@ async function poll() {
   $('btnStart').textContent = gpuLive ? 'Switch' : 'Start';
   $('btnStop').disabled = !(g.state==='ready'||g.state==='busy'||g.state==='starting');
   $('btnGpuRestart').disabled = !(g.state==='ready'||g.state==='busy'||g.state==='crashed');
+
+  const cpuLive = (cp.state==='ready'||cp.state==='busy');
+  $('btnCpuStart').disabled = (cp.state==='starting'||cp.state==='stopping');
+  $('btnCpuStart').textContent = cpuLive ? 'Switch' : 'Start';
+  $('btnCpuStop').disabled = !(cp.state==='ready'||cp.state==='busy'||cp.state==='starting');
+  $('btnCpuRestart').disabled = !(cp.state==='ready'||cp.state==='busy'||cp.state==='crashed');
   
   $('btnNpuStart').disabled = !(n.state==='off'||n.state==='crashed');
   $('btnNpuStop').disabled = !(n.state==='ready'||n.state==='busy'||n.state==='starting');
@@ -1041,6 +1142,10 @@ async function poll() {
     if (g.state === 'crashed') toast('⚠ GPU server crashed', 6000);
     else if (g.state === 'ready') toast('GPU ready: '+ (g.model||''), 3000);
   }
+  if (lastState.cpu !== '?' && lastState.cpu !== cp.state) {
+    if (cp.state === 'crashed') toast('⚠ CPU server crashed', 6000);
+    else if (cp.state === 'ready') toast('CPU ready: '+ (cp.model||''), 3000);
+  }
   if (lastState.stt !== '?' && lastState.stt !== st.state) {
     if (st.state === 'crashed') toast('⚠ dictation server crashed', 6000);
     else if (st.state === 'ready') toast('dictation ready on :18790', 3000);
@@ -1051,6 +1156,7 @@ async function poll() {
   }
   
   lastState.gpu = g.state;
+  lastState.cpu = cp.state;
   lastState.npu = n.state;
   lastState.stt = st.state;
 }
@@ -1099,7 +1205,9 @@ function switchView(view) {
 
 function saveSel() {
   localStorage.setItem('lastModel', $('model').value);
+  localStorage.setItem('lastCpuModel', $('cpuModel').value);
   ctxChanged();
+  cpuCtxChanged();
 }
 
 $('themeBtn').addEventListener('click', toggleTheme);
@@ -1108,6 +1216,8 @@ $('btnMail').addEventListener('click', () => switchView('mail'));
 $('btnDash').addEventListener('click', () => switchView('dash'));
 $('model').addEventListener('change', saveSel);
 $('ctx').addEventListener('change', () => ctxChanged());
+$('cpuModel').addEventListener('change', () => cpuCtxChanged());
+$('cpuCtx').addEventListener('change', () => cpuCtxChanged());
 
 const initial = localStorage.getItem('llmnpu-theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 applyTheme(initial);
@@ -1120,6 +1230,11 @@ const restoreLastModel = () => {
     if (last && S.models.some(m => m.name === last)) {
       $('model').value = last;
       ctxChanged();
+    }
+    const lastCpu = localStorage.getItem('lastCpuModel');
+    if (lastCpu && S.models.some(m => m.name === lastCpu)) {
+      $('cpuModel').value = lastCpu;
+      cpuCtxChanged();
     }
     lastModelRestored = true;
   }
@@ -1160,6 +1275,101 @@ async function gpuRestart() {
   } catch (e) {
     toast('ERR ' + e.message, 6000);
   }
+}
+
+async function cpuStart() {
+  const model = $('cpuModel').value;
+  const ctx = $('cpuCtx').value;
+  if (!model) {
+    toast('no model selected');
+    return;
+  }
+  toast('loading ' + model + ' on CPU lane …');
+  try {
+    await post('/cpu/start?model=' + encodeURIComponent(model) + '&ctx=' + ctx);
+    toast('CPU starting — model loads ~15-60 s');
+  } catch (e) {
+    toast('ERR ' + e.message, 6000);
+  }
+}
+
+async function cpuStop() {
+  try {
+    await post('/cpu/stop');
+    toast('CPU stopping…');
+  } catch (e) {
+    toast('ERR ' + e.message);
+  }
+}
+
+async function cpuRestart() {
+  const model = $('cpuModel').value;
+  const ctx = $('cpuCtx').value;
+  try {
+    await post('/cpu/restart?model=' + encodeURIComponent(model) + '&ctx=' + ctx);
+    toast('CPU restarting…');
+  } catch (e) {
+    toast('ERR ' + e.message, 6000);
+  }
+}
+
+// CPU lane RAM hint — same estimate endpoint as the GPU card, but the CPU
+// lane always launches with q8_0 KV, so the fp16 KV figure from the panel
+// is halved (× 1.0625/2) before comparing with available RAM.
+function cpuCtxChanged(force = false) {
+  const model = $('cpuModel').value;
+  const ctx = $('cpuCtx').value;
+  if (!model) return;
+  const key = model + '@' + ctx;
+  if (key === lastCpuEstKey && !force) return;
+  lastCpuEstKey = key;
+  const sel = $('cpuCtx');
+  const hint = $('cpuCtxHint');
+  sel.className = '';
+  hint.className = '';
+  hint.textContent = '~';
+  const seq = ++cpuEstSeq;
+  api('/ctx/estimate?model=' + encodeURIComponent(model) + '&ctx=' + ctx)
+    .then(e => {
+      if (seq !== cpuEstSeq || e.need_gb == null) {
+        if (seq !== cpuEstSeq) return;
+        sel.className = ''; hint.className = ''; hint.textContent = '~';
+        for (let i = 0; i < sel.options.length; i++) sel.options[i].className = '';
+        return;
+      }
+      const KVQ8 = 1.0625 / 2;
+      const free = (S && S.ram_free != null) ? S.ram_free : null;
+      const cpHold = !!(S && S.cpu && (S.cpu.state === 'ready' || S.cpu.state === 'busy'));
+      // switching the CPU lane frees the old instance first; the GPU lane's
+      // footprint stays held and is already reflected in ram_free
+      const avail = free == null ? null : (cpHold ? free + (S.cpu_ram || 0) : free);
+      const need = e.weights_gb + e.overhead_gb + e.kv_gb_per_tok * KVQ8 * parseInt(ctx, 10);
+      let cls, txt;
+      if (free == null) {
+        cls = ''; txt = 'needs ~' + need.toFixed(1) + ' GB';
+      } else if (avail - need >= 6) {
+        cls = 'ok'; txt = '✓ needs ~' + need.toFixed(1) + ' GB (q8 KV) — fits';
+      } else if (avail - need >= 1.5) {
+        cls = 'warn'; txt = '▲ needs ~' + need.toFixed(1) + ' GB (q8 KV) — tight';
+      } else {
+        // weights are mmap-paged: a shortfall covered by them may still fit
+        const mayFit = (need - avail) < e.weights_gb * 0.5;
+        cls = mayFit ? 'warn' : 'err';
+        txt = mayFit ? '▲ needs ~' + need.toFixed(1) + ' GB — may fit (mmap-paged)'
+                     : '✗ needs ~' + need.toFixed(1) + ' GB — will not fit';
+      }
+      sel.className = cls;
+      hint.className = cls;
+      hint.textContent = txt;
+      for (let i = 0; i < sel.options.length; i++) {
+        const v = parseInt(sel.options[i].value, 10);
+        if (free == null) { sel.options[i].className = ''; continue; }
+        const ov = e.weights_gb + e.overhead_gb + e.kv_gb_per_tok * KVQ8 * v;
+        sel.options[i].className = ov <= avail - 6 ? 'ok'
+          : (ov <= avail - 1.5 || (ov - avail) < e.weights_gb * 0.5 ? 'warn' : 'err');
+      }
+    })
+    .catch(() => {});
 }
 
 async function modelDelete() {
@@ -1292,19 +1502,38 @@ function ctxChanged(force = false) {
         cls = '';
         txt = 'needs ~' + e.need_gb + ' GB';
       } else {
-        const margin = avail - e.need_gb;
+        // Hot restart of the loaded model: the weights stay mapped, so the
+        // only new RAM is the KV-cache delta between old and new ctx.
+        // Cold start: need_gb assumes all weights stay resident, but
+        // llama.cpp mmaps the GGUF — weight pages are file-backed and
+        // evictable, so a shortfall smaller than the pageable weights is
+        // "may fit", not a hard ✗ (observed: 30.9 GB model loads with
+        // ~26 GB available).
+        const restart = sameModel && gpuHolds;
+        const kvDelta = restart
+          ? e.kv_gb_per_tok * (ctxVal - (S.gpu.ctx || ctxVal))
+          : 0;
+        const margin = restart ? free - kvDelta : avail - e.need_gb;
         const freed = gpuHolds && (S.gpu_ram || 0) > 0;
+        const needTxt = restart
+          ? (kvDelta >= 0
+              ? 'restart adds ~' + kvDelta.toFixed(1) + ' GB KV'
+              : 'restart frees ~' + (-kvDelta).toFixed(1) + ' GB KV')
+          : 'needs ~' + e.need_gb + ' GB';
         if (margin < 1.5) {
-          cls = 'err';
-          txt = freed
-            ? '✗ needs ~' + e.need_gb + ' GB — will not fit (available ' + free.toFixed(0) + ' GB, swap frees ~' + (S.gpu_ram || 0).toFixed(0) + ' GB)'
-            : '✗ needs ~' + e.need_gb + ' GB — will not fit (available ' + free.toFixed(0) + ' GB)';
+          const mayFit = !restart && (e.need_gb - avail) < e.weights_gb * 0.5;
+          cls = mayFit ? 'warn' : 'err';
+          txt = mayFit
+            ? '▲ ' + needTxt + ' — may fit (weights are mmap-paged, available ' + free.toFixed(0) + ' GB)'
+            : freed
+              ? '✗ ' + needTxt + ' — will not fit (available ' + free.toFixed(0) + ' GB, swap frees ~' + (S.gpu_ram || 0).toFixed(0) + ' GB)'
+              : '✗ ' + needTxt + ' — will not fit (available ' + free.toFixed(0) + ' GB)';
         } else if (margin < 6) {
           cls = 'warn';
-          txt = '▲ needs ~' + e.need_gb + ' GB — tight, ~' + margin.toFixed(0) + ' GB left';
+          txt = '▲ ' + needTxt + ' — tight, ~' + margin.toFixed(0) + ' GB left';
         } else {
           cls = 'ok';
-          txt = '✓ needs ~' + e.need_gb + ' GB — fits';
+          txt = '✓ ' + needTxt + ' — fits';
         }
       }
 
@@ -1320,8 +1549,17 @@ function ctxChanged(force = false) {
           if (alreadyLoaded && v === ctxVal) { options[i].className = 'ok'; continue; }
           if (free == null || !haveParts) { options[i].className = ''; continue; }
           const need = e.weights_gb + e.overhead_gb + e.kv_gb_per_tok * v;
-          const margin = avail - need;
-          options[i].className = margin < 1.5 ? 'err' : (margin < 6 ? 'warn' : 'ok');
+          // Same-model hot restart: only the KV delta is new RAM.
+          // Cold start: weights are mmap-paged — a shortfall covered by
+          // them rates 'warn' (may fit), not 'err'.
+          const hotRestart = sameModel && gpuHolds;
+          const margin = hotRestart
+            ? free - e.kv_gb_per_tok * (v - (S.gpu.ctx || v))
+            : avail - need;
+          const mayFit = !hotRestart && (need - avail) < e.weights_gb * 0.5;
+          options[i].className = margin < 1.5
+            ? (mayFit ? 'warn' : 'err')
+            : (margin < 6 ? 'warn' : 'ok');
         }
       })();
 
@@ -1359,6 +1597,9 @@ $('btnStart').addEventListener('click', gpuStart);
 $('btnStop').addEventListener('click', gpuStop);
 $('btnGpuRestart').addEventListener('click', gpuRestart);
 $('btnDel').addEventListener('click', modelDelete);
+$('btnCpuStart').addEventListener('click', cpuStart);
+$('btnCpuStop').addEventListener('click', cpuStop);
+$('btnCpuRestart').addEventListener('click', cpuRestart);
 $('btnNpuStart').addEventListener('click', npuStart);
 $('btnNpuStop').addEventListener('click', npuStop);
 $('btnNpuRestart').addEventListener('click', npuRestart);

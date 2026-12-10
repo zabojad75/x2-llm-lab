@@ -62,6 +62,14 @@ GENIEX    = WIN_ROOT.parent / "AppData" / "Local" / "GenieX CLI" / "geniex.exe"
 QUANTIZER = WIN_ROOT / "llama.cpp" / "build-opencl" / "bin" / "llama-quantize.exe"
 GPU_LOG   = WIN_ROOT / "logs" / "llama_server.log"
 NPU_LOG   = WIN_ROOT / "logs" / "geniex_server.log"
+# CPU lane: Unsloth's llama.cpp build (b13099, CPU-only but much newer than
+# pkg-opencl — has the Qwen4/3.6 MTP-aware kernels). It runs beside the GPU
+# server, so lane stop/start must be scoped to the listening PID, never by
+# image name: taskkill /IM llama-server.exe would kill BOTH lanes plus the
+# mail judge on :8083.
+CPU_PORT = 8082
+CPU_BIN  = WIN_ROOT.parent / ".unsloth" / "llama.cpp" / "build" / "bin" / "Release" / "llama-server.exe"
+CPU_LOG  = WIN_ROOT / "logs" / "cpu_server.log"
 # Dictation (whisper.cpp STT) is deliberately a separate Windows folder next to
 # llmnpu: the LLM serving path must not be touched by it.
 STT_ROOT  = WIN_ROOT.parent / "whisper-server"
@@ -102,7 +110,18 @@ DECIDE_PORT = 18182   # GenieX v0.11 decision server (Liquid d1 on the NPU)
 #                          CPU power/heat
 #   --spec-type ngram-mod  draft-free speculative decoding from repeated n-grams:
 #                          code edits 25 -> 87 t/s on the 30B, fresh text unchanged
-GPU_TUNING = "-t 4 --spec-type ngram-mod"
+#   --spec-type draft-mtp  uses the GGUF's built-in MTP (nextn) tensors as a draft
+#                          model — no extra weights to load. Verified 2026-12-10
+#                          on the b13085 build (commit 0a59041a): "creating MTP
+#                          draft context" for qwen35/qwen4exp archs. For models
+#                          without MTP tensors llama-server just ignores draft-mtp.
+GPU_TUNING = "-t 4 --spec-type ngram-mod,draft-mtp"
+
+# CPU lane tuning: 18 Oryon threads (all cores; no GPU contention since this
+# build has no OpenCL backend) and q8_0 KV — at 64K+ ctx the fp16 KV cache of
+# the 35B MoE models costs several GB that the CPU lane cannot spare beside
+# ~31 GB of weights on a 48 GB host.
+CPU_TUNING = "-t 18 -ctk q8_0 -ctv q8_0 -np 1"
 
 # Per-model extra flags, matched on the file name prefix (case-insensitive).
 # Gemma 4 thinks by default; for translations/summaries the hidden reasoning
@@ -133,6 +152,9 @@ def model_args(model_file: str) -> str:
 # server's real slot ctx; a smaller window brings back the context errors).
 MODEL_DEFAULT_CTX = [
     ("qwen_qwen3.6", 131072),
+    # Qwen4 on the CPU lane is the agentic daily driver (opencode); 64K q8 KV
+    # fits in ~36 GB. Applies to both lanes when the API is called without ctx.
+    ("qwen4", 65536),
     # These must match limit.context in ~/.config/opencode/opencode.jsonc,
     # otherwise OpenCode believes more context than llama-server was given.
     ("devstral", 32768),
@@ -460,18 +482,27 @@ def _http_ok(url, timeout=3):
     except Exception:
         return False
 
-def gpu_loaded_model():
-    """Alias of the served model, from llama-server's /v1/models (OpenAI format)."""
+def gpu_up():
+    return _http_ok(f"http://{GATEWAY}:{GPU_PORT}/health", 2)
+
+def cpu_up():
+    return _http_ok(f"http://{GATEWAY}:{CPU_PORT}/health", 2)
+
+def _loaded_model(port):
     try:
         import urllib.request
-        with urllib.request.urlopen(f"http://{GATEWAY}:{GPU_PORT}/v1/models", timeout=3) as r:
+        with urllib.request.urlopen(f"http://{GATEWAY}:{port}/v1/models", timeout=3) as r:
             data = json.loads(r.read())
             return data["data"][0]["id"] if data.get("data") else None
     except Exception:
         return None
 
-def gpu_up():
-    return _http_ok(f"http://{GATEWAY}:{GPU_PORT}/health", 2)
+def gpu_loaded_model():
+    """Alias of the served model, from llama-server's /v1/models (OpenAI format)."""
+    return _loaded_model(GPU_PORT)
+
+def cpu_loaded_model():
+    return _loaded_model(CPU_PORT)
 
 def npu_up():
     return _http_ok(f"http://{GATEWAY}:{NPU_PORT}/v1/models", 2)
@@ -570,6 +601,67 @@ def _down_wait(image, timeout=15):
         time.sleep(0.5)
     return False
 
+def _port_pids(port, image=None):
+    """PIDs of processes LISTENING on a Windows-side TCP port (netstat).
+    Both llama lanes (GPU :8081, CPU :8082) and the mail judge (:8083) run the
+    same llama-server.exe image, so lanes are identified by port, not name.
+    With image= set, PIDs are additionally filtered to that image name —
+    needed because WSL's localhost relay also LISTENs on the Windows side of
+    any port a WSL process binds (e.g. a python http.server on 8081), which
+    must not look like a live llama lane."""
+    try:
+        out = subprocess.run([CMD, "/c", "netstat -ano -p tcp"],
+                             capture_output=True, text=True, errors="replace", timeout=10)
+        if out.returncode != 0:
+            return []
+        pids = []
+        for ln in out.stdout.splitlines():
+            parts = ln.split()
+            if len(parts) >= 5 and parts[3] == "LISTENING":
+                if parts[1].rsplit(":", 1)[-1] == str(port):
+                    p = int(parts[4])
+                    if p not in pids:
+                        pids.append(p)
+        if pids and image:
+            try:
+                out = subprocess.run([CMD, "/c", "tasklist", "/NH", "/FO", "CSV"],
+                                     capture_output=True, text=True, errors="replace", timeout=10)
+                want = image.lower()
+                names = {}
+                for ln in out.stdout.splitlines():
+                    cols = ln.split('","')
+                    if len(cols) >= 2:
+                        names[int(cols[1].strip('"'))] = cols[0].strip('"').lower()
+                pids = [p for p in pids if names.get(p) == want]
+            except Exception:
+                pass
+        return pids
+    except Exception:
+        return []
+
+def _port_kill_sync(port, timeout=15):
+    """Kill whatever listens on port and block until the port is freed
+    (taskkill /PID per listener; only touched when it must die anyway)."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        pids = _port_pids(port)
+        if not pids:
+            time.sleep(0.5)   # let the OS release the socket
+            return True
+        for pid in pids:
+            try:
+                subprocess.run([CMD, "/c", f"taskkill /F /PID {pid}"],
+                               capture_output=True, text=True, timeout=10)
+            except Exception:
+                pass
+        time.sleep(0.5)
+    return False
+
+def _port_kill_async(port):
+    def _kill():
+        _port_kill_sync(port)
+    threading.Thread(target=_kill, daemon=True).start()
+
 def _launch_hidden(target: Path):
     """Run a .bat windowless via hidden.vbs (no console, no taskbar entry)."""
     subprocess.Popen([CMD, "/c", "wscript.exe", to_win(win_script("hidden.vbs")),
@@ -580,11 +672,12 @@ def start_gpu(model_file: str, ctx: int, alias: str, my_epoch: int):
     """model_file / alias / ctx MUST already be validated (_model_path,
     _safe_alias, _safe_ctx): they are written into a .bat file."""
     def _start():
-        # hot-switch safety: if a server is running (or its process is lingering),
+        # hot-switch safety: if a server is running on OUR port (or lingering),
         # kill it and WAIT until the port is freed — otherwise the new instance
-        # fails to bind 8081 and dies silently
-        if gpu_up() or _proc_alive("llama-server.exe") is True:
-            _down_wait("llama-server.exe")
+        # fails to bind 8081 and dies silently. Port-scoped: the CPU lane and
+        # the mail judge also run llama-server.exe and must survive.
+        if gpu_up() or _port_pids(GPU_PORT):
+            _port_kill_sync(GPU_PORT)
         if ACTION_EPOCH["gpu"] != my_epoch:
             return   # a newer start/stop/restart superseded this launch
         bat = win_script("hidden.vbs").parent / "panel_gpu_launcher.bat"
@@ -594,12 +687,34 @@ def start_gpu(model_file: str, ctx: int, alias: str, my_epoch: int):
             f"llama-server -m \"{to_win(MODELS / model_file)}\" "
             f"--alias {alias} -ngl 99 -c {ctx} -fa on {GPU_TUNING} {model_args(model_file)} "
             f"--host 0.0.0.0 --port {GPU_PORT} --no-webui "
-            f"> \"{to_win(WIN_ROOT / 'logs' / 'llama_server.log')}\" 2>&1\r\n"
+            f"> \"{to_win(GPU_LOG)}\" 2>&1\r\n"
         )
         try:
             _launch_hidden(bat)
         except Exception as e:
             print("gpu start failed:", e, flush=True)
+    threading.Thread(target=_start, daemon=True).start()
+
+def start_cpu(model_file: str, ctx: int, alias: str, my_epoch: int):
+    """CPU lane on Unsloth's llama.cpp build (:8082). Same validation contract
+    as start_gpu: model_file / alias / ctx are already allowlist-checked."""
+    def _start():
+        if cpu_up() or _port_pids(CPU_PORT):
+            _port_kill_sync(CPU_PORT)
+        if ACTION_EPOCH["cpu"] != my_epoch:
+            return   # a newer start/stop/restart superseded this launch
+        bat = win_script("hidden.vbs").parent / "panel_cpu_launcher.bat"
+        bat.write_text(
+            "@echo off\r\n"
+            f"\"{to_win(CPU_BIN)}\" -m \"{to_win(MODELS / model_file)}\" "
+            f"--alias {alias} -c {ctx} {CPU_TUNING} {model_args(model_file)} "
+            f"--host 0.0.0.0 --port {CPU_PORT} "
+            f"> \"{to_win(CPU_LOG)}\" 2>&1\r\n"
+        )
+        try:
+            _launch_hidden(bat)
+        except Exception as e:
+            print("cpu start failed:", e, flush=True)
     threading.Thread(target=_start, daemon=True).start()
 
 def _launch_npu():
@@ -653,16 +768,17 @@ def _launch_decide():
 # no live process. A busy server (slow health check but growing log / live
 # process) stays "busy" — never a false "crashed".
 STATE = {"gpu": {"state": "off", "since": 0, "prev": "off", "detail": "", "fails": 0, "saw_up": False},
+         "cpu": {"state": "off", "since": 0, "prev": "off", "detail": "", "fails": 0, "saw_up": False},
          "npu": {"state": "off", "since": 0, "prev": "off", "detail": "", "fails": 0, "saw_up": False},
          "stt": {"state": "off", "since": 0, "prev": "off", "detail": "", "fails": 0, "saw_up": False}}
-INTENT = {"gpu": None, "npu": None, "stt": None}   # {"action": "start"/"stop"/"restart", "model":..., "since": ts}
+INTENT = {"gpu": None, "cpu": None, "npu": None, "stt": None}   # {"action": "start"/"stop"/"restart", "model":..., "since": ts}
 CACHE = {}
 CACHE_LOCK = threading.Lock()
 
 # monotonically increasing per-lane action counter — a start/restart worker
 # aborts if a newer start/stop/restart arrived during its kill+wait, so a Stop
 # can never be overridden by an in-flight restart
-ACTION_EPOCH = {"gpu": 0, "npu": 0, "stt": 0}
+ACTION_EPOCH = {"gpu": 0, "cpu": 0, "npu": 0, "stt": 0}
 WAKE = threading.Event()   # set on user actions: poll now, don't wait out the idle sleep
 
 def _bump_action(which):
@@ -683,16 +799,19 @@ def _log_info(p):
     except Exception:
         return 0, 0
 
-def _gpu_toks():
-    for ln in reversed(_read_tail(GPU_LOG)):
+def _tg_toks(log):
+    for ln in reversed(_read_tail(log)):
         m = re.search(r"tg = (\d+\.\d+) t/s", ln)
         if m:
             return float(m.group(1))
     return None
 
-def _gpu_ctx_from_log():
+def _gpu_toks():
+    return _tg_toks(GPU_LOG)
+
+def _ctx_from_log(log):
     """ctx the running llama-server was started with (from its load banner)."""
-    for ln in _read_head(GPU_LOG):
+    for ln in _read_head(log):
         m = re.search(r"n_ctx_slot = (\d+)", ln)
         if m:
             return int(m.group(1))
@@ -889,6 +1008,17 @@ def _gpu_ram_need(model_file, ctx):
         return None
     return weights_gb + _GPU_OVERHEAD_GB + kv_gb_per_tok * ctx
 
+# CPU lane always launches with q8_0 KV (CPU_TUNING), which stores ~1.0625
+# bytes per element instead of fp16's 2 — the panel's KV figure is fp16, so
+# scale it by 1.0625/2 for the CPU estimate regardless of model.
+_KV_Q8_FACTOR = 1.0625 / 2
+
+def _cpu_ram_need(model_file, ctx):
+    weights_gb, kv_gb_per_tok = _gpu_ram_parts(model_file)
+    if weights_gb is None:
+        return None
+    return weights_gb + _GPU_OVERHEAD_GB + kv_gb_per_tok * _KV_Q8_FACTOR * ctx
+
 def _gguf_kv_per_token(path):
     """Bytes of KV cache per token, parsed from the GGUF header (cached).
 
@@ -981,6 +1111,10 @@ _GPU_OBS_HOLD_GB = None
 _GPU_RAM_BEFORE = None
 # the ctx selected at the last GPU launch (for the UI's RAM hint and restart)
 LAST_GPU = {"model": None, "ctx": None}
+# CPU lane equivalents (Unsloth build on :8082)
+_CPU_OBS_HOLD_GB = None
+_CPU_RAM_BEFORE = None
+LAST_CPU = {"model": None, "ctx": None}
 
 def _find_model_file(alias_or_file):
     """Model file for a served alias (qwen3-coder-30b -> qwen3-coder-30b-Q4_0.gguf)."""
@@ -1029,13 +1163,15 @@ def _poller():
     ram_free = None
     while True:
         now = time.time()
-        # one tasklist call for both servers; only run the (slower) health
-        # check when the process is alive — a dead port eats the full timeout
-        procs = _procs_alive(["llama-server.exe", "geniex.exe", "whisper-server.exe"])
-        gproc, nproc = procs["llama-server.exe"], procs["geniex.exe"]
+        # one tasklist call for the non-llama lanes; the llama lanes (GPU
+        # :8081, CPU :8082) share the llama-server.exe image with the mail
+        # judge (:8083), so they are identified by port, not by image name
+        procs = _procs_alive(["geniex.exe", "whisper-server.exe"])
+        nproc = procs["geniex.exe"]
         sproc = procs["whisper-server.exe"]
 
-        gup = _http_ok(f"http://{GATEWAY}:{GPU_PORT}/health", 3) if gproc is not False else False
+        gup = _http_ok(f"http://{GATEWAY}:{GPU_PORT}/health", 3)
+        gproc = bool(_port_pids(GPU_PORT, "llama-server.exe")) if not gup else None   # netstat only when needed
         gsize, gmtime = _log_info(GPU_LOG)
         gmodel = gpu_loaded_model() if gup else None
         gtoks = _gpu_toks() if gup else None
@@ -1043,9 +1179,21 @@ def _poller():
         if gup and gmodel and LAST_GPU["model"] is None:
             f = _find_model_file(gmodel)
             LAST_GPU["model"] = f.name if f else None
-            LAST_GPU["ctx"] = _gpu_ctx_from_log() or default_ctx(LAST_GPU["model"] or "")
+            LAST_GPU["ctx"] = _ctx_from_log(GPU_LOG) or default_ctx(LAST_GPU["model"] or "")
         gbusy = gup and (now - gmtime) < 3   # llama log grows only during inference
         gstate, gsince, gdetail = _derive("gpu", gup, gbusy, gmtime, now, gproc)
+
+        cup = _http_ok(f"http://{GATEWAY}:{CPU_PORT}/health", 3)
+        cproc = bool(_port_pids(CPU_PORT, "llama-server.exe")) if not cup else None
+        csize, cmtime = _log_info(CPU_LOG)
+        cmodel = cpu_loaded_model() if cup else None
+        ctoks = _tg_toks(CPU_LOG) if cup else None
+        if cup and cmodel and LAST_CPU["model"] is None:
+            f = _find_model_file(cmodel)
+            LAST_CPU["model"] = f.name if f else None
+            LAST_CPU["ctx"] = _ctx_from_log(CPU_LOG) or default_ctx(LAST_CPU["model"] or "")
+        cbusy = cup and (now - cmtime) < 3
+        cstate, csince, cdetail = _derive("cpu", cup, cbusy, cmtime, now, cproc)
 
         nup = _http_ok(f"http://{GATEWAY}:{NPU_PORT}/v1/models", 3) if nproc is not False else False
         if nproc and not nup:
@@ -1075,7 +1223,7 @@ def _poller():
             ram_free = _free_ram_gb() or ram_free
 
         # observed calibration: measure RAM delta across GPU load -> busy
-        global _GPU_OBS_HOLD_GB, _GPU_RAM_BEFORE
+        global _GPU_OBS_HOLD_GB, _GPU_RAM_BEFORE, _CPU_OBS_HOLD_GB, _CPU_RAM_BEFORE
         if gup and _GPU_RAM_BEFORE is not None and ram_free is not None and _GPU_OBS_HOLD_GB is None:
             delta = _GPU_RAM_BEFORE - ram_free
             if delta > 0.3:  # ignore tiny noise; valid delta is several GB
@@ -1083,15 +1231,27 @@ def _poller():
             _GPU_RAM_BEFORE = None
         elif not gup:
             _GPU_OBS_HOLD_GB = None
+        if cup and _CPU_RAM_BEFORE is not None and ram_free is not None and _CPU_OBS_HOLD_GB is None:
+            delta = _CPU_RAM_BEFORE - ram_free
+            if delta > 0.3:
+                _CPU_OBS_HOLD_GB = round(delta, 1)
+            _CPU_RAM_BEFORE = None
+        elif not cup:
+            _CPU_OBS_HOLD_GB = None
 
         est_gpu_ram = _gpu_ram_need(LAST_GPU["model"], LAST_GPU["ctx"]) if LAST_GPU["model"] else None
         gpu_ram = _GPU_OBS_HOLD_GB if _GPU_OBS_HOLD_GB is not None else est_gpu_ram
+        est_cpu_ram = _cpu_ram_need(LAST_CPU["model"], LAST_CPU["ctx"]) if LAST_CPU["model"] else None
+        cpu_ram = _CPU_OBS_HOLD_GB if _CPU_OBS_HOLD_GB is not None else est_cpu_ram
 
         with CACHE_LOCK:
             CACHE.update({
                 "gpu": {"up": gup, "model": gmodel, "toks": gtoks,
                         "state": gstate, "since": gsince, "detail": gdetail,
                         "log_tail": _tail(GPU_LOG, 8)},
+                "cpu": {"up": cup, "model": cmodel, "toks": ctoks,
+                        "state": cstate, "since": csince, "detail": cdetail,
+                        "log_tail": _tail(CPU_LOG, 8)},
                 "npu": {"up": nup, "loaded": nloaded,
                         "state": nstate, "since": nsince, "detail": ndetail,
                         "log_tail": _tail(NPU_LOG, 8)},
@@ -1102,13 +1262,15 @@ def _poller():
                 "webui": wup,
                 "ram_free": ram_free,
                 "gpu_ram": gpu_ram,
+                "cpu_ram": cpu_ram,
                 "models": download_state(),
                 "now": time.strftime("%H:%M:%S"),
             })
 
         # poll slower when nothing is changing: fewer Windows process launches
-        steady = (INTENT["gpu"] is None and INTENT["npu"] is None and INTENT["stt"] is None
-                  and gstate in ("ready", "off") and nstate in ("ready", "off")
+        steady = (INTENT["gpu"] is None and INTENT["cpu"] is None and INTENT["npu"] is None and INTENT["stt"] is None
+                  and gstate in ("ready", "off") and cstate in ("ready", "off")
+                  and nstate in ("ready", "off")
                   and sstate in ("ready", "off"))
         try:
             WAKE.wait(POLL_IDLE_S if steady else POLL_FAST_S)
@@ -1159,7 +1321,7 @@ def status():
         jobs = [j.to_dict() for j in JOBS.values()]
     with CACHE_LOCK:
         c = dict(CACHE)
-    g = c.get("gpu", {}); n = c.get("npu", {})
+    g = c.get("gpu", {}); n = c.get("npu", {}); cp = c.get("cpu", {})
     return {
         "gpu": {"up": g.get("up", False), "model": g.get("model"),
                 # model_file is the GGUF filename (what the model <select> holds);
@@ -1168,6 +1330,11 @@ def status():
                 "state": g.get("state", "off"), "since": g.get("since", 0),
                 "detail": g.get("detail", ""), "toks": g.get("toks"),
                 "ctx": LAST_GPU["ctx"], "log_tail": g.get("log_tail", [])},
+        "cpu": {"up": cp.get("up", False), "model": cp.get("model"),
+                "model_file": LAST_CPU["model"],
+                "state": cp.get("state", "off"), "since": cp.get("since", 0),
+                "detail": cp.get("detail", ""), "toks": cp.get("toks"),
+                "ctx": LAST_CPU["ctx"], "log_tail": cp.get("log_tail", [])},
         "npu": {"up": n.get("up", False), "loaded": n.get("loaded", False),
                 "state": n.get("state", "off"), "since": n.get("since", 0),
                 "detail": n.get("detail", ""), "log_tail": n.get("log_tail", [])},
@@ -1180,6 +1347,7 @@ def status():
         "webui": c.get("webui", False),
         "ram_free": c.get("ram_free"),
         "gpu_ram": c.get("gpu_ram"),
+        "cpu_ram": c.get("cpu_ram"),
         "gateway": GATEWAY,
         "decide_up": _decide_up(),
         "models": c.get("models", []),
@@ -1284,7 +1452,9 @@ def gpu_stop():
     INTENT["gpu"] = {"action": "stop", "since": time.time()}
     _GPU_OBS_HOLD_GB = None
     _bump_action("gpu")
-    _taskkill_async("llama-server.exe")
+    # port-scoped: the CPU lane (:8082) and the mail judge (:8083) also run
+    # llama-server.exe and must survive a GPU stop
+    _port_kill_async(GPU_PORT)
     return {"ok": True}
 
 @api.post("/gpu/restart", dependencies=write)
@@ -1311,6 +1481,55 @@ def gpu_restart(model: str = "", ctx: int | None = None, alias: str = ""):
     start_gpu(f.name, ctx, alias, _bump_action("gpu"))
     return {"ok": True, "model": f.name, "alias": alias, "ctx": ctx}
 
+# ---- CPU lifecycle (Unsloth llama.cpp build, :8082, CPU-only, MTP-aware)
+@api.post("/cpu/start", dependencies=write)
+def cpu_start(model: str, ctx: int | None = None, alias: str = ""):
+    f = _model_path(model)
+    _check_complete(f)
+    ctx = _safe_ctx(ctx if ctx is not None else default_ctx(f.name))
+    alias = _safe_alias(alias, f.name)
+    INTENT["cpu"] = {"action": "start", "model": f.name, "since": time.time()}
+    LAST_CPU["model"], LAST_CPU["ctx"] = f.name, ctx
+    global _CPU_RAM_BEFORE, _CPU_OBS_HOLD_GB
+    with CACHE_LOCK:
+        _CPU_RAM_BEFORE = CACHE.get("ram_free")
+    _CPU_OBS_HOLD_GB = None
+    start_cpu(f.name, ctx, alias, _bump_action("cpu"))
+    return {"ok": True, "model": f.name, "alias": alias, "ctx": ctx}
+
+@api.post("/cpu/stop", dependencies=write)
+def cpu_stop():
+    global _CPU_OBS_HOLD_GB
+    INTENT["cpu"] = {"action": "stop", "since": time.time()}
+    _CPU_OBS_HOLD_GB = None
+    _bump_action("cpu")
+    _port_kill_async(CPU_PORT)
+    return {"ok": True}
+
+@api.post("/cpu/restart", dependencies=write)
+def cpu_restart(model: str = "", ctx: int | None = None, alias: str = ""):
+    """Restart the given model on the CPU lane, or the loaded one. ctx defaults
+    to the last launch so a restart never silently shrinks the window."""
+    if model:
+        f = _model_path(model)
+    else:
+        loaded = cpu_loaded_model() or LAST_CPU["model"]
+        f = _find_model_file(loaded) if loaded else None
+        if not f:
+            raise HTTPException(400, "no model loaded and none given")
+        f = _model_path(f.name)
+    _check_complete(f)
+    ctx = _safe_ctx(ctx if ctx is not None else (LAST_CPU["ctx"] or default_ctx(f.name)))
+    alias = _safe_alias(alias, f.name)
+    INTENT["cpu"] = {"action": "restart", "model": f.name, "since": time.time()}
+    LAST_CPU["model"], LAST_CPU["ctx"] = f.name, ctx
+    global _CPU_RAM_BEFORE, _CPU_OBS_HOLD_GB
+    with CACHE_LOCK:
+        _CPU_RAM_BEFORE = CACHE.get("ram_free")
+    _CPU_OBS_HOLD_GB = None
+    start_cpu(f.name, ctx, alias, _bump_action("cpu"))
+    return {"ok": True, "model": f.name, "alias": alias, "ctx": ctx}
+
 @api.post("/models/delete", dependencies=write)
 def model_delete(model: str):
     f = _model_path(model)
@@ -1318,13 +1537,13 @@ def model_delete(model: str):
     # the served alias often differs from the filename (alias qwen3-coder-30b
     # vs file qwen3-coder-30b-Q4_0.gguf) — match on either direction so the
     # loaded model can never be deleted out from under the server
-    if gpu_up():
-        loaded = gpu_loaded_model()
+    if gpu_up() or cpu_up():
+        loaded = gpu_loaded_model() if gpu_up() else cpu_loaded_model()
         if not loaded:
-            raise HTTPException(409, "GPU server is up but loaded model is unknown — stop it first")
+            raise HTTPException(409, "a llama server is up but loaded model is unknown — stop it first")
         if (loaded in (name, stem) or stem.startswith(loaded)
                 or name.startswith(loaded) or loaded.startswith(stem)):
-            raise HTTPException(409, "model is currently loaded — stop the GPU server first")
+            raise HTTPException(409, "model is currently loaded — stop its server first")
     try:
         f.unlink()
     except Exception as e:
