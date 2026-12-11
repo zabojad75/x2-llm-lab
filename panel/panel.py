@@ -108,14 +108,14 @@ DECIDE_PORT = 18182   # GenieX v0.11 decision server (Liquid d1 on the NPU)
 #   -t 4                   with every layer on the GPU, 4 CPU threads are as fast
 #                          as 18 (30B pp512 525 vs 502, tg 35.6 vs 34.6) for less
 #                          CPU power/heat
-#   --spec-type ngram-mod  draft-free speculative decoding from repeated n-grams:
-#                          code edits 25 -> 87 t/s on the 30B, fresh text unchanged
-#   --spec-type draft-mtp  uses the GGUF's built-in MTP (nextn) tensors as a draft
-#                          model — no extra weights to load. Verified 2026-12-10
-#                          on the b13085 build (commit 0a59041a): "creating MTP
-#                          draft context" for qwen35/qwen4exp archs. For models
-#                          without MTP tensors llama-server just ignores draft-mtp.
-GPU_TUNING = "-t 4 --spec-type ngram-mod,draft-mtp"
+# draft-mtp is added per-model in start_gpu via _spec_type(): it uses the GGUF's
+# built-in MTP (nextn) tensors as a draft model — no extra weights to load.
+# Verified 2026-12-10 on the b13085 build (commit 0a59041a): "creating MTP draft
+# context" for qwen35/qwen4exp archs. It is NOT ignored on models without MTP
+# tensors — llama-server hard-fails ("context type MTP requested but model
+# doesn't contain MTP layers", observed on bielik 2026-12-11), so it is only
+# enabled when the GGUF metadata declares <arch>.nextn_predict_layers >= 1.
+GPU_TUNING = "-t 4"
 
 # CPU lane tuning: 18 Oryon threads (all cores; no GPU contention since this
 # build has no OpenCL backend) and q8_0 KV — at 64K+ ctx the fp16 KV cache of
@@ -146,15 +146,36 @@ def model_args(model_file: str) -> str:
         args.append(f'--chat-template-file "{to_win(MODELS / "devstral-chat-template.jinja")}"')
     return " ".join(args)
 
+def _spec_type(model_file: str) -> str:
+    """--spec-type flags for the GPU lane only.
+
+    ngram-mod is always on: draft-free speculative decoding from repeated
+    n-grams, measured 25 -> 87 t/s on code edits (docs/BENCHMARKS.md).
+    draft-mtp is appended ONLY when the GGUF ships built-in MTP (nextn) draft
+    tensors: llama-server hard-fails draft-mtp on models without them
+    ("context type MTP requested but model doesn't contain MTP layers",
+    bielik 2026-12-11), so it must never be applied unconditionally.
+    """
+    spec = ["ngram-mod"]
+    try:
+        if _gguf_has_mtp(MODELS / model_file):
+            spec.append("draft-mtp")
+    except Exception:
+        pass
+    return "--spec-type " + ",".join(spec)
+
 # Per-model default context, used when the API is called without ctx and by
 # the UI when a model is selected — so launching Qwen3.6 from the panel can
 # never silently fall back to 16K (OpenCode's limit.context is pinned to the
 # server's real slot ctx; a smaller window brings back the context errors).
 MODEL_DEFAULT_CTX = [
     ("qwen_qwen3.6", 131072),
-    # Qwen4 on the CPU lane is the agentic daily driver (opencode); 64K q8 KV
-    # fits in ~36 GB. Applies to both lanes when the API is called without ctx.
-    ("qwen4", 65536),
+    # Qwen4 on the CPU lane is the agentic daily driver (opencode); 128K q8 KV
+    # fits: it's a hybrid — only 10 of the 40 trunk layers are full attention
+    # (2 KV heads, 256-dim), so KV is ~10.6 KB/tok at q8_0 → ~1.4 GB at 128K
+    # on top of ~31 GB weights. Applies to both lanes when the API is called
+    # without ctx.
+    ("qwen4", 131072),
     # These must match limit.context in ~/.config/opencode/opencode.jsonc,
     # otherwise OpenCode believes more context than llama-server was given.
     ("devstral", 32768),
@@ -702,7 +723,7 @@ def start_gpu(model_file: str, ctx: int, alias: str, my_epoch: int):
             "@echo off\r\n"
             f"set PATH={to_win(WIN_ROOT / 'pkg-opencl' / 'bin')};%PATH%\r\n"
             f"llama-server -m \"{to_win(MODELS / model_file)}\" "
-            f"--alias {alias} -ngl 99 -c {ctx} -fa on {GPU_TUNING} {model_args(model_file)} "
+            f"--alias {alias} -ngl 99 -c {ctx} -fa on {GPU_TUNING} {_spec_type(model_file)} {model_args(model_file)} "
             f"--host 0.0.0.0 --port {GPU_PORT} --no-webui "
             f"> \"{to_win(GPU_LOG)}\" 2>&1\r\n"
         )
@@ -992,8 +1013,10 @@ def _derive(which, up, busy, log_mtime, now, proc_alive):
 # VRAM (= shared system RAM on Adreno) needed by a GGUF at a given context:
 #   weights + kv_cache + ~2.5 GB llama-server overhead.
 # KV bytes/token parsed from the GGUF header: layers × kv_heads × head_dim,
-# each fp16 (2 bytes) for K and V. llama-server uses a unified KV cache
-# (kv_unified = true), so ctx is the total across slots — no per-slot factor.
+# each fp16 (2 bytes) for K and V. Hybrid-attention models bill only their
+# full-attention layers (recurrent/SSM layers hold per-slot state, not KV).
+# llama-server uses a unified KV cache (kv_unified = true), so ctx is the
+# total across slots — no per-slot factor.
 _GPU_OVERHEAD_GB = 2.5
 _GGUF_CACHE = {}
 
@@ -1010,7 +1033,14 @@ def _kv_bytes_factor(model_file):
     return 1.0
 
 def _gpu_ram_parts(model_file):
-    """Return (weights_gb, kv_gb_per_tok) or (None, None) if not estimable."""
+    """Return (weights_gb, kv_gb_per_tok_fp16) or (None, None) if not estimable.
+
+    KV is the raw fp16 figure from the GGUF header, NOT lane-adjusted. Each
+    lane applies its own q8 factor exactly once at the call site: _gpu_ram_need
+    uses _kv_bytes_factor (q8 for qwen_qwen3.6* only), _cpu_ram_need uses
+    _KV_Q8_FACTOR (always q8). Sharing an already-adjusted value used to
+    double-apply q8 for qwen3.6 on the CPU lane (2026-12-11).
+    """
     try:
         weights = (MODELS / model_file).stat().st_size
     except Exception:
@@ -1018,14 +1048,14 @@ def _gpu_ram_parts(model_file):
     kvpt = _gguf_kv_per_token(MODELS / model_file)
     if kvpt is None:
         return None, None
-    return weights/1e9, kvpt * _kv_bytes_factor(model_file) / 1e9
+    return weights/1e9, kvpt / 1e9
 
 def _gpu_ram_need(model_file, ctx):
-    """Estimate RAM (GB) needed to serve model_file at ctx tokens."""
+    """Estimate RAM (GB) needed to serve model_file on the GPU at ctx."""
     weights_gb, kv_gb_per_tok = _gpu_ram_parts(model_file)
     if weights_gb is None:
         return None
-    return weights_gb + _GPU_OVERHEAD_GB + kv_gb_per_tok * ctx
+    return weights_gb + _GPU_OVERHEAD_GB + kv_gb_per_tok * _kv_bytes_factor(model_file) * ctx
 
 # CPU lane always launches with q8_0 KV (CPU_TUNING), which stores ~1.0625
 # bytes per element instead of fp16's 2 — the panel's KV figure is fp16, so
@@ -1038,15 +1068,17 @@ def _cpu_ram_need(model_file, ctx):
         return None
     return weights_gb + _GPU_OVERHEAD_GB + kv_gb_per_tok * _KV_Q8_FACTOR * ctx
 
-def _gguf_kv_per_token(path):
-    """Bytes of KV cache per token, parsed from the GGUF header (cached).
+def _gguf_parse(path):
+    """Parse the GGUF header once (cached). Returns {"kv": fp16 KV bytes/token
+    (int) or None, "mtp": nextn_predict_layers count (int)}.
 
     GGUF v3: scalar types 0-7,10-12; 8=string (u64 len); 9=array
     (u32 elem_type, u64 count, then raw elements).
     """
     if path in _GGUF_CACHE:
         return _GGUF_CACHE[path]
-    val = None
+    kv = None
+    mtp = 0
     SIZES = {0:1, 1:1, 2:2, 3:2, 4:4, 5:4, 6:4, 7:1, 10:8, 11:8, 12:8}
     FMTS  = {0:"<B", 1:"<b", 2:"<H", 3:"<h", 4:"<I", 5:"<i", 6:"<f", 7:"<B", 10:"<Q", 11:"<q", 12:"<d"}
     def _read_value(f, t):
@@ -1085,6 +1117,16 @@ def _gguf_kv_per_token(path):
                 key = f.read(klen).decode()
                 t, = struct.unpack("<I", f.read(4))
                 hdr[key] = _read_value(f, t)
+            # MTP (multi-token prediction) capability: the GGUF declares
+            # <arch>.nextn_predict_layers >= 1 when it ships built-in nextn
+            # draft tensors. llama-server hard-fails "--spec-type draft-mtp"
+            # without them ("context type MTP requested but model doesn't
+            # contain MTP layers", observed on bielik 2026-12-11), so the
+            # panel only enables draft-mtp when this is present. Scan any
+            # arch prefix rather than trusting general.architecture alone.
+            mtp = max((v for k, v in hdr.items()
+                       if k.endswith(".nextn_predict_layers") and isinstance(v, int)),
+                      default=0)
             arch = (hdr.get("general.architecture") or b"").decode().lower()
             layers = hdr.get(f"{arch}.block_count") or 0
             # Handle head_count_kv as either scalar or array
@@ -1114,16 +1156,57 @@ def _gguf_kv_per_token(path):
             # kvh may also be a per-layer array (handle like hkv)
             if isinstance(kvh, list):
                 kvh = kvh[0] if kvh else 0
+            # Hybrid-attention models (qwen4exp/qwen35moe/qwen35/qwen3next/…)
+            # interleave recurrent (SSM/linear) layers with full-attention
+            # layers. Only the full-attention TRUNK layers keep a per-token KV
+            # cache: recurrent layers hold a per-slot state instead, and the
+            # nextn (MTP) tail block is excluded from the main cache —
+            # llama.cpp's filter is "il < n_layer() && !is_recr(il)"
+            # (llama-model.cpp, hybrid branch). Per-layer structure comes from
+            # <arch>.attention.recurrent_layers when present (1 = recurrent),
+            # else <arch>.full_attention_interval marks every interval-th trunk
+            # layer full attention. Observed on Qwen4-35B-A3B: 10 of 40 trunk
+            # layers — the flat block_count figure overestimated KV ~4x
+            # (verified against llama.cpp b13085, 2026-12-11). The QSA indexer
+            # cache is not modeled; the overhead margin covers it.
+            trunk = layers - mtp
+            full = None
+            rec = hdr.get(f"{arch}.attention.recurrent_layers")
+            interval = hdr.get(f"{arch}.full_attention_interval")
+            if isinstance(rec, list) and len(rec) == layers:
+                idx = [i for i in range(trunk) if not rec[i]]
+                if idx and len(idx) < trunk:
+                    full = idx
+            elif interval and trunk > 0:
+                # only hybrid archs emit full_attention_interval; its mere
+                # presence (not a default) marks the model as hybrid
+                idx = [i for i in range(trunk) if (i + 1) % interval == 0]
+                if idx and len(idx) < trunk:
+                    full = idx
             if layers and heads and kvh:
-                if isinstance(hkv, list) and len(hkv) == layers and len(hkv) > 0:
+                if full is not None:
+                    if isinstance(hkv, list) and len(hkv) == layers:
+                        # Per-layer KV heads: sum only over full-attn layers
+                        kv = kvh * sum(hkv[i] for i in full) * 2 * 2
+                    else:
+                        kv = len(full) * kvh * heads * 2 * 2
+                elif isinstance(hkv, list) and len(hkv) == layers and len(hkv) > 0:
                     # Per-layer KV heads: sum over layers of hkv[l] * kvh * 4
-                    val = kvh * sum(hkv) * 2 * 2   # K+V, fp16
+                    kv = kvh * sum(hkv) * 2 * 2   # K+V, fp16
                 else:
-                    val = layers * kvh * heads * 2 * 2   # K+V, fp16
+                    kv = layers * kvh * heads * 2 * 2   # K+V, fp16
     except Exception:
-        val = None
-    _GGUF_CACHE[path] = val
-    return val
+        kv = None
+    _GGUF_CACHE[path] = {"kv": kv, "mtp": mtp}
+    return _GGUF_CACHE[path]
+
+def _gguf_kv_per_token(path):
+    """fp16 KV bytes per token from the GGUF header (cached); None if unknown."""
+    return _gguf_parse(path)["kv"]
+
+def _gguf_has_mtp(path):
+    """True when the GGUF ships built-in MTP (nextn) draft tensors."""
+    return _gguf_parse(path)["mtp"] > 0
 
 # observed RAM (GB) the current GPU model actually occupies; calibrated from delta
 _GPU_OBS_HOLD_GB = None
@@ -1258,10 +1341,14 @@ def _poller():
         elif not cup:
             _CPU_OBS_HOLD_GB = None
 
+        # A down lane holds no RAM: publish 0 so fit checks never count a
+        # stopped lane's stale footprint as releasable (false-green fit,
+        # 2026-12-11). Observed-hold vars reset on lane-down; the static
+        # estimate only applies while the lane is up.
         est_gpu_ram = _gpu_ram_need(LAST_GPU["model"], LAST_GPU["ctx"]) if LAST_GPU["model"] else None
-        gpu_ram = _GPU_OBS_HOLD_GB if _GPU_OBS_HOLD_GB is not None else est_gpu_ram
+        gpu_ram = (_GPU_OBS_HOLD_GB if _GPU_OBS_HOLD_GB is not None else est_gpu_ram) if gup else 0
         est_cpu_ram = _cpu_ram_need(LAST_CPU["model"], LAST_CPU["ctx"]) if LAST_CPU["model"] else None
-        cpu_ram = _CPU_OBS_HOLD_GB if _CPU_OBS_HOLD_GB is not None else est_cpu_ram
+        cpu_ram = (_CPU_OBS_HOLD_GB if _CPU_OBS_HOLD_GB is not None else est_cpu_ram) if cup else 0
 
         with CACHE_LOCK:
             CACHE.update({
@@ -1441,12 +1528,15 @@ def ctx_estimate(model: str, ctx: int):
     # Also return components to enable per-option fit checking in the frontend
     try:
         need = _gpu_ram_need(f.name, ctx)
-        weights_gb, kv_gb_per_tok = _gpu_ram_parts(f.name)
-        if kv_gb_per_tok is None:
-            return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None}
-        return {"model": f.name, "ctx": ctx, "need_gb": None if need is None else round(need, 1), "weights_gb": weights_gb, "overhead_gb": _GPU_OVERHEAD_GB, "kv_gb_per_tok": kv_gb_per_tok}
+        weights_gb, kv_fp16 = _gpu_ram_parts(f.name)
+        if kv_fp16 is None:
+            return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None, "kv_gb_per_tok_fp16": None}
+        # kv_gb_per_tok stays GPU-adjusted (q8 for qwen3.6*) for the GPU fit's
+        # need/restart delta; the CPU fit needs the raw fp16 value so it can
+        # apply its own q8 factor exactly once instead of twice.
+        return {"model": f.name, "ctx": ctx, "need_gb": None if need is None else round(need, 1), "weights_gb": weights_gb, "overhead_gb": _GPU_OVERHEAD_GB, "kv_gb_per_tok": kv_fp16 * _kv_bytes_factor(f.name), "kv_gb_per_tok_fp16": kv_fp16}
     except Exception:
-        return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None}
+        return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None, "kv_gb_per_tok_fp16": None}
 
 # ---- GPU lifecycle
 @api.post("/gpu/start", dependencies=write)

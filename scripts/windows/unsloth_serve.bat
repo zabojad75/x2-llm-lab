@@ -4,7 +4,7 @@ REM than pkg-opencl: has the MTP-aware kernels for the Qwen4/3.6 MoE quants).
 REM Binds 0.0.0.0:8082 so WSL (opencode/gateway) can reach it via the NAT
 REM gateway IP. Log: logs\cpu_server.log (the llmnpu panel's CPU card reads it).
 REM Usage: unsloth_serve.bat [model.gguf] [port] [ctx] [alias|none]
-REM   defaults: Qwen4-35B-A3B-UD-Q3_K_XL.gguf, 8082, 65536 (q8_0 KV), local
+REM   defaults: Qwen4-35B-A3B-UD-Q3_K_XL.gguf, 8082, 131072 (q8_0 KV), local
 setlocal
 set BASE=%USERPROFILE%\llmnpu
 set MODEL=%~1
@@ -13,7 +13,7 @@ set CTX=%~3
 set ALIAS=%~4
 if "%MODEL%"=="" set MODEL=Qwen4-35B-A3B-UD-Q3_K_XL.gguf
 if "%PORT%"=="" set PORT=8082
-if "%CTX%"=="" set CTX=65536
+if "%CTX%"=="" set CTX=131072
 if "%ALIAS%"=="" set ALIAS=local
 
 REM HIDDEN=1 marks the second pass, which actually runs the server

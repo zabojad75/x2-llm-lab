@@ -663,7 +663,7 @@ pre {
 }
 
 @media (max-width: 1080px) {
-  .top-gpu, .top-npu { display: none; }
+  .top-gpu, .top-npu, .top-cpu { display: none; }
 }
 </style>
 </head>
@@ -698,6 +698,10 @@ pre {
     <span class="status-item top-npu" title="NPU server">
       <span class="status-label">NPU</span>
       <span class="chip" id="npuTopChip">–</span>
+    </span>
+    <span class="status-item top-cpu" title="CPU server (Unsloth build, :8082)">
+      <span class="status-label">CPU</span>
+      <span class="chip" id="cpuTopChip">–</span>
     </span>
     <button class="btn ghost icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">
       <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -777,8 +781,8 @@ pre {
                 <option value="8192">8k</option>
                 <option value="16384">16k</option>
                 <option value="32768">32k</option>
-                <option value="65536" selected>64k</option>
-                <option value="131072">128k</option>
+                <option value="65536">64k</option>
+                <option value="131072" selected>128k</option>
               </select>
               <span class="label" id="cpuCtxHint"></span>
             </div>
@@ -1015,7 +1019,7 @@ async function poll() {
   }
   
   // mirror the GPU/NPU card chips into the top bar (same data, no extra fetches)
-  for (const [src, dst] of [['gpuChip','gpuTopChip'],['npuChip','npuTopChip']]) {
+  for (const [src, dst] of [['gpuChip','gpuTopChip'],['npuChip','npuTopChip'],['cpuChip','cpuTopChip']]) {
     const s = $(src), d = $(dst);
     d.className = s.className;
     d.textContent = s.textContent;
@@ -1339,14 +1343,20 @@ function cpuCtxChanged(force = false) {
         return;
       }
       const KVQ8 = 1.0625 / 2;
+      // The API's kv_gb_per_tok is GPU-adjusted (q8 for qwen3.6*); the CPU
+      // fit must start from raw fp16 and apply q8 exactly once (2026-12-11).
+      const kvCpu = e.kv_gb_per_tok_fp16 != null ? e.kv_gb_per_tok_fp16 : e.kv_gb_per_tok;
       const free = (S && S.ram_free != null) ? S.ram_free : null;
       const cpHold = !!(S && S.cpu && (S.cpu.state === 'ready' || S.cpu.state === 'busy'));
+      const gpuHold = !!(S && S.gpu && (S.gpu.state === 'ready' || S.gpu.state === 'busy'));
       // Mutual exclusion: launching either lane stops the OTHER lane first
       // (panel safety, 2026-12-10), so both lanes' observed RAM is freed —
-      // only the new instance's need counts against available RAM.
+      // only the new instance's need counts against available RAM. Guard each
+      // lane's RAM on that lane actually being up: a stopped lane holds 0 and
+      // its stale estimate must not inflate avail (false-green fit, 2026-12-11).
       const avail = free == null ? null
-        : free + (S.gpu_ram || 0) + (S.cpu_ram || 0);
-      const need = e.weights_gb + e.overhead_gb + e.kv_gb_per_tok * KVQ8 * parseInt(ctx, 10);
+        : free + (gpuHold ? (S.gpu_ram || 0) : 0) + (cpHold ? (S.cpu_ram || 0) : 0);
+      const need = e.weights_gb + e.overhead_gb + kvCpu * KVQ8 * parseInt(ctx, 10);
       let cls, txt;
       if (free == null) {
         cls = ''; txt = 'needs ~' + need.toFixed(1) + ' GB';
@@ -1367,7 +1377,7 @@ function cpuCtxChanged(force = false) {
       for (let i = 0; i < sel.options.length; i++) {
         const v = parseInt(sel.options[i].value, 10);
         if (free == null) { sel.options[i].className = ''; continue; }
-        const ov = e.weights_gb + e.overhead_gb + e.kv_gb_per_tok * KVQ8 * v;
+        const ov = e.weights_gb + e.overhead_gb + kvCpu * KVQ8 * v;
         sel.options[i].className = ov <= avail - 6 ? 'ok'
           : (ov <= avail - 1.5 || (ov - avail) < e.weights_gb * 0.5 ? 'warn' : 'err');
       }
@@ -1483,11 +1493,15 @@ function ctxChanged(force = false) {
       const ctxVal = parseInt(ctx, 10);
       const gpuHolds = !!(S && S.gpu
         && (S.gpu.state === 'ready' || S.gpu.state === 'busy'));
+      const cpuHolds = !!(S && S.cpu
+        && (S.cpu.state === 'ready' || S.cpu.state === 'busy'));
       // RAM usable for this ctx: launching the GPU lane stops the CPU lane
       // first (mutual exclusion, 2026-12-10), so BOTH lanes' observed
       // footprints come back; a same-model GPU restart only needs the KV delta.
+      // Each lane's RAM counts only while that lane is up (a stopped lane
+      // holds 0; its stale estimate must not inflate avail — 2026-12-11).
       const avail = free == null ? null
-        : (gpuHolds ? free + (S.gpu_ram || 0) : free) + (S.cpu_ram || 0);
+        : (gpuHolds ? free + (S.gpu_ram || 0) : free) + (cpuHolds ? (S.cpu_ram || 0) : 0);
       // gpu.model is the served alias from the log; gpu.model_file is the GGUF filename
       // that the model select holds — accept either so identity actually matches.
       const loadedName = S && S.gpu
