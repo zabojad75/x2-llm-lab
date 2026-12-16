@@ -919,6 +919,33 @@ def _free_ram_gb():
     except Exception:
         return None
 
+def _lane_mem_gb(port):
+    """(working_set_gb, private_gb) of the llama-server listening on `port`,
+    or None when no such process. The working set includes the mmap'd GGUF
+    weight pages — file-backed and evictable, reclaimed under pressure —
+    while private memory is what the process truly pins (KV cache + compute
+    buffers + the weight pages touched so far). The two diverge heavily on
+    big MoE GGUFs (observed 2026-12-14: 30.9 GB Qwen4 file → 23.0 GB WS but
+    only 12.5 GB private), which is why "RAM free" drops far less than the
+    file size at load and the full-residency fit estimate overstates need."""
+    pids = _port_pids(port, "llama-server.exe")
+    if not pids:
+        return None
+    try:
+        ids = ",".join(str(p) for p in pids)
+        out = subprocess.run(
+            [POWERSHELL, "-NoProfile", "-Command",
+             f"$p = Get-Process -Id {ids} -ErrorAction SilentlyContinue; "
+             "if ($p) { [math]::Round(($p | Measure-Object WorkingSet64 -Sum).Sum / 1GB, 1); "
+             "[math]::Round(($p | Measure-Object PrivateMemorySize64 -Sum).Sum / 1GB, 1) }"],
+            capture_output=True, text=True, timeout=20)
+        vals = out.stdout.split()
+        if len(vals) >= 2:
+            return float(vals[0]), float(vals[1])
+    except Exception:
+        pass
+    return None
+
 _GIN_RE = re.compile(
     r"\[GIN\] (\d{4}/\d{2}/\d{2} - \d{2}:\d{2}:\d{2}) \| \d+ \| +([0-9.]+)([µmns]?)s +\| .* \| +(GET|POST) +\"([^\"]+)\"")
 
@@ -1263,6 +1290,8 @@ def curl_cmd(url, out_path):
 def _poller():
     last_ram = 0.0
     ram_free = None
+    # (ws_gb, priv_gb) of the up llama lane, refreshed with the RAM cycle
+    cpu_mem = gpu_mem = None
     while True:
         now = time.time()
         # one tasklist call for the non-llama lanes; the llama lanes (GPU
@@ -1323,6 +1352,10 @@ def _poller():
         if now - last_ram > 30:
             last_ram = now
             ram_free = _free_ram_gb() or ram_free
+            # lane memory transparency (WS vs private — see _lane_mem_gb);
+            # the lanes are mutually exclusive, so at most one query per cycle
+            cpu_mem = _lane_mem_gb(CPU_PORT) if cup else None
+            gpu_mem = _lane_mem_gb(GPU_PORT) if gup else None
 
         # observed calibration: measure RAM delta across GPU load -> busy
         global _GPU_OBS_HOLD_GB, _GPU_RAM_BEFORE, _CPU_OBS_HOLD_GB, _CPU_RAM_BEFORE
@@ -1343,12 +1376,18 @@ def _poller():
 
         # A down lane holds no RAM: publish 0 so fit checks never count a
         # stopped lane's stale footprint as releasable (false-green fit,
-        # 2026-12-11). Observed-hold vars reset on lane-down; the static
-        # estimate only applies while the lane is up.
+        # 2026-12-11). While a lane is up its hold is the observed RAM delta
+        # when possible, else the actual private memory, else the static
+        # estimate — the estimate assumes all weights resident and over-credits
+        # a running lane by ~20 GB on mmap'd MoE GGUFs, so after a panel
+        # restart (observed hold lost) that fallback produced false "fits"
+        # (2026-12-14).
         est_gpu_ram = _gpu_ram_need(LAST_GPU["model"], LAST_GPU["ctx"]) if LAST_GPU["model"] else None
-        gpu_ram = (_GPU_OBS_HOLD_GB if _GPU_OBS_HOLD_GB is not None else est_gpu_ram) if gup else 0
+        gpu_ram = (_GPU_OBS_HOLD_GB if _GPU_OBS_HOLD_GB is not None
+                   else (gpu_mem[1] if gpu_mem else est_gpu_ram)) if gup else 0
         est_cpu_ram = _cpu_ram_need(LAST_CPU["model"], LAST_CPU["ctx"]) if LAST_CPU["model"] else None
-        cpu_ram = (_CPU_OBS_HOLD_GB if _CPU_OBS_HOLD_GB is not None else est_cpu_ram) if cup else 0
+        cpu_ram = (_CPU_OBS_HOLD_GB if _CPU_OBS_HOLD_GB is not None
+                   else (cpu_mem[1] if cpu_mem else est_cpu_ram)) if cup else 0
 
         with CACHE_LOCK:
             CACHE.update({
@@ -1369,6 +1408,10 @@ def _poller():
                 "ram_free": ram_free,
                 "gpu_ram": gpu_ram,
                 "cpu_ram": cpu_ram,
+                "gpu_ws": gpu_mem[0] if (gup and gpu_mem) else None,
+                "gpu_priv": gpu_mem[1] if (gup and gpu_mem) else None,
+                "cpu_ws": cpu_mem[0] if (cup and cpu_mem) else None,
+                "cpu_priv": cpu_mem[1] if (cup and cpu_mem) else None,
                 "models": download_state(),
                 "now": time.strftime("%H:%M:%S"),
             })
@@ -1454,6 +1497,12 @@ def status():
         "ram_free": c.get("ram_free"),
         "gpu_ram": c.get("gpu_ram"),
         "cpu_ram": c.get("cpu_ram"),
+        # lane working set / private memory (WS includes the mmap'd, evictable
+        # weight pages; private is what the process pins — 2026-12-14)
+        "gpu_ws": c.get("gpu_ws"),
+        "gpu_priv": c.get("gpu_priv"),
+        "cpu_ws": c.get("cpu_ws"),
+        "cpu_priv": c.get("cpu_priv"),
         "gateway": GATEWAY,
         "decide_up": _decide_up(),
         "models": c.get("models", []),

@@ -828,6 +828,7 @@ pre {
               <div class="bar" id="ramBar"><div id="ramBarFill"></div></div>
               <div class="label mono" id="ramFreeText">–</div>
             </div>
+            <div class="label mono" id="laneMemInfo" title="Working set of the running llama lane — includes the mmap'd weight pages (file-backed, evictable). Private is what the process truly pins: KV cache + compute buffers + the weight pages touched so far. The WS/private gap is why a big GGUF loads without 'RAM free' dropping by the file size."></div>
             <div class="label mono" id="gwInfo">–</div>
           </div>
         </div>
@@ -1040,6 +1041,13 @@ async function poll() {
     $('ramBarMiniFill').className = (S.ram_free < 6 ? 'err' : S.ram_free < 12 ? 'warn' : 'ok');
     $('ramBarFill').className = (S.ram_free < 6 ? 'err' : S.ram_free < 12 ? 'warn' : 'ok');
   }
+
+  // lane memory transparency: WS includes the mmap'd (evictable) weight
+  // pages; private is what the process truly pins (KV + buffers + hot pages)
+  const memBits = [];
+  if (S.gpu_ws != null) memBits.push('GPU ' + S.gpu_ws.toFixed(1) + '/' + (S.gpu_priv != null ? S.gpu_priv.toFixed(1) : '?') + ' GB ws/private');
+  if (S.cpu_ws != null) memBits.push('CPU ' + S.cpu_ws.toFixed(1) + '/' + (S.cpu_priv != null ? S.cpu_priv.toFixed(1) : '?') + ' GB ws/private');
+  $('laneMemInfo').textContent = memBits.join(' · ');
   
   $('clock').textContent = S.now;
   $('gwInfo').textContent = 'gateway ' + S.gateway + ' · NPU ' + (S.npu.loaded ? 'model loaded' : 'on-demand');
@@ -1357,9 +1365,20 @@ function cpuCtxChanged(force = false) {
       const avail = free == null ? null
         : free + (gpuHold ? (S.gpu_ram || 0) : 0) + (cpHold ? (S.cpu_ram || 0) : 0);
       const need = e.weights_gb + e.overhead_gb + kvCpu * KVQ8 * parseInt(ctx, 10);
+      // Same model + ctx already serving: a restart would change nothing, so
+      // report 'loaded' instead of a fresh fit estimate (mirrors the GPU
+      // card's already-loaded branch, 2026-12-14 — the CPU card used to show
+      // a scary "needs ~34.8 GB" estimate for the model that is already up).
+      const cpS = (S && S.cpu) || {};
+      const loadedName = cpS.model_file || cpS.model || '';
+      const sameModel = loadedName && (loadedName === model || cpS.model === model
+        || model.startsWith(loadedName) || loadedName.startsWith(model));
+      const alreadyLoaded = sameModel && cpHold && cpS.ctx === parseInt(ctx, 10);
       let cls, txt;
       if (free == null) {
         cls = ''; txt = 'needs ~' + need.toFixed(1) + ' GB';
+      } else if (alreadyLoaded) {
+        cls = 'ok'; txt = '✓ loaded — ' + free.toFixed(0) + ' GB available';
       } else if (avail - need >= 6) {
         cls = 'ok'; txt = '✓ needs ~' + need.toFixed(1) + ' GB (q8 KV) — fits';
       } else if (avail - need >= 1.5) {
@@ -1368,8 +1387,8 @@ function cpuCtxChanged(force = false) {
         // weights are mmap-paged: a shortfall covered by them may still fit
         const mayFit = (need - avail) < e.weights_gb * 0.5;
         cls = mayFit ? 'warn' : 'err';
-        txt = mayFit ? '▲ needs ~' + need.toFixed(1) + ' GB — may fit (mmap-paged)'
-                     : '✗ needs ~' + need.toFixed(1) + ' GB — will not fit';
+        txt = mayFit ? '▲ needs ~' + need.toFixed(1) + ' GB — may fit (mmap-paged, available ' + free.toFixed(0) + ' GB)'
+                     : '✗ needs ~' + need.toFixed(1) + ' GB — will not fit (available ' + free.toFixed(0) + ' GB)';
       }
       sel.className = cls;
       hint.className = cls;
@@ -1377,6 +1396,7 @@ function cpuCtxChanged(force = false) {
       for (let i = 0; i < sel.options.length; i++) {
         const v = parseInt(sel.options[i].value, 10);
         if (free == null) { sel.options[i].className = ''; continue; }
+        if (alreadyLoaded && v === parseInt(ctx, 10)) { sel.options[i].className = 'ok'; continue; }
         const ov = e.weights_gb + e.overhead_gb + kvCpu * KVQ8 * v;
         sel.options[i].className = ov <= avail - 6 ? 'ok'
           : (ov <= avail - 1.5 || (ov - avail) < e.weights_gb * 0.5 ? 'warn' : 'err');

@@ -678,6 +678,33 @@ C:\Users\fabie\llmnpu\scripts\status_gpu.bat — prints loaded model + PID + sta
 - Note: 0.13.4 removes Direct Connections/Tools (moved to Tether); admin-level OpenAI gateway config unaffected
 - Rollback: `uv pip install open-webui==0.13.3` + restore DB from `backup-0.13.3/`
 
+### 0.13.5 → 0.14.0 (2026-12-11)
+- Note: 0.13.5 was installed 2026-12-01 (backup at `backup-0.13.4/`, incl. `webui.db.raw-copy`)
+  but never logged here; this entry covers 0.13.5 → 0.14.0
+- Backup: `~/openwebui-data/backup-0.13.5/` (webui.db via SQLite API — integrity ok, 122 chats,
+  alembic `5e7a2c9d4b13`; uploads/ 6.1M, vector_db/ 6.2M, requirements.txt)
+- `uv pip install open-webui==0.14.0` — dep changes: fastapi 0.136.3→0.163.2,
+  +icalendar 7.3.0, +pydantic-monty trio 1.6.0, +tzdata, nvidia-cusparselt variant;
+  (0.13.5 already had alembic 1.18.4 / chromadb 1.5.9 / httpx2 2.16.0)
+- Restart: `bash scripts/openwebui.sh`; ready in 10 s; v0.14.0 banner in log
+- **9 new migrations applied**: `5e7a2c9d4b13 → 3b7e1c9a5f20` (memory folder_id,
+  automation triggers/actions + expires_at, notification events rename, team tables,
+  chat tasks→todos rename, tasks, calendar_event alert_at, **hash api keys**)
+- DB integrity ok after migration; 122 chats / 1 user preserved
+- Config preserved: `openai.api_base_urls = 127.0.0.1:8080/v1`, `ollama.enable = false`
+- Health: `:3000` 200, panel `:8188` 200 (WS 101), gateway `:8080` 404 root;
+  0 errors since restart; only pre-existing warnings (CORS `*`, pydub/ffmpeg,
+  Ollama ports unreachable — informational, provider disabled)
+- Gateway `/health` ok (backends 8082 + 18181 up); model list changed gateway-side:
+  `Qwen4-35B-A3B-UD` replaces `tev1-4b`, `NPU/Hy-MT2-1.8B:Q4_0` added (9 models)
+- End-to-end: completion via `Qwen4-35B-A3B-UD` → "OK", finish `stop`, usage 25 tok
+  (tev1-0.8b got expected 503 `gateway_refused` — GPU busy with Qwen4, not loaded)
+- Release highlights: security fixes (strongly recommended update), Teams/sharing,
+  programmable automations, CalDAV two-way calendar sync, paragraph-level citations,
+  programmatic tool calling, big performance pass (streaming, sidebar, uploads)
+- Rollback: `uv pip install open-webui==0.13.5` + restore DB from `backup-0.13.5/`
+  (migrations are one-way; api keys are hashed by the final migration)
+
 ### Post-upgrade cleanup (2026-11-11)
 - Validation found `ollama.enable=true` pointing at dead `localhost:11434`
   (Ollama uninstalled) → repeated connection errors on every model list.
@@ -809,3 +836,47 @@ below 0.6, 82 % at 0.6–0.8, **100 % at ≥0.8** — hence the escalation rule.
   d1-2B as designed. GPU restored to Qwen3.6 @ 32768 afterwards.
 - Known limit: d1-2B NPU rejects a single question above ~2.5 k chars
   (`SDKError -100016`), so the judge trims the body to 2000 chars for that lane.
+
+## Session 10 — panel fit-estimate honesty: mmap memory visibility (2026-12-14)
+
+### Diagnosis — why the CPU card said "will not fit" and then loaded anyway
+- Qwen4-35B-A3B-UD-Q3_K_XL (30.9 GB file) started on the CPU lane fine, yet the
+  panel first showed `✗ needs ~34.8 GB — will not fit` (16.1 GB free) and then
+  `▲ may fit` (11.8 GB free). Same 34.8 GB estimate both times — only `avail`
+  differed: before start it was plain free RAM; after the GPU lane stopped,
+  mutual exclusion credits the other lane's RAM as releasable, so the shortfall
+  (10.2 GB) dropped under the ½×weights mayFit threshold (15.4 GB).
+- It fit because the estimate assumes full weight residency. llama-server mmaps
+  the GGUF (load took 0.16 s — impossible for a real 30.9 GB read), MoE sparsity
+  keeps ~3B/35B params hot, and Windows counts standby/file-cache as Available.
+  Measured on the live lane: working set 23.0 GB but private memory only
+  12.5 GB — the WS/private gap is the mmap'd, evictable weight pages.
+
+### Implemented (panel.py, index.html)
+- `_lane_mem_gb(port)`: WorkingSet64/PrivateMemorySize64 of the llama-server
+  listening on a lane port (identified by port, not image name — the mail judge
+  on :8083 shares the image). Published as `gpu_ws/gpu_priv/cpu_ws/cpu_priv` in
+  `/api/status`, refreshed with the 30 s RAM cycle, gated on the lane being up.
+- System card line `CPU 24.8/14.1 GB ws/private` with an explanatory tooltip.
+- `cpu_ram`/`gpu_ram` hold fallback chain is now observed delta → actual private
+  memory → static estimate. Before, a panel restart lost the observed hold and
+  the estimate fallback credited a running lane ~20 GB too much (cpu_ram 34.8
+  vs real 11.8) — a false-green fit path.
+- CPU card ctx hint gets the GPU card's already-loaded branch: same model + ctx
+  serving → `✓ loaded — N GB available` instead of a fresh fit estimate (the
+  original complaint). Selecting a different ctx restores the honest estimate.
+- mayFit / will-not-fit messages now append the actual free RAM
+  (`… available N GB`) on the CPU card, matching the GPU card's wording.
+
+### Deliberately NOT changed
+- The ½×weights mayFit threshold stays as-is: it is tuned against observed
+  false-greens (comment 2026-12-11); recalibrating it from one mmap'd-model
+  datapoint risks flipping real shortfalls to green. Transparency (ws/private
+  display + available-RAM suffixes) was preferred over re-tuning the heuristic.
+
+### Verified live
+- `/api/status`: `cpu_ram: 14.1` (private fallback after restart; was 34.8),
+  `cpu_ws: 24.7 / cpu_priv: 14.1`; GPU lane down → `gpu_ws: null, gpu_ram: 0`.
+- Panel UI (Playwright): CPU card `✓ loaded — 5 GB available` at 128k, honest
+  `▲ needs ~34.1 GB — may fit (mmap-paged, available …)` when switched to 64k,
+  back to `✓ loaded` at 128k; System card ws/private line + tooltip render.
