@@ -1364,7 +1364,14 @@ function cpuCtxChanged(force = false) {
       // its stale estimate must not inflate avail (false-green fit, 2026-12-11).
       const avail = free == null ? null
         : free + (gpuHold ? (S.gpu_ram || 0) : 0) + (cpHold ? (S.cpu_ram || 0) : 0);
-      const need = e.weights_gb + e.overhead_gb + kvCpu * KVQ8 * parseInt(ctx, 10);
+      // CPU lane need counts PINNED RAM only: llama-server mmaps the weights
+      // (file-backed, evictable), so a MoE model pins ~1/3 of the file
+      // (backend-calibrated, e.weights_pinned_gb) — the old full-residency
+      // figure overstated Qwen4-35B's true footprint ~2.5x and produced
+      // false "will not fit" verdicts (2026-12-14/17). Dense models pin
+      // everything, so their figure is unchanged.
+      const pinned = e.weights_pinned_gb != null ? e.weights_pinned_gb : e.weights_gb;
+      const need = pinned + e.overhead_gb + kvCpu * KVQ8 * parseInt(ctx, 10);
       // Same model + ctx already serving: a restart would change nothing, so
       // report 'loaded' instead of a fresh fit estimate (mirrors the GPU
       // card's already-loaded branch, 2026-12-14 — the CPU card used to show
@@ -1379,12 +1386,14 @@ function cpuCtxChanged(force = false) {
         cls = ''; txt = 'needs ~' + need.toFixed(1) + ' GB';
       } else if (alreadyLoaded) {
         cls = 'ok'; txt = '✓ loaded — ' + free.toFixed(0) + ' GB available';
-      } else if (avail - need >= 6) {
-        cls = 'ok'; txt = '✓ needs ~' + need.toFixed(1) + ' GB (q8 KV) — fits';
       } else if (avail - need >= 1.5) {
-        cls = 'warn'; txt = '▲ needs ~' + need.toFixed(1) + ' GB (q8 KV) — tight';
+        cls = 'ok'; txt = '✓ needs ~' + need.toFixed(1) + ' GB' + (e.moe ? ' (mmap-paged MoE, q8 KV)' : ' (q8 KV)') + ' — fits';
+      } else if (avail - need >= 0) {
+        cls = 'warn'; txt = '▲ needs ~' + need.toFixed(1) + ' GB' + (e.moe ? ' (mmap-paged MoE, q8 KV)' : ' (q8 KV)') + ' — tight';
       } else {
-        // weights are mmap-paged: a shortfall covered by them may still fit
+        // the pinned need is genuinely required (private pages are not
+        // evictable), but a shortfall covered by the remaining mmap'd
+        // weight pages may still load
         const mayFit = (need - avail) < e.weights_gb * 0.5;
         cls = mayFit ? 'warn' : 'err';
         txt = mayFit ? '▲ needs ~' + need.toFixed(1) + ' GB — may fit (mmap-paged, available ' + free.toFixed(0) + ' GB)'
@@ -1397,9 +1406,9 @@ function cpuCtxChanged(force = false) {
         const v = parseInt(sel.options[i].value, 10);
         if (free == null) { sel.options[i].className = ''; continue; }
         if (alreadyLoaded && v === parseInt(ctx, 10)) { sel.options[i].className = 'ok'; continue; }
-        const ov = e.weights_gb + e.overhead_gb + kvCpu * KVQ8 * v;
-        sel.options[i].className = ov <= avail - 6 ? 'ok'
-          : (ov <= avail - 1.5 || (ov - avail) < e.weights_gb * 0.5 ? 'warn' : 'err');
+        const ov = pinned + e.overhead_gb + kvCpu * KVQ8 * v;
+        sel.options[i].className = ov <= avail - 1.5 ? 'ok'
+          : ((ov - avail) < e.weights_gb * 0.5 ? 'warn' : 'err');
       }
     })
     .catch(() => {});

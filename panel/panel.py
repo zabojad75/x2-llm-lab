@@ -1089,8 +1089,28 @@ def _gpu_ram_need(model_file, ctx):
 # scale it by 1.0625/2 for the CPU estimate regardless of model.
 _KV_Q8_FACTOR = 1.0625 / 2
 
+# The CPU lane mmaps the GGUF (no --no-mmap), so weights are file-backed and
+# evictable: the RAM truly pinned is KV + compute buffers + the weight pages
+# touched so far. On MoE GGUFs expert sparsity keeps the touched set small —
+# calibrated 2026-12-14/17 on Qwen4-35B-A3B (256 experts, 8 used): a 30.9 GB
+# file serving 128k pinned only 12.5-14.3 GB private = KV ~1.4 + overhead
+# ~2.5 + ~1/3 of the weights. Dense models run every weight each token, so
+# they keep full residency.
+_CPU_MOE_TOUCHED_FRAC = 1.0 / 3
+
+def _cpu_weights_pinned_gb(model_file):
+    """Weights the CPU lane truly pins: full file for dense, ~1/3 for MoE."""
+    weights_gb, _ = _gpu_ram_parts(model_file)
+    if weights_gb is None:
+        return None
+    if _gguf_is_moe(MODELS / model_file):
+        return weights_gb * _CPU_MOE_TOUCHED_FRAC
+    return weights_gb
+
 def _cpu_ram_need(model_file, ctx):
-    weights_gb, kv_gb_per_tok = _gpu_ram_parts(model_file)
+    """Estimate RAM (GB) truly pinned serving model_file on the CPU at ctx."""
+    weights_gb = _cpu_weights_pinned_gb(model_file)
+    _, kv_gb_per_tok = _gpu_ram_parts(model_file)
     if weights_gb is None:
         return None
     return weights_gb + _GPU_OVERHEAD_GB + kv_gb_per_tok * _KV_Q8_FACTOR * ctx
@@ -1154,6 +1174,11 @@ def _gguf_parse(path):
             mtp = max((v for k, v in hdr.items()
                        if k.endswith(".nextn_predict_layers") and isinstance(v, int)),
                       default=0)
+            # MoE models declare <arch>.expert_count. Only expert_used_count
+            # experts run per token, so the hot (touched) weight pages stay
+            # far below the file size — the basis for the CPU pinned estimate.
+            moe = any(k.endswith(".expert_count") and isinstance(v, int) and v > 0
+                      for k, v in hdr.items())
             arch = (hdr.get("general.architecture") or b"").decode().lower()
             layers = hdr.get(f"{arch}.block_count") or 0
             # Handle head_count_kv as either scalar or array
@@ -1224,12 +1249,16 @@ def _gguf_parse(path):
                     kv = layers * kvh * heads * 2 * 2   # K+V, fp16
     except Exception:
         kv = None
-    _GGUF_CACHE[path] = {"kv": kv, "mtp": mtp}
+    _GGUF_CACHE[path] = {"kv": kv, "mtp": mtp, "moe": moe}
     return _GGUF_CACHE[path]
 
 def _gguf_kv_per_token(path):
     """fp16 KV bytes per token from the GGUF header (cached); None if unknown."""
     return _gguf_parse(path)["kv"]
+
+def _gguf_is_moe(path):
+    """True when the GGUF declares MoE experts (hot weights << file size)."""
+    return bool(_gguf_parse(path)["moe"])
 
 def _gguf_has_mtp(path):
     """True when the GGUF ships built-in MTP (nextn) draft tensors."""
@@ -1579,13 +1608,15 @@ def ctx_estimate(model: str, ctx: int):
         need = _gpu_ram_need(f.name, ctx)
         weights_gb, kv_fp16 = _gpu_ram_parts(f.name)
         if kv_fp16 is None:
-            return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None, "kv_gb_per_tok_fp16": None}
+            return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None, "kv_gb_per_tok_fp16": None, "weights_pinned_gb": None, "moe": None}
         # kv_gb_per_tok stays GPU-adjusted (q8 for qwen3.6*) for the GPU fit's
         # need/restart delta; the CPU fit needs the raw fp16 value so it can
         # apply its own q8 factor exactly once instead of twice.
-        return {"model": f.name, "ctx": ctx, "need_gb": None if need is None else round(need, 1), "weights_gb": weights_gb, "overhead_gb": _GPU_OVERHEAD_GB, "kv_gb_per_tok": kv_fp16 * _kv_bytes_factor(f.name), "kv_gb_per_tok_fp16": kv_fp16}
+        # weights_pinned_gb/moe feed the CPU fit's pinned-RAM estimate.
+        return {"model": f.name, "ctx": ctx, "need_gb": None if need is None else round(need, 1), "weights_gb": weights_gb, "overhead_gb": _GPU_OVERHEAD_GB, "kv_gb_per_tok": kv_fp16 * _kv_bytes_factor(f.name), "kv_gb_per_tok_fp16": kv_fp16,
+                "weights_pinned_gb": _cpu_weights_pinned_gb(f.name), "moe": _gguf_is_moe(f)}
     except Exception:
-        return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None, "kv_gb_per_tok_fp16": None}
+        return {"model": f.name, "ctx": ctx, "need_gb": None, "weights_gb": None, "overhead_gb": None, "kv_gb_per_tok": None, "kv_gb_per_tok_fp16": None, "weights_pinned_gb": None, "moe": None}
 
 # ---- GPU lifecycle
 @api.post("/gpu/start", dependencies=write)

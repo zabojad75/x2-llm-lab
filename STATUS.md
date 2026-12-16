@@ -880,3 +880,39 @@ below 0.6, 82 % at 0.6–0.8, **100 % at ≥0.8** — hence the escalation rule.
 - Panel UI (Playwright): CPU card `✓ loaded — 5 GB available` at 128k, honest
   `▲ needs ~34.1 GB — may fit (mmap-paged, available …)` when switched to 64k,
   back to `✓ loaded` at 128k; System card ws/private line + tooltip render.
+
+## Session 11 — CPU lane pinned-RAM estimate: MoE mmap fraction (2026-12-17)
+
+### Why
+- Session 10 left the CPU card's cold-start estimate at full weight residency
+  (Qwen4-35B @128k: `✗ needs ~34.8 GB — will not fit`, 17.4 GB free) even
+  though the model loads fine — the user hit exactly that false negative again.
+
+### Implemented (panel.py, index.html)
+- `_gguf_parse` now detects MoE via `<arch>.expert_count`; exposed as
+  `_gguf_is_moe()` and a `moe` field on `/api/ctx/estimate`.
+- `_cpu_weights_pinned_gb()`: weights the CPU lane truly pins — full file for
+  dense models, `1/3 × file` for MoE (`_CPU_MOE_TOUCHED_FRAC`). Calibration:
+  2026-12-14 Qwen4-35B-A3B (256 experts, 8 used), 30.9 GB file @128k pinned
+  12.5–14.3 GB private = KV ~1.4 + overhead ~2.5 + ~⅓ of the weights;
+  re-confirmed 2026-12-17 (private 11.4 GB).
+- `_cpu_ram_need()` (also the cpu_ram hold fallback after a panel restart)
+  now returns the pinned figure; `/api/ctx/estimate` adds
+  `weights_pinned_gb`.
+- CPU card verdict (`cpuCtxChanged`): need = pinned weights + overhead + q8
+  KV; tiers are fits ≥ 1.5 GB margin, tight ≥ 0, then the ½×weights
+  mmap-paged mayFit branch for shortfalls (dense models keep full-residency
+  need, so their behavior is unchanged). MoE fits/tight hints say
+  `(mmap-paged MoE, q8 KV)`; per-ctx option classes use the same math.
+
+### Result & verification
+- Qwen4-35B @128k with 17.4 GB free: `✓ needs ~14.2 GB (mmap-paged MoE,
+  q8 KV) — fits` (was `✗ ~34.8 GB will not fit`); with only 8 GB free it
+  still honestly shows `▲ may fit (mmap-paged)`.
+- Live: `/api/ctx/estimate` Qwen4 → `weights_pinned_gb: 10.29, moe: true`,
+  bielik → pinned = full 11.87, `moe: false`; `/api/status` CPU lane up,
+  `cpu_priv: 11.4` (inside the calibrated band, below the 14.2 estimate —
+  conservative as intended). Frontend math simulated against the live
+  payload for Qwen4 (4k–128k all ok) and bielik; `node --check` + AST OK.
+- Frontend verdict branches were arithmetic-simulated, not browser-tested
+  (no Playwright in this session) — worth a glance on next panel reload.
