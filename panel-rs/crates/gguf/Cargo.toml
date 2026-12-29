@@ -1,0 +1,15 @@
+[package]
+name = "llmnpu-gguf"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "llmnpu_gguf"
+path = "src/lib.rs"
+
+[[bin]]
+name = "llmnpu-gguf"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true

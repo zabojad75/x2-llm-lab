@@ -29,3 +29,6 @@ token*
 # local agent/editor state
 .claude/
 .playwright-mcp/
+
+# rust build output
+panel-rs/target/

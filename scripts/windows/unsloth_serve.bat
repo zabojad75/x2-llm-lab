@@ -1,20 +1,22 @@
 @echo off
-REM Serve a GGUF with Unsloth's llama.cpp build (b13099, CPU-only but newer
-REM than pkg-opencl: has the MTP-aware kernels for the Qwen4/3.6 MoE quants).
-REM Binds 0.0.0.0:8082 so WSL (opencode/gateway) can reach it via the NAT
-REM gateway IP. Log: logs\cpu_server.log (the llmnpu panel's CPU card reads it).
+REM Serve a GGUF with Unsloth's llama.cpp build (b13729, CPU-only, has the
+REM MTP-aware kernels). Binds 0.0.0.0:8082 so WSL (opencode/gateway) can reach
+REM it via the NAT gateway IP. Log: logs\cpu_server.log (read by the panel).
 REM Usage: unsloth_serve.bat [model.gguf] [port] [ctx] [alias|none]
-REM   defaults: Qwen4-35B-A3B-UD-Q3_K_XL.gguf, 8082, 131072 (q8_0 KV), local
+REM   defaults: Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf, 8082, 131072, Qwen4-35B-A3B
 setlocal
 set BASE=%USERPROFILE%\llmnpu
 set MODEL=%~1
 set PORT=%~2
 set CTX=%~3
 set ALIAS=%~4
-if "%MODEL%"=="" set MODEL=Qwen4-35B-A3B-UD-Q3_K_XL.gguf
+if "%MODEL%"=="" set MODEL=Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
 if "%PORT%"=="" set PORT=8082
 if "%CTX%"=="" set CTX=131072
-if "%ALIAS%"=="" set ALIAS=local
+if "%ALIAS%"=="" set ALIAS=Qwen4-35B-A3B
+
+set CPUARGS=-t 18 -ctk q8_0 -ctv q8_0 -np 1
+if /I "%MODEL%"=="Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf" set CPUARGS=-t 16 -ctk f16 -ctv f16 -np 1 -md "%BASE%\models\mtp-Qwen4-35B-A3B-Q4_0.gguf" --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0.6
 
 REM HIDDEN=1 marks the second pass, which actually runs the server
 if "%HIDDEN%"=="" goto :hide
@@ -28,9 +30,9 @@ for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":%PORT% " ^| findstr "LISTEN
 ping -n 3 127.0.0.1 >nul
 if not exist "%BASE%\logs" mkdir "%BASE%\logs"
 if /I "%ALIAS%"=="none" (
-  "%USERPROFILE%\.unsloth\llama.cpp\build\bin\Release\llama-server.exe" -m "%BASE%\models\%MODEL%" --host 0.0.0.0 --port %PORT% -c %CTX% -t 18 -ctk q8_0 -ctv q8_0 -np 1 > "%BASE%\logs\cpu_server.log" 2>&1
+  "%USERPROFILE%\.unsloth\llama.cpp\build\bin\Release\llama-server.exe" -m "%BASE%\models\%MODEL%" --host 0.0.0.0 --port %PORT% -c %CTX% %CPUARGS% > "%BASE%\logs\cpu_server.log" 2>&1
 ) else (
-  "%USERPROFILE%\.unsloth\llama.cpp\build\bin\Release\llama-server.exe" -m "%BASE%\models\%MODEL%" --alias %ALIAS% --host 0.0.0.0 --port %PORT% -c %CTX% -t 18 -ctk q8_0 -ctv q8_0 -np 1 > "%BASE%\logs\cpu_server.log" 2>&1
+  "%USERPROFILE%\.unsloth\llama.cpp\build\bin\Release\llama-server.exe" -m "%BASE%\models\%MODEL%" --alias %ALIAS% --host 0.0.0.0 --port %PORT% -c %CTX% %CPUARGS% > "%BASE%\logs\cpu_server.log" 2>&1
 )
 exit /b 0
 

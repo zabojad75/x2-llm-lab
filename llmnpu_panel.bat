@@ -25,16 +25,16 @@ if not exist "%USERPROFILE%\llmnpu" (
 echo Starting Open WebUI backend (needed for embedded UI)...
 start "" /min wsl -e bash -lc "bash ~/llmnpu/scripts/openwebui.sh"
 
-echo Starting llmnpu Panel server...
+echo Starting llmnpu Panel server (Rust llmnpu-panel)...
 start "" /min wsl -e bash -lc "bash ~/llmnpu/scripts/start_panel.sh"
 
-echo Waiting for panel (up to 60s)...
+echo Waiting for Rust panel (up to 60s)...
 powershell -NoProfile -Command "1..60 | ForEach-Object { try { (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8188/ -TimeoutSec 2 | Out-Null); exit 0 } catch { Start-Sleep 1 } }; exit 1"
 if %errorlevel% equ 0 (
     echo Opening embedded UI...
     start "" http://localhost:8188/panel
     echo.
-    echo Panel started. Log: ~/llmnpu/logs/panel.log
+    echo Rust panel started on :8188. Log: ~/llmnpu/logs/panel.log
     echo Open WebUI log: ~/llmnpu/logs/openwebui.log
     pause
 ) else (
