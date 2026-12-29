@@ -24,6 +24,30 @@ Q2_K_XL — but it produced **3× the tokens** (197,956 output vs 66,088 / 67,55
 calls vs 115 / 123. Net wall time landed the same as NemoChonk (~2.5 h active). One context
 compaction occurred (session touched the context limit once).
 
+## Time split — prefill vs decode vs tools (same method as NemoChonk)
+
+Method: active wall = session span minus machine sleep (Q2_K_XL had 1 h 30 min sleep);
+in-request time = union of gateway job intervals; tools/overhead = gaps between them;
+decode = opencode output tokens ÷ measured decode rate (llama-server timings);
+prefill = in-request − decode (implied prefill rate cross-checks the timed-job rate).
+
+| | IQ2_XXS (NemoChonk) | Q2_K_XL (NemoChonk) | **Qwen4** |
+|---|---:|---:|---:|
+| Active wall | 2 h 14 min 42 s (8,082 s) | 2 h 28 min 49 s (8,929 s) | 2 h 33 min 21 s (9,201 s) |
+| In LLM requests | 8,038 s (99.5 %) | 8,874 s (99.4 %) | 8,790 s (95.5 %) |
+| **Prefill (prompt processing)** | **59 min (44 %)** | **66 min (45 %)** | **28 min (18 %)** |
+| **Decode (generation)** | **75 min (56 %)** | **82 min (55 %)** | **118 min (77 %)** |
+| Tools + opencode overhead (gaps) | 44 s (0.5 %) | 55 s (0.6 %) | 412 s (4.5 %) |
+| Uncached prompt tokens | 118,099 | 112,934 | 161,469 |
+| Output tokens (opencode) | 67,557 | 66,088 | 197,956 |
+| Decode rate (measured) | 15.05 t/s | 13.51 t/s | 27.87 t/s |
+| Implied prefill rate | 33.3 t/s | 28.4 t/s | 95.7 t/s |
+
+Qwen4 cut prompt-reading time to ~28 min (2–3× faster prefill) but more than doubled the generation
+time (118 vs 75–82 min) by emitting 3× the tokens — decode +37–43 min vs prefill −31–38 min → the
+same total. Tool/opencode time is a rounding error in all three runs (Qwen4 ran more tool time,
+7 min, because it drove temp Python/Rust parity panels itself).
+
 ## Quality — independent validation (no self-reporting)
 
 | Check | Result |
