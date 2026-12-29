@@ -1,0 +1,30 @@
+'\\wsl.localhost\Ubuntu\home\fabien\llmnpu'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+=== Ora 3.1bpw ===
+load_backend: loaded RPC backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-cpu.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| muse-glimmer 30B Q4_K - Medium |   9.99 GiB |    27.85 B | CPU        |      18 |           pp512 |          7.86 ± 0.00 |
+| muse-glimmer 30B Q4_K - Medium |   9.99 GiB |    27.85 B | CPU        |      18 |           tg128 |          4.96 ± 0.00 |
+
+build: e555b548a (13729)
+=== UD-Q2_K_XL ===
+load_backend: loaded RPC backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-cpu.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| muse-glimmer 30B Q2_K - Medium |  11.57 GiB |    27.85 B | CPU        |      18 |           pp512 |          7.42 ± 0.00 |
+| muse-glimmer 30B Q2_K - Medium |  11.57 GiB |    27.85 B | CPU        |      18 |           tg128 |          5.36 ± 0.00 |
+
+build: e555b548a (13729)
+=== UD-Q4_K_XL ===
+load_backend: loaded RPC backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-cpu.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| muse-glimmer 30B Q4_K - Small  |  14.60 GiB |    27.85 B | CPU        |      18 |           pp512 |         53.30 ± 0.00 |
+| muse-glimmer 30B Q4_K - Small  |  14.60 GiB |    27.85 B | CPU        |      18 |           tg128 |          9.13 ± 0.00 |
+
+build: e555b548a (13729)

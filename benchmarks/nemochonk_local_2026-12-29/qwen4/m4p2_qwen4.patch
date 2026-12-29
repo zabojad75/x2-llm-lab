@@ -1,0 +1,2716 @@
+diff -ruN -x target /tmp/opencode/base/panel-rs/Cargo.lock /home/fabien/llmnpu-m4p2-qwen4/panel-rs/Cargo.lock
+--- /tmp/opencode/base/panel-rs/Cargo.lock	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/Cargo.lock	2026-12-29 13:34:24.097577198 +0100
+@@ -770,6 +770,7 @@
+  "axum",
+  "chrono",
+  "futures-util",
++ "llmnpu-gguf",
+  "reqwest",
+  "serde",
+  "serde_json",
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/gguf/src/lib.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/gguf/src/lib.rs
+--- /tmp/opencode/base/panel-rs/crates/gguf/src/lib.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/gguf/src/lib.rs	2026-12-29 14:26:39.961576539 +0100
+@@ -335,6 +335,249 @@
+     pub fn metadata_value(&self, key: &str) -> Option<&MetadataValue> {
+         self.metadata.get(key)
+     }
++
++    /// KV bytes/token, MoE flag and MTP layer count derived from the metadata.
++    ///
++    /// Requires the metadata to have been parsed (`want_meta = true`).
++    pub fn derived(&self) -> Derived {
++        derive_from_metadata(&self.metadata)
++    }
++}
++
++/// Architecture-derived metrics the panel needs, matching Python panel.py's
++/// `_gguf_parse`: the fp16 KV bytes/token figure, the MoE flag and the
++/// built-in MTP (nextn) layer count.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub struct Derived {
++    /// fp16 KV bytes per token (K and V, 2 bytes each), or `None` when the
++    /// header does not declare enough attention metadata to estimate.
++    pub kv_bytes_per_token: Option<u64>,
++    /// True when any `<arch>.expert_count` metadata key is a positive integer.
++    pub moe: bool,
++    /// Max integer value among `<arch>.nextn_predict_layers` keys (0 when none).
++    pub mtp_layers: u64,
++}
++
++/// Read a GGUF header and derive the panel metrics in one step.
++pub fn read_derived(path: impl AsRef<Path>) -> Result<Derived> {
++    Ok(read_gguf(path, true)?.derived())
++}
++
++/// Metadata value as a Python `int` would see it: the GGUF integer types
++/// (u8..i64) and booleans; floats, strings and arrays are not integers.
++///
++/// Booleans count because Python's `isinstance(True, int)` is true — in
++/// practice no GGUF declares a bool for these keys.
++fn as_int(value: &MetadataValue) -> Option<i64> {
++    match value {
++        MetadataValue::U8(v) => Some(i64::from(*v)),
++        MetadataValue::I8(v) => Some(i64::from(*v)),
++        MetadataValue::U16(v) => Some(i64::from(*v)),
++        MetadataValue::I16(v) => Some(i64::from(*v)),
++        MetadataValue::U32(v) => Some(i64::from(*v)),
++        MetadataValue::I32(v) => Some(i64::from(*v)),
++        MetadataValue::U64(v) => i64::try_from(*v).ok(),
++        MetadataValue::I64(v) => Some(*v),
++        MetadataValue::Bool(v) => Some(i64::from(*v)),
++        _ => None,
++    }
++}
++
++/// Python truthiness for the value shapes these metadata keys take
++/// (0/False/""/() are falsy; everything else, including NaN, is truthy).
++fn truthy(value: Option<&MetadataValue>) -> bool {
++    match value {
++        None => false,
++        Some(MetadataValue::I64(v)) => *v != 0,
++        Some(MetadataValue::U64(v)) => *v != 0,
++        Some(MetadataValue::U32(v)) => *v != 0,
++        Some(MetadataValue::I32(v)) => *v != 0,
++        Some(MetadataValue::U16(v)) => *v != 0,
++        Some(MetadataValue::I16(v)) => *v != 0,
++        Some(MetadataValue::U8(v)) => *v != 0,
++        Some(MetadataValue::I8(v)) => *v != 0,
++        Some(MetadataValue::Bool(v)) => *v,
++        Some(MetadataValue::F32(v)) => *v != 0.0,
++        Some(MetadataValue::F64(v)) => *v != 0.0,
++        Some(MetadataValue::String(v)) => !v.is_empty(),
++        Some(MetadataValue::Array { values, .. }) => !values.is_empty(),
++    }
++}
++
++/// The non-negative integer of one metadata value, or `None` for negative,
++/// floating, string or array values (Python `or 0` / `isinstance`).
++fn nonneg_value(value: &MetadataValue) -> Option<u64> {
++    as_int(value).and_then(|v| u64::try_from(v).ok())
++}
++
++/// `nonneg_value` over an optional lookup result.
++fn nonneg_int(value: Option<&MetadataValue>) -> Option<u64> {
++    value.and_then(nonneg_value)
++}
++
++/// Sum of a per-layer integer array (Python `sum(list)`); `None` when the
++/// value is not an array of non-negative integers.
++fn sum_int_array(value: Option<&MetadataValue>) -> Option<u64> {
++    let MetadataValue::Array { values, .. } = value? else {
++        return None;
++    };
++    let mut total: i128 = 0;
++    for item in values {
++        total += i128::from(as_int(item)?);
++    }
++    u64::try_from(total).ok()
++}
++
++/// Derive the panel metrics from parsed GGUF metadata.
++///
++/// Mirrors panel.py `_gguf_parse` key for key, including its quirks:
++/// missing metadata counts as 0, `head_count_kv` may be a scalar or a
++/// per-layer array, `key_length` falls back to `embedding_length /
++/// head_count` only when the key is absent, and hybrid-attention models are
++/// billed only for their full-attention trunk layers (the MTP tail block is
++/// excluded). Where Python would raise mid-parse (its outer `except` sets
++/// `kv = None`), this returns `None` instead.
++fn derive_from_metadata(metadata: &BTreeMap<String, MetadataValue>) -> Derived {
++    // MTP (multi-token prediction): the max integer value among
++    // `<arch>.nextn_predict_layers` keys, 0 when none. Negative values are
++    // skipped (Python would keep a negative maximum; real GGUFs never carry
++    // one, and the panel only ever tests `> 0`).
++    let mut mtp_layers: u64 = 0;
++    let mut moe = false;
++    for (key, value) in metadata {
++        if let Some(count) = as_int(value) {
++            if key.ends_with(".nextn_predict_layers") && count >= 0 {
++                mtp_layers = mtp_layers.max(count as u64);
++            }
++            if key.ends_with(".expert_count") && count > 0 {
++                moe = true;
++            }
++        }
++    }
++
++    let arch = match metadata.get("general.architecture") {
++        Some(MetadataValue::String(value)) => value.to_ascii_lowercase(),
++        _ => String::new(),
++    };
++    let layers = nonneg_int(metadata.get(&format!("{arch}.block_count"))).unwrap_or(0);
++
++    // head_count_kv: scalar, or a per-layer array (Gemma-4 style). Missing
++    // falls back to head_count (MHA models); an array of a different length
++    // than the layer count uses its first element.
++    let hkv_key = format!("{arch}.attention.head_count_kv");
++    let hkv = metadata.get(&hkv_key);
++    let heads: u64 = match hkv {
++        None => nonneg_int(metadata.get(&format!("{arch}.attention.head_count"))).unwrap_or(0),
++        Some(MetadataValue::Array { values, .. }) if !values.is_empty() => {
++            if values.len() as u64 == layers {
++                sum_int_array(hkv).unwrap_or(0)
++            } else {
++                nonneg_int(Some(&values[0])).unwrap_or(0)
++            }
++        }
++        Some(other) => nonneg_int(Some(other)).unwrap_or(0),
++    };
++
++    // key_length, with the default head-dim fallback only when the key is
++    // absent (an empty array is present-but-falsy for Python, no fallback).
++    // A per-layer array contributes only its first element.
++    let kvh_key = format!("{arch}.attention.key_length");
++    let kvh_meta = metadata.get(&kvh_key);
++    let mut kvh: Option<u64> = match kvh_meta {
++        Some(MetadataValue::Array { values, .. }) => {
++            Some(values.first().and_then(nonneg_value).unwrap_or(0))
++        }
++        other => nonneg_int(other),
++    };
++    // The fallback runs only when the key is absent (Python `is None`),
++    // never for a present-but-unusable value.
++    if kvh.is_none() && kvh_meta.is_none() && heads > 0 {
++        let emb = nonneg_int(metadata.get(&format!("{arch}.embedding_length"))).unwrap_or(0);
++        let hc = nonneg_int(metadata.get(&format!("{arch}.attention.head_count"))).unwrap_or(0);
++        kvh = Some(emb.checked_div(hc).unwrap_or(0));
++    }
++    let kvh = kvh.unwrap_or(0);
++
++    // Hybrid-attention models interleave recurrent (SSM/linear) layers with
++    // full-attention layers; only the full-attention TRUNK layers keep a
++    // per-token KV cache (llama.cpp: "il < n_layer() && !is_recr(il)"), so
++    // the nextn (MTP) tail block is excluded. Per-layer structure comes from
++    // <arch>.attention.recurrent_layers when present (1 = recurrent), else
++    // <arch>.full_attention_interval marks every interval-th trunk layer.
++    let trunk = layers.saturating_sub(mtp_layers);
++    let mut full: Option<Vec<u64>> = None;
++    let rec = metadata.get(&format!("{arch}.attention.recurrent_layers"));
++    let interval = nonneg_int(metadata.get(&format!("{arch}.full_attention_interval")));
++    let rec_values: Option<&[MetadataValue]> = match rec {
++        Some(MetadataValue::Array { values, .. }) if values.len() as u64 == layers => {
++            Some(values.as_slice())
++        }
++        _ => None,
++    };
++    if let Some(values) = rec_values {
++        let idx: Vec<u64> = (0..trunk)
++            .filter(|i| !truthy(values.get(*i as usize)))
++            .collect();
++        if !idx.is_empty() && (idx.len() as u64) < trunk {
++            full = Some(idx);
++        }
++    } else if let Some(interval) = interval {
++        // only hybrid archs emit full_attention_interval; its mere presence
++        // (not a default) marks the model as hybrid
++        if interval > 0 && trunk > 0 {
++            let idx: Vec<u64> = (0..trunk).filter(|i| (i + 1) % interval == 0).collect();
++            if !idx.is_empty() && (idx.len() as u64) < trunk {
++                full = Some(idx);
++            }
++        }
++    }
++
++    // KV bytes/token: K and V, each fp16 (2 bytes) — the ×4 below.
++    let kv_bytes_per_token = kv_bytes(layers, heads, kvh, full.as_deref(), hkv);
++
++    Derived {
++        kv_bytes_per_token,
++        moe,
++        mtp_layers,
++    }
++}
++
++/// The final `kv = ...` chain of `_gguf_parse`: only full-attention layers
++/// are billed when the hybrid detection found some; per-layer `head_count_kv`
++/// arrays are summed over the billed layers. `None` when the header lacks
++/// the dimensions or the arrays hold non-integer values (Python's except).
++fn kv_bytes(
++    layers: u64,
++    heads: u64,
++    kvh: u64,
++    full: Option<&[u64]>,
++    hkv: Option<&MetadataValue>,
++) -> Option<u64> {
++    if layers == 0 || heads == 0 || kvh == 0 {
++        return None;
++    }
++    match full {
++        Some(idx) => match hkv {
++            Some(MetadataValue::Array { values, .. }) if values.len() as u64 == layers => {
++                // Per-layer KV heads: sum only over full-attn layers
++                let mut sum: u64 = 0;
++                for &layer in idx {
++                    sum += nonneg_value(&values[layer as usize])?;
++                }
++                Some(kvh * sum * 4)
++            }
++            _ => Some(idx.len() as u64 * kvh * heads * 4),
++        },
++        None => match hkv {
++            Some(MetadataValue::Array { values, .. })
++                if values.len() as u64 == layers && !values.is_empty() =>
++            {
++                // Per-layer KV heads: sum over layers of hkv[l] * kvh * 4
++                Some(sum_int_array(hkv)? * kvh * 4)
++            }
++            _ => Some(layers * kvh * heads * 4),
++        },
++    }
+ }
+ 
+ /// Read and parse a GGUF header from a file.
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/gguf/src/tests.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/gguf/src/tests.rs
+--- /tmp/opencode/base/panel-rs/crates/gguf/src/tests.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/gguf/src/tests.rs	2026-12-29 14:26:39.961576539 +0100
+@@ -266,3 +266,340 @@
+ fn rejects_invalid_magic() {
+     assert!(parse_gguf(&b"NOPE"[..], true).is_err());
+ }
++
++// ------------------------------------------------------------ derived metrics
++
++/// Metadata shapes the derived-metric builders need.
++#[derive(Clone, Copy)]
++enum MetaSpec<'a> {
++    U32(u32),
++    Str(&'a str),
++    ArrU32(&'a [u32]),
++    ArrI32(&'a [i32]),
++}
++
++/// Synthetic GGUF with arbitrary metadata and no tensors, for the
++/// `_gguf_parse` port tests.
++fn derived_gguf(entries: &[(&str, MetaSpec<'_>)]) -> Vec<u8> {
++    let mut bytes = Vec::new();
++    bytes.extend_from_slice(b"GGUF");
++    push_u32(&mut bytes, 3); // version
++    push_u64(&mut bytes, 0); // tensor count
++    push_u64(&mut bytes, entries.len() as u64);
++    for (key, spec) in entries {
++        match spec {
++            MetaSpec::U32(value) => push_scalar_metadata(&mut bytes, key, 4, &value.to_le_bytes()),
++            MetaSpec::Str(value) => {
++                push_metadata_header(&mut bytes, key, 8);
++                push_string(&mut bytes, value);
++            }
++            MetaSpec::ArrU32(values) => {
++                push_array_header(&mut bytes, key, 4, values.len() as u64);
++                for value in *values {
++                    push_u32(&mut bytes, *value);
++                }
++            }
++            MetaSpec::ArrI32(values) => {
++                push_array_header(&mut bytes, key, 5, values.len() as u64);
++                for value in *values {
++                    push_u32(&mut bytes, *value as u32);
++                }
++            }
++        }
++    }
++    bytes
++}
++
++fn derive(entries: &[(&str, MetaSpec<'_>)]) -> Derived {
++    let file = TempGGUF::write(&derived_gguf(entries));
++    read_gguf(file.path(), true).unwrap().derived()
++}
++
++/// Repository root (…/llmnpu-m4p2-qwen4) for the real-model checks.
++fn repository_root() -> PathBuf {
++    Path::new(env!("CARGO_MANIFEST_DIR"))
++        .ancestors()
++        .nth(3)
++        .expect("gguf crate has a repository root")
++        .to_path_buf()
++}
++
++/// Local model file when the (large, read-only) model farm is mounted.
++fn local_model(name: &str) -> Option<PathBuf> {
++    let path = repository_root().join("models").join(name);
++    path.is_file().then_some(path)
++}
++
++#[test]
++fn derives_plain_mha_kv() {
++    // bielik-style llama header: 50 layers × 128 key_length × 8 kv heads × 4
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("llama")),
++        ("llama.block_count", MetaSpec::U32(50)),
++        ("llama.attention.head_count", MetaSpec::U32(32)),
++        ("llama.attention.head_count_kv", MetaSpec::U32(8)),
++        ("llama.attention.key_length", MetaSpec::U32(128)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(204_800));
++    assert!(!d.moe);
++    assert_eq!(d.mtp_layers, 0);
++}
++
++#[test]
++fn derives_kv_fallbacks() {
++    // head_count_kv missing -> head_count (MHA): 50 × 128 × 32 × 4.
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("llama")),
++        ("llama.block_count", MetaSpec::U32(50)),
++        ("llama.attention.head_count", MetaSpec::U32(32)),
++        ("llama.attention.key_length", MetaSpec::U32(128)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(819_200));
++
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("llama")),
++        ("llama.block_count", MetaSpec::U32(50)),
++        ("llama.attention.head_count", MetaSpec::U32(32)),
++        ("llama.attention.head_count_kv", MetaSpec::U32(8)),
++        ("llama.embedding_length", MetaSpec::U32(4096)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(204_800));
++}
++
++#[test]
++fn derives_per_layer_kv_heads() {
++    // gemma-4 style: 30-layer head_count_kv array (five 8s and a 2 per
++    // six-layer group -> sum 210), key_length 512.
++    let mut hkv = [0u32; 30];
++    for group in 0..5 {
++        hkv[group * 6] = 8;
++        hkv[group * 6 + 1] = 8;
++        hkv[group * 6 + 2] = 8;
++        hkv[group * 6 + 3] = 8;
++        hkv[group * 6 + 4] = 8;
++        hkv[group * 6 + 5] = 2;
++    }
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("gemma4")),
++        ("gemma4.block_count", MetaSpec::U32(30)),
++        ("gemma4.attention.head_count", MetaSpec::U32(16)),
++        ("gemma4.attention.head_count_kv", MetaSpec::ArrU32(&hkv)),
++        ("gemma4.attention.key_length", MetaSpec::U32(512)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(512 * 210 * 4));
++
++    // Array length different from the layer count: first element only.
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("gemma4")),
++        ("gemma4.block_count", MetaSpec::U32(30)),
++        ("gemma4.attention.head_count", MetaSpec::U32(16)),
++        (
++            "gemma4.attention.head_count_kv",
++            MetaSpec::ArrU32(&[8, 2, 4]),
++        ),
++        ("gemma4.attention.key_length", MetaSpec::U32(512)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(30 * 512 * 8 * 4));
++}
++
++#[test]
++fn derives_hybrid_recurrent_layers() {
++    // qwen4exp style: 40 trunk layers, recurrent every 4th (1 = recurrent),
++    // scalar kv heads -> only the 10 full-attention layers are billed.
++    let rec: Vec<i32> = (0..40).map(|i| if i % 4 == 3 { 0 } else { 1 }).collect();
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("qwen4exp")),
++        ("qwen4exp.block_count", MetaSpec::U32(40)),
++        ("qwen4exp.attention.head_count", MetaSpec::U32(16)),
++        ("qwen4exp.attention.head_count_kv", MetaSpec::U32(2)),
++        ("qwen4exp.attention.key_length", MetaSpec::U32(256)),
++        (
++            "qwen4exp.attention.recurrent_layers",
++            MetaSpec::ArrI32(&rec),
++        ),
++        ("qwen4exp.expert_count", MetaSpec::U32(256)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(10 * 256 * 2 * 4));
++    assert!(d.moe);
++}
++
++#[test]
++fn derives_hybrid_interval_excludes_mtp_tail() {
++    // qwen35moe style: 41 blocks, nextn_predict_layers = 1 -> trunk 40,
++    // full attention every 4th trunk layer (10 layers).
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("qwen35moe")),
++        ("qwen35moe.block_count", MetaSpec::U32(41)),
++        ("qwen35moe.attention.head_count", MetaSpec::U32(16)),
++        ("qwen35moe.attention.head_count_kv", MetaSpec::U32(2)),
++        ("qwen35moe.attention.key_length", MetaSpec::U32(256)),
++        ("qwen35moe.full_attention_interval", MetaSpec::U32(4)),
++        ("qwen35moe.nextn_predict_layers", MetaSpec::U32(1)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(10 * 256 * 2 * 4));
++    assert_eq!(d.mtp_layers, 1);
++
++    // tev1-0.8b style: recurrent_layers list of exactly block_count entries
++    // wins over full_attention_interval; the MTP tail block (index 24) is
++    // outside the trunk even though the list marks it recurrent.
++    let mut rec = vec![1i32; 25];
++    for i in [3, 7, 11, 15, 19, 23] {
++        rec[i] = 0;
++    }
++    rec[24] = 0;
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("qwen35")),
++        ("qwen35.block_count", MetaSpec::U32(25)),
++        ("qwen35.attention.head_count", MetaSpec::U32(8)),
++        ("qwen35.attention.head_count_kv", MetaSpec::U32(2)),
++        ("qwen35.attention.key_length", MetaSpec::U32(256)),
++        ("qwen35.attention.recurrent_layers", MetaSpec::ArrI32(&rec)),
++        ("qwen35.full_attention_interval", MetaSpec::U32(4)),
++        ("qwen35.nextn_predict_layers", MetaSpec::U32(1)),
++    ]);
++    assert_eq!(d.kv_bytes_per_token, Some(6 * 256 * 2 * 4));
++    assert_eq!(d.mtp_layers, 1);
++}
++
++#[test]
++fn derives_hybrid_degenerate_cases() {
++    let base: [(&str, MetaSpec); 5] = [
++        ("general.architecture", MetaSpec::Str("qwen35")),
++        ("qwen35.block_count", MetaSpec::U32(8)),
++        ("qwen35.attention.head_count", MetaSpec::U32(8)),
++        ("qwen35.attention.head_count_kv", MetaSpec::U32(2)),
++        ("qwen35.attention.key_length", MetaSpec::U32(256)),
++    ];
++    // All-recurrent: no full-attention index -> flat formula (Python keeps
++    // `full = None` when idx is empty).
++    let rec = [1i32; 8];
++    let entries: Vec<(&str, MetaSpec)> = base
++        .into_iter()
++        .chain([("qwen35.attention.recurrent_layers", MetaSpec::ArrI32(&rec))])
++        .collect();
++    let d = derive(&entries);
++    assert_eq!(d.kv_bytes_per_token, Some(8 * 256 * 2 * 4));
++
++    // All full-attention: len(idx) == trunk -> also the flat formula.
++    let rec = [0i32; 8];
++    let entries: Vec<(&str, MetaSpec)> = base
++        .into_iter()
++        .chain([("qwen35.attention.recurrent_layers", MetaSpec::ArrI32(&rec))])
++        .collect();
++    let d = derive(&entries);
++    assert_eq!(d.kv_bytes_per_token, Some(8 * 256 * 2 * 4));
++
++    // recurrent_layers of the wrong length is ignored (interval fallback).
++    let rec = [0i32; 5];
++    let entries: Vec<(&str, MetaSpec)> = base
++        .into_iter()
++        .chain([
++            ("qwen35.attention.recurrent_layers", MetaSpec::ArrI32(&rec)),
++            ("qwen35.full_attention_interval", MetaSpec::U32(4)),
++        ])
++        .collect();
++    let d = derive(&entries);
++    assert_eq!(d.kv_bytes_per_token, Some(2 * 256 * 2 * 4));
++}
++
++#[test]
++fn derives_moe_and_mtp_flags() {
++    // expert_count must be a positive integer; expert_used_count does not
++    // end with ".expert_count".
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("moe")),
++        ("moe.block_count", MetaSpec::U32(4)),
++        ("moe.attention.head_count", MetaSpec::U32(8)),
++        ("moe.attention.head_count_kv", MetaSpec::U32(8)),
++        ("moe.attention.key_length", MetaSpec::U32(64)),
++        ("moe.expert_count", MetaSpec::U32(0)),
++        ("moe.expert_used_count", MetaSpec::U32(4)),
++    ]);
++    assert!(!d.moe);
++
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("moe")),
++        ("moe.block_count", MetaSpec::U32(4)),
++        ("moe.attention.head_count", MetaSpec::U32(8)),
++        ("moe.attention.head_count_kv", MetaSpec::U32(8)),
++        ("moe.attention.key_length", MetaSpec::U32(64)),
++        ("moe.expert_count", MetaSpec::U32(128)),
++    ]);
++    assert!(d.moe);
++
++    // MTP: max integer value among *.nextn_predict_layers keys.
++    let d = derive(&[
++        ("general.architecture", MetaSpec::Str("moe")),
++        ("moe.block_count", MetaSpec::U32(4)),
++        ("moe.attention.head_count", MetaSpec::U32(8)),
++        ("moe.attention.head_count_kv", MetaSpec::U32(8)),
++        ("moe.attention.key_length", MetaSpec::U32(64)),
++        ("moe.nextn_predict_layers", MetaSpec::U32(1)),
++        ("other.nextn_predict_layers", MetaSpec::U32(2)),
++    ]);
++    assert_eq!(d.mtp_layers, 2);
++}
++
++#[test]
++fn derives_none_without_attention_metadata() {
++    // No architecture at all.
++    let d = derive(&[("general.name", MetaSpec::Str("x"))]);
++    assert_eq!(d.kv_bytes_per_token, None);
++    assert!(!d.moe);
++    // Architecture present but no block_count.
++    let d = derive(&[("general.architecture", MetaSpec::Str("llama"))]);
++    assert_eq!(d.kv_bytes_per_token, None);
++    // read_derived end to end.
++    let file = TempGGUF::write(&derived_gguf(&[
++        ("general.architecture", MetaSpec::Str("llama")),
++        ("llama.block_count", MetaSpec::U32(2)),
++        ("llama.attention.head_count", MetaSpec::U32(4)),
++        ("llama.attention.head_count_kv", MetaSpec::U32(4)),
++        ("llama.attention.key_length", MetaSpec::U32(32)),
++    ]));
++    let d = read_derived(file.path()).unwrap();
++    assert_eq!(d.kv_bytes_per_token, Some(2 * 32 * 4 * 4));
++}
++
++/// The real local models (read-only farm, skipped when not mounted): the
++/// values come from the Python reference `_gguf_parse` run over the same
++/// files (2026-12-29).
++#[test]
++fn derives_match_python_for_real_models() {
++    let cases: &[(&str, Option<u64>, bool, u64)] = &[
++        // (file, kv bytes/token, moe, mtp layers)
++        ("tev1-0.8b-q8_0.gguf", Some(12_288), false, 1),
++        ("qwen3-8b-Q5_0.gguf", Some(147_456), false, 0),
++        ("bielik-11b-v3.1-Q8_0.gguf", Some(204_800), false, 0),
++        (
++            "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
++            Some(20_480),
++            true,
++            0,
++        ),
++        ("Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf", Some(20_480), true, 1),
++        (
++            "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
++            Some(8_192),
++            true,
++            0,
++        ),
++        ("gemma-4-26B-A4B-it-Q4_0.gguf", Some(430_080), true, 0),
++    ];
++    let mut checked = 0;
++    for &(name, kv, moe, mtp) in cases {
++        let Some(path) = local_model(name) else {
++            eprintln!("skipping real-model check: models/{name} unavailable");
++            continue;
++        };
++        let d = read_derived(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
++        assert_eq!(
++            d.kv_bytes_per_token, kv,
++            "{name}: kv bytes/token mismatch vs Python"
++        );
++        assert_eq!(d.moe, moe, "{name}: moe mismatch vs Python");
++        assert_eq!(d.mtp_layers, mtp, "{name}: mtp mismatch vs Python");
++        checked += 1;
++    }
++    assert!(checked > 0, "no local models available to check");
++}
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/Cargo.toml /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/Cargo.toml
+--- /tmp/opencode/base/panel-rs/crates/panel/Cargo.toml	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/Cargo.toml	2026-12-29 12:56:25.529577909 +0100
+@@ -12,6 +12,7 @@
+ axum.workspace = true
+ chrono.workspace = true
+ futures-util.workspace = true
++llmnpu-gguf = { path = "../gguf" }
+ reqwest.workspace = true
+ serde.workspace = true
+ serde_json.workspace = true
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/api.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/api.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/api.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/api.rs	2026-12-29 14:26:39.969576539 +0100
+@@ -2,19 +2,23 @@
+ //!
+ //! M2/M3 slice: status skeleton (live where cheap: webui/decide probes, LLM
+ //! job ledger), jobs history over the archives, log tails, quantize targets,
+-//! job-cancel guard. Lifecycle / spawn / GGUF estimation land in M4.
++//! job-cancel guard. M4 part 2: the model catalog (`status.models`) and the
++//! GGUF RAM estimator (`/api/ctx/estimate`). Lifecycle / spawn land later.
+ 
++use crate::AppState;
++use crate::catalog::{self, CTX_MAX, CTX_MIN, ModelPathErrorKind};
+ use crate::config::Config;
+-use crate::guard::{require_write, ApiError};
++use crate::estimate;
++use crate::guard::{ApiError, require_write};
+ use crate::util::{self, now_ts, read_tail};
+-use crate::AppState;
++use axum::Json;
+ use axum::extract::{Path, Query, State};
+ use axum::http::{Method, StatusCode};
+ use axum::response::{IntoResponse, Response};
+-use axum::Json;
+ use chrono::{Local, TimeZone};
+ use serde::Deserialize;
+-use serde_json::{json, Map, Value};
++use serde_json::{Map, Value, json};
++use std::path::Path as StdPath;
+ 
+ pub const QUANTS: [&str; 10] = [
+     "Q4_0", "Q4_1", "Q5_0", "Q5_1", "Q8_0", "Q3_K_M", "Q4_K_M", "Q5_K_M", "Q6_K", "IQ4_XS",
+@@ -59,7 +63,8 @@
+         std::time::Duration::from_secs(3),
+     )
+     .await;
+-    let decide_up = util::probe_tcp(&gateway, cfg.decide_port, std::time::Duration::from_secs(1)).await;
++    let decide_up =
++        util::probe_tcp(&gateway, cfg.decide_port, std::time::Duration::from_secs(1)).await;
+ 
+     let jobs_llm = util::llm_counts(cfg);
+     let jobs: Vec<Value> = {
+@@ -71,6 +76,8 @@
+ 
+     // Full frontend-compatible skeleton; lane states are "off" until the
+     // lifecycle poller lands (M4) — the UI renders the shell + live job cards.
++    // The model catalog is live (panel.py serves the poller's cached
++    // `download_state()`; the values are the same either way).
+     let lane = || {
+         json!({
+             "up": false, "model": null, "model_file": null,
+@@ -78,6 +85,7 @@
+             "ctx": null, "log_tail": [],
+         })
+     };
++    let models = catalog::download_state(&catalog::models_dir(cfg));
+     Json(json!({
+         "gpu": lane(),
+         "cpu": lane(),
+@@ -94,7 +102,7 @@
+         "sync": {"gpu": null, "cpu": null},
+         "gateway": gateway,
+         "decide_up": decide_up,
+-        "models": [],
++        "models": models,
+         "jobs": jobs,
+         "jobs_llm": jobs_llm,
+         "now": now,
+@@ -130,10 +138,10 @@
+         return Ok(f);
+     }
+     for fmt in ["%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M", "%Y-%m-%d"] {
+-        if let Ok(naive) = chrono::NaiveDateTime::parse_from_str(v, fmt) {
+-            if let Some(dt) = Local.from_local_datetime(&naive).single() {
+-                return Ok(dt.timestamp() as f64);
+-            }
++        if let Ok(naive) = chrono::NaiveDateTime::parse_from_str(v, fmt)
++            && let Some(dt) = Local.from_local_datetime(&naive).single()
++        {
++            return Ok(dt.timestamp() as f64);
+         }
+         if let Ok(date) = chrono::NaiveDate::parse_from_str(v, fmt) {
+             let naive = date.and_hms_opt(0, 0, 0).unwrap();
+@@ -194,7 +202,9 @@
+     }
+     rows.sort_by(|a, b| {
+         let ts = |v: &Value| v.get("ts").and_then(|x| x.as_f64()).unwrap_or(0.0);
+-        ts(b).partial_cmp(&ts(a)).unwrap_or(std::cmp::Ordering::Equal)
++        ts(b)
++            .partial_cmp(&ts(a))
++            .unwrap_or(std::cmp::Ordering::Equal)
+     });
+ 
+     // by_model aggregation (panel.py jobs_history)
+@@ -221,7 +231,10 @@
+             agg.insert(k.into(), json!(n));
+         };
+         inc(agg, "jobs");
+-        let status = rec.get("status").and_then(|x| x.as_str()).unwrap_or("error");
++        let status = rec
++            .get("status")
++            .and_then(|x| x.as_str())
++            .unwrap_or("error");
+         if agg.contains_key(status) {
+             inc(agg, status);
+         }
+@@ -239,7 +252,10 @@
+         let busy = agg.get("busy_s").and_then(|x| x.as_f64()).unwrap_or(0.0);
+         let busy_r = round_dec(busy, 1);
+         agg.insert("busy_s".into(), json!(busy_r));
+-        let tok = agg.get("tokens_out").and_then(|x| x.as_f64()).unwrap_or(0.0);
++        let tok = agg
++            .get("tokens_out")
++            .and_then(|x| x.as_f64())
++            .unwrap_or(0.0);
+         // panel.py divides by the *rounded* busy_s (CPython round: decimal,
+         // ties-to-even) — mirror that exactly.
+         let tps = if busy_r > 0.0 {
+@@ -313,6 +329,246 @@
+     Json(json!(QUANTS))
+ }
+ 
++// ------------------------------------------------------------ ctx estimate
++
++/// Percent-decode a query component the way starlette's `parse_qsl` does:
++/// `+` becomes a space, valid `%XX` escapes decode, invalid escapes stay
++/// literal, and the result is UTF-8 decoded with replacement (`%ff` alone
++/// becomes U+FFFD).
++pub(crate) fn url_decode(input: &str) -> String {
++    let bytes = input.as_bytes();
++    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
++    let mut i = 0;
++    while i < bytes.len() {
++        match bytes[i] {
++            b'+' => {
++                out.push(b' ');
++                i += 1;
++            }
++            b'%' if i + 3 <= bytes.len() => {
++                // Strict hex digits only: "%+5"/"%-5" stay literal, as in
++                // urllib's unquote (from_str_radix would accept the sign).
++                let hex = |b: u8| (b as char).to_digit(16);
++                match (hex(bytes[i + 1]), hex(bytes[i + 2])) {
++                    (Some(h), Some(l)) => {
++                        out.push((h * 16 + l) as u8);
++                        i += 3;
++                    }
++                    _ => {
++                        out.push(b'%');
++                        i += 1;
++                    }
++                }
++            }
++            b => {
++                out.push(b);
++                i += 1;
++            }
++        }
++    }
++    String::from_utf8_lossy(&out).into_owned()
++}
++
++/// Parse a raw query string into parameters (last duplicate wins, matching
++/// what FastAPI observed for repeated scalar query params).
++pub(crate) fn query_params(query: &str) -> std::collections::HashMap<String, String> {
++    let mut params = std::collections::HashMap::new();
++    for pair in query.split('&') {
++        if pair.is_empty() {
++            continue;
++        }
++        let (key, value) = match pair.split_once('=') {
++            Some((k, v)) => (k, v),
++            // parse_qsl(keep_blank_values=True): "model" -> ("model", "")
++            None => (pair, ""),
++        };
++        params.insert(url_decode(key), url_decode(value));
++    }
++    params
++}
++
++/// pydantic v2 lax-mode `str` → `int`, the validation FastAPI applies to
++/// query parameters before the endpoint body runs. Observed against the
++/// Python panel (2026-12-29): surrounding Unicode whitespace, an optional
++/// sign, digits with underscores between digits, and an optional all-zero
++/// decimal tail ("512.0" → 512, "512." → invalid). Exponents, hex, commas,
++/// non-zero fractions and Unicode digits are rejected. Values beyond i64
++/// still validate (Python ints are arbitrary precision) and fail the range
++/// check instead — those saturate to a sentinel outside every range.
++pub(crate) fn parse_pydantic_int(s: &str) -> Option<i64> {
++    const OVERFLOW: i64 = i64::MAX; // any magnitude beyond i64 fails CTX_MIN..=CTX_MAX
++    let trimmed = s.trim();
++    let (negative, rest) = match trimmed.strip_prefix('-') {
++        Some(r) => (true, r),
++        None => (false, trimmed.strip_prefix('+').unwrap_or(trimmed)),
++    };
++    let (int_part, frac) = match rest.split_once('.') {
++        Some((i, f)) => (i, Some(f)),
++        None => (rest, None),
++    };
++    let mut digits = String::with_capacity(int_part.len());
++    let mut prev_underscore = false;
++    for c in int_part.chars() {
++        match c {
++            '_' if !prev_underscore && !digits.is_empty() => prev_underscore = true,
++            c if c.is_ascii_digit() => {
++                digits.push(c);
++                prev_underscore = false;
++            }
++            _ => return None,
++        }
++    }
++    if prev_underscore || digits.is_empty() {
++        return None;
++    }
++    if let Some(frac) = frac {
++        // "512." and ".0" are rejected; only a non-empty all-zero tail passes.
++        if frac.is_empty() || !frac.chars().all(|c| c == '0') {
++            return None;
++        }
++    }
++    let value = match digits.parse::<i128>() {
++        Ok(v) if v <= i64::MAX as i128 => v as i64,
++        Ok(_) => return Some(if negative { i64::MIN } else { OVERFLOW }),
++        Err(_) => return Some(if negative { i64::MIN } else { OVERFLOW }),
++    };
++    Some(if negative {
++        // i64::MIN has no positive counterpart; -value for value <= i64::MAX
++        // is always in range.
++        -value
++    } else {
++        value
++    })
++}
++
++/// panel.py `_EMPTY_ESTIMATE` with the model/ctx filled in — returned when
++/// the GGUF metrics are unavailable or the computation fails.
++fn empty_estimate(name: &str, ctx: i64) -> Value {
++    json!({
++        "model": name, "ctx": ctx,
++        "need_gb": null, "weights_gb": null, "overhead_gb": null,
++        "kv_gb_per_tok": null, "kv_gb_per_tok_fp16": null,
++        "kv_cpu_gb_per_tok": null, "weights_pinned_gb": null,
++        "moe": null, "sidecar_gb": null, "need_cpu_gb": null,
++        "kv_cpu_label": null,
++    })
++}
++
++/// The `ctx_estimate` response body: components for the frontend's per-option
++/// fit checking, or the empty estimate when nothing is estimable.
++pub(crate) fn build_estimate(models: &StdPath, name: &str, ctx: i64) -> Value {
++    let (weights_gb, kv_fp16) = estimate::gpu_ram_parts(models, name);
++    let (Some(weights_gb), Some(kv_fp16)) = (weights_gb, kv_fp16) else {
++        return empty_estimate(name, ctx);
++    };
++    // kv_gb_per_tok stays GPU-adjusted (q8 for qwen3.6*) for the GPU fit;
++    // the CPU fit uses kv_cpu_gb_per_tok, scaled by the model's CPU-lane KV
++    // precision (q8 default, f16 qwen4).
++    let need = estimate::gpu_ram_need(models, name, ctx);
++    let need_cpu = estimate::cpu_ram_need(models, name, ctx);
++    let kv_cpu_label = if estimate::cpu_tuning(name).contains("f16") {
++        "f16"
++    } else {
++        "q8_0"
++    };
++    json!({
++        "model": name, "ctx": ctx,
++        "need_gb": need.map(|v| round_dec(v, 1)),
++        "weights_gb": weights_gb,
++        "overhead_gb": estimate::GPU_OVERHEAD_GB,
++        "kv_gb_per_tok": kv_fp16 * estimate::kv_bytes_factor(name),
++        "kv_gb_per_tok_fp16": kv_fp16,
++        "kv_cpu_gb_per_tok": kv_fp16 * estimate::cpu_kv_bytes_factor(name),
++        "weights_pinned_gb": estimate::cpu_weights_pinned_gb(models, name),
++        "moe": estimate::is_moe(models, name),
++        "sidecar_gb": round_dec(estimate::mtp_sidecar_gb(models, name), 2),
++        "need_cpu_gb": need_cpu.map(|v| round_dec(v, 2)),
++        "kv_cpu_label": kv_cpu_label,
++    })
++}
++
++/// GET /api/ctx/estimate?model=<file>&ctx=<n> — RAM a GGUF needs at ctx.
++///
++/// Query validation mirrors FastAPI: both params are required (422 with the
++/// pydantic error list when missing), ctx must parse as a pydantic int
++/// (422), then the endpoint body runs: model-name allowlist (400), file
++/// presence (404, or 409 while downloading), then the ctx range (400).
++pub async fn ctx_estimate(State(st): State<AppState>, req: axum::extract::Request) -> Response {
++    let params = query_params(req.uri().query().unwrap_or(""));
++
++    // FastAPI validates every query parameter before the endpoint body.
++    let mut errors: Vec<Value> = Vec::new();
++    let model = match params.get("model") {
++        Some(m) => m.clone(),
++        None => {
++            errors.push(json!({
++                "type": "missing", "loc": ["query", "model"],
++                "msg": "Field required", "input": null,
++            }));
++            String::new()
++        }
++    };
++    let ctx = match params.get("ctx") {
++        None => {
++            errors.push(json!({
++                "type": "missing", "loc": ["query", "ctx"],
++                "msg": "Field required", "input": null,
++            }));
++            None
++        }
++        Some(raw) => match parse_pydantic_int(raw) {
++            Some(v) => Some(v),
++            None => {
++                errors.push(json!({
++                    "type": "int_parsing", "loc": ["query", "ctx"],
++                    "msg": "Input should be a valid integer, unable to parse string as an integer",
++                    "input": raw,
++                }));
++                None
++            }
++        },
++    };
++    if !errors.is_empty() {
++        return (
++            StatusCode::UNPROCESSABLE_ENTITY,
++            Json(json!({ "detail": errors })),
++        )
++            .into_response();
++    }
++    let ctx = ctx.unwrap();
++
++    // Endpoint body: _model_path then _safe_ctx (Python's order).
++    let models = catalog::models_dir(&st.cfg);
++    let f = match catalog::model_path(&models, &model) {
++        Ok(f) => f,
++        Err(e) => {
++            let status = match e.kind {
++                ModelPathErrorKind::BadName => ApiError::new(
++                    400,
++                    "bad model filename (letters, digits, . _ + - and .gguf only)",
++                ),
++                ModelPathErrorKind::Downloading => {
++                    ApiError::new(409, format!("{} is still downloading", e.name))
++                }
++                ModelPathErrorKind::NotFound => {
++                    ApiError::new(404, format!("model not found: {}", e.name))
++                }
++            };
++            return status.into_response();
++        }
++    };
++    if !(CTX_MIN..=CTX_MAX).contains(&ctx) {
++        return ApiError::new(400, format!("ctx must be between {CTX_MIN} and {CTX_MAX}"))
++            .into_response();
++    }
++
++    let name = f
++        .file_name()
++        .map(|n| n.to_string_lossy().into_owned())
++        .unwrap_or_else(|| model.clone());
++    Json(build_estimate(&models, &name, ctx)).into_response()
++}
++
+ /// Helper for tests / future handlers: config accessor kept public.
+ #[allow(dead_code)]
+ pub fn _cfg_type_check(_: &Config) {}
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/catalog.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/catalog.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/catalog.rs	1970-01-01 01:00:00.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/catalog.rs	2026-12-29 14:26:39.969576539 +0100
+@@ -0,0 +1,369 @@
++//! Model catalog — port of panel.py's `download_state` plus the file-name
++//! helpers it rests on (`_model_path`, `_safe_model_name`, `_safe_ctx`,
++//! `default_ctx`, `_is_aux_model_file`, `_shard_paths`, `_model_total_size`,
++//! `_model_base`, `_mtp_sidecar`, `_load_expected`).
++//!
++//! Pure file-system logic (no axum): the API layer maps [`ModelPathError`]
++//! onto FastAPI-style status codes.
++
++use crate::config::Config;
++use serde_json::{Value, json};
++use std::{
++    collections::{BTreeMap, HashSet},
++    fs,
++    path::{Path, PathBuf},
++};
++
++/// panel.py `CTX_MIN, CTX_MAX = 512, 262144`.
++pub const CTX_MIN: i64 = 512;
++pub const CTX_MAX: i64 = 262144;
++
++/// panel.py `MODEL_DEFAULT_CTX` (prefix match on the lowercased file name).
++const MODEL_DEFAULT_CTX: [(&str, i64); 5] = [
++    ("qwen_qwen3.6", 131072),
++    ("qwen4", 131072),
++    ("nemochonk", 262144),
++    ("devstral", 32768),
++    ("bielik", 32768),
++];
++
++/// panel.py `default_ctx`: per-model default context, 16384 fallback.
++pub fn default_ctx(model_file: &str) -> i64 {
++    let name = model_file.to_ascii_lowercase();
++    for (prefix, ctx) in MODEL_DEFAULT_CTX {
++        if name.starts_with(prefix) {
++            return ctx;
++        }
++    }
++    16384
++}
++
++/// A model filename that fails panel.py's `MODEL_RE` allowlist
++/// (`^[A-Za-z0-9][A-Za-z0-9._+-]*\.gguf$`, max 200 chars).
++#[derive(Debug)]
++pub struct ModelPathError {
++    pub kind: ModelPathErrorKind,
++    pub name: String,
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum ModelPathErrorKind {
++    /// `_safe_model_name`: bad filename characters.
++    BadName,
++    /// `_model_path`: a `.part` sibling exists — download in progress.
++    Downloading,
++    /// `_model_path`: no such model file.
++    NotFound,
++}
++
++impl ModelPathError {
++    pub fn new(kind: ModelPathErrorKind, name: impl Into<String>) -> Self {
++        ModelPathError {
++            kind,
++            name: name.into(),
++        }
++    }
++}
++
++/// panel.py `MODEL_RE` match + 200-char cap (after `strip()`).
++fn model_re_matches(name: &str) -> bool {
++    let bytes = name.as_bytes();
++    // Minimum valid name: one alnum + ".gguf" = 6 chars.
++    if bytes.len() < 6 || !bytes[0].is_ascii_alphanumeric() {
++        return false;
++    }
++    if !name.ends_with(".gguf") {
++        return false;
++    }
++    let middle = &name[1..name.len() - ".gguf".len()];
++    middle
++        .bytes()
++        .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'+' | b'-'))
++}
++
++/// panel.py `_safe_model_name`: strip, allowlist-validate, 200-char cap.
++pub fn safe_model_name(name: &str) -> Result<String, ModelPathError> {
++    let name = name.trim();
++    if !model_re_matches(name) || name.len() > 200 {
++        return Err(ModelPathError::new(ModelPathErrorKind::BadName, name));
++    }
++    Ok(name.to_string())
++}
++
++/// panel.py `_model_path`: validated path of an existing model file inside
++/// MODELS, with the still-downloading (409) and not-found (404) cases.
++pub fn model_path(models: &Path, name: &str) -> Result<PathBuf, ModelPathError> {
++    let name = safe_model_name(name)?;
++    let f = models.join(&name);
++    if !f.is_file() {
++        if models.join(format!("{name}.part")).exists() {
++            return Err(ModelPathError::new(ModelPathErrorKind::Downloading, name));
++        }
++        return Err(ModelPathError::new(ModelPathErrorKind::NotFound, name));
++    }
++    Ok(f)
++}
++
++/// panel.py `_norm_stem`: `Path(name).stem` with an interrupted-download
++/// '.part' suffix (and a trailing '.gguf') normalized away, so the
++/// shard/sidecar regexes see the same shape as the finished file.
++pub(crate) fn norm_stem(name: &str) -> String {
++    let file = name.rsplit('/').next().unwrap_or(name);
++    // PurePath stem: everything before the last dot; a leading dot does not
++    // start a suffix (".gguf" is all stem).
++    let stem = match file.rfind('.') {
++        Some(i) if i > 0 => &file[..i],
++        _ => file,
++    };
++    stem.strip_suffix(".gguf").unwrap_or(stem).to_string()
++}
++
++/// panel.py `_SHARD_SUFFIX` (`-(\d{5})-of-(\d{5})$`): the match is pinned to
++/// the end of the stem, so exactly the last 15 characters can match.
++/// Returns `(base, first, total)`.
++fn shard_match(stem: &str) -> Option<(String, u64, u64)> {
++    let bytes = stem.as_bytes();
++    if bytes.len() < 15 {
++        return None;
++    }
++    // "-ddddd-of-ddddd": 0='-', 1..6 first, 6='-', 7='o', 8='f', 9='-', 10..15 total.
++    let tail = &bytes[bytes.len() - 15..];
++    if tail[0] != b'-'
++        || tail[6] != b'-'
++        || tail[7] != b'o'
++        || tail[8] != b'f'
++        || tail[9] != b'-'
++        || !tail[1..6].iter().all(u8::is_ascii_digit)
++        || !tail[10..].iter().all(u8::is_ascii_digit)
++    {
++        return None;
++    }
++    let first = std::str::from_utf8(&tail[1..6]).ok()?.parse().ok()?;
++    let total = std::str::from_utf8(&tail[10..]).ok()?.parse().ok()?;
++    Some((stem[..stem.len() - 15].to_string(), first, total))
++}
++
++/// panel.py `_shard_paths`: all shard paths of a split GGUF (single-element
++/// for non-split files). Accepts '.gguf' and '.gguf.part' names; the
++/// returned paths are the final .gguf names (a shard still downloading
++/// contributes its .part bytes via `download_state`, not here).
++pub fn shard_paths(models: &Path, model_file: &str) -> Vec<PathBuf> {
++    let stem = norm_stem(model_file);
++    match shard_match(&stem) {
++        None => vec![models.join(model_file)],
++        Some((base, _first, total)) => (1..=total)
++            .map(|i| models.join(format!("{base}-{i:05}-of-{total:05}.gguf")))
++            .collect(),
++    }
++}
++
++/// panel.py `_model_total_size`: sum of the existing shard sizes. `None`
++/// when a shard stat fails (Python lets the OSError propagate).
++pub fn model_total_size(models: &Path, model_file: &str) -> Option<u64> {
++    let mut total: u64 = 0;
++    for p in shard_paths(models, model_file) {
++        if p.is_file() {
++            total += p.metadata().ok()?.len();
++        }
++    }
++    Some(total)
++}
++
++/// panel.py `_is_aux_model_file`: split shards 2..N and MTP sidecars must not
++/// appear as standalone selectable models. '.part' names are normalized
++/// first so an interrupted download of shard 2..N is hidden too.
++pub fn is_aux_model_file(name: &str) -> bool {
++    if name.to_ascii_lowercase().starts_with("mtp-") {
++        return true;
++    }
++    match shard_match(&norm_stem(name)) {
++        // Python compares the zero-padded group text against "00001".
++        Some((_base, first, _total)) => first != 1,
++        None => false,
++    }
++}
++
++/// panel.py `_QUANT_SUFFIX` (`-(I?Q\d\w*|F16|BF16|F32)$`, case-insensitive):
++/// does the text after a '-' match, consuming to the end?
++fn quant_tail_matches(tail: &str) -> bool {
++    let lower = tail.to_ascii_lowercase();
++    if lower == "f16" || lower == "bf16" || lower == "f32" {
++        return true;
++    }
++    let bytes = tail.as_bytes();
++    let mut i = 0;
++    if i < bytes.len() && bytes[i] | 0x20 == b'i' {
++        i += 1;
++    }
++    if i >= bytes.len() || bytes[i] | 0x20 != b'q' {
++        return false;
++    }
++    i += 1;
++    if i >= bytes.len() || !bytes[i].is_ascii_digit() {
++        return false;
++    }
++    i += 1;
++    bytes[i..]
++        .iter()
++        .all(|c| c.is_ascii_alphanumeric() || *c == b'_')
++}
++
++/// Leftmost `-…` suffix removal, `$`-anchored: the first '-' whose tail
++/// matches the quant pattern through the end of the string.
++fn strip_quant_suffix(stem: &str) -> String {
++    let bytes = stem.as_bytes();
++    for (i, c) in bytes.iter().enumerate() {
++        if *c == b'-' && quant_tail_matches(&stem[i + 1..]) {
++            return stem[..i].to_string();
++        }
++    }
++    stem.to_string()
++}
++
++/// panel.py `_model_base`: filename stem without shard/quant suffix
++/// (qwen3-coder-30b-Q4_0.gguf -> qwen3-coder-30b; split Qwen4 Q4_K_M ->
++/// Qwen4-35B-A3B), matching serve_gpu.bat and the opencode config.
++pub fn model_base(model_file: &str) -> String {
++    let stem = norm_stem(model_file);
++    let stem = match shard_match(&stem) {
++        Some((base, _, _)) => base,
++        None => stem,
++    };
++    let base = strip_quant_suffix(&stem);
++    if base.is_empty() { stem } else { base }
++}
++
++/// panel.py `_mtp_sidecar`: external MTP draft sidecar for a model, if
++/// present next to it (`mtp-<base>-*.gguf` sorted, then `mtp-<base>.gguf`).
++pub fn mtp_sidecar(models: &Path, model_file: &str) -> Option<PathBuf> {
++    let base = model_base(model_file);
++    let prefix = format!("mtp-{base}-");
++    let mut candidates: Vec<(String, PathBuf)> = fs::read_dir(models)
++        .ok()?
++        .flatten()
++        .map(|e| e.path())
++        .filter(|p| {
++            p.file_name()
++                .and_then(|n| n.to_str())
++                .map(|n| {
++                    // glob "mtp-<base>-*.gguf": the * may match empty.
++                    n.starts_with(&prefix)
++                        && n.ends_with(".gguf")
++                        && n.len() >= prefix.len() + ".gguf".len()
++                })
++                .unwrap_or(false)
++        })
++        .map(|p| {
++            let name = p
++                .file_name()
++                .map(|n| n.to_string_lossy().into_owned())
++                .unwrap_or_default();
++            (name, p)
++        })
++        .collect();
++    candidates.sort_by(|a, b| a.0.cmp(&b.0));
++    let mut cands: Vec<PathBuf> = candidates.into_iter().map(|(_, p)| p).collect();
++    cands.push(models.join(format!("mtp-{base}.gguf")));
++    cands.into_iter().find(|c| c.is_file())
++}
++
++/// panel.py `_load_expected`: expected full sizes of GGUFs (bytes), recorded
++/// at download start. The hardcoded qwen3-coder entry is the seed; the
++/// registry file overrides it. Unreadable/invalid files are ignored, and
++/// non-integer values are skipped (Python would keep them, but the registry
++/// only ever records integer byte counts).
++pub fn load_expected(models: &Path) -> BTreeMap<String, u64> {
++    let mut exp = BTreeMap::new();
++    exp.insert("qwen3-coder-30b-Q4_0.gguf".to_string(), 17_379_990_688u64);
++    let Ok(text) = fs::read_to_string(models.join(".expected.json")) else {
++        return exp;
++    };
++    let Ok(Value::Object(map)) = serde_json::from_str::<Value>(&text) else {
++        return exp;
++    };
++    for (key, value) in map {
++        if let Some(size) = value.as_u64() {
++            exp.insert(key, size);
++        }
++    }
++    exp
++}
++
++/// panel.py `download_state`: selectable models (split shards grouped,
++/// sidecars hidden) with size.
++///
++/// Entries are keyed by the final .gguf name even while a shard is still a
++/// .part: the size then includes the finished shards plus the in-progress
++/// bytes, and 'partial' is set. A leftover .gguf + .gguf.part pair for the
++/// same base collapses to one entry.
++pub fn download_state(models: &Path) -> Vec<Value> {
++    let exp = load_expected(models);
++    let mut out: Vec<Value> = Vec::new();
++    let mut seen: HashSet<String> = HashSet::new();
++
++    // sorted(MODELS.glob("*.gguf")) + sorted(MODELS.glob("*.gguf.part"))
++    let mut whole: Vec<String> = Vec::new();
++    let mut partial_names: Vec<String> = Vec::new();
++    if let Ok(rd) = fs::read_dir(models) {
++        for entry in rd.flatten() {
++            let Ok(name) = entry.file_name().into_string() else {
++                continue;
++            };
++            if name.ends_with(".gguf") {
++                whole.push(name);
++            } else if name.ends_with(".gguf.part") {
++                partial_names.push(name);
++            }
++        }
++    }
++    whole.sort();
++    partial_names.sort();
++
++    for name in whole.into_iter().chain(partial_names) {
++        let base = name
++            .strip_suffix(".part")
++            .map(str::to_string)
++            .unwrap_or(name.clone());
++        // Python: f.name[:-5] if f.suffix == ".part" else f.name
++        if is_aux_model_file(&base) || seen.contains(&base) {
++            continue;
++        }
++        seen.insert(base.clone());
++
++        let mut size: u64 = 0;
++        let mut partial = false;
++        for p in shard_paths(models, &base) {
++            if p.is_file() {
++                size += p.metadata().map(|m| m.len()).unwrap_or(0);
++            } else {
++                partial = true;
++                // Count in-progress bytes from the .part sibling.
++                let part = p.with_file_name(format!(
++                    "{}.part",
++                    p.file_name()
++                        .map(|n| n.to_string_lossy().into_owned())
++                        .unwrap_or_default()
++                ));
++                if part.is_file() {
++                    size += part.metadata().map(|m| m.len()).unwrap_or(0);
++                }
++            }
++        }
++
++        let expected = exp.get(&base).copied();
++        let partial = partial || expected.map(|e| size < e).unwrap_or(false);
++        out.push(json!({
++            "name": base,
++            "size": size,
++            "expected": expected,
++            "default_ctx": default_ctx(&base),
++            "partial": partial,
++        }));
++    }
++    out
++}
++
++/// The models directory under the Windows-side root (panel.py `MODELS`).
++pub fn models_dir(cfg: &Config) -> PathBuf {
++    cfg.win_root.join("models")
++}
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/config.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/config.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/config.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/config.rs	2026-12-29 14:23:50.425575867 +0100
+@@ -29,10 +29,10 @@
+ /// panel.py `_detect_win_root`: explicit env, then scan C:\Users\*\llmnpu,
+ /// then fall back to the WSL root (no C: mount).
+ fn detect_win_root(root: &Path) -> PathBuf {
+-    if let Ok(v) = std::env::var("LLMNPU_WIN_ROOT") {
+-        if !v.is_empty() {
+-            return PathBuf::from(v);
+-        }
++    if let Ok(v) = std::env::var("LLMNPU_WIN_ROOT")
++        && !v.is_empty()
++    {
++        return PathBuf::from(v);
+     }
+     let users = Path::new("/mnt/c/Users");
+     if users.is_dir() {
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/estimate.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/estimate.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/estimate.rs	1970-01-01 01:00:00.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/estimate.rs	2026-12-29 14:26:39.969576539 +0100
+@@ -0,0 +1,160 @@
++//! GGUF RAM estimator — port of panel.py's `_gpu_ram_parts`,
++//! `_gpu_ram_need`, `_kv_bytes_factor`, `_cpu_kv_bytes_factor`,
++//! `_cpu_weights_pinned_gb`, `_mtp_sidecar_gb`, `_cpu_ram_need` and the
++//! `_GGUF_CACHE`-backed metrics they read (now in `llmnpu-gguf`).
++//!
++//! VRAM (= shared system RAM on Adreno) needed by a GGUF at a given context:
++//! weights + kv_cache + ~2.5 GB llama-server overhead. KV bytes/token come
++//! from the GGUF header: layers × kv_heads × head_dim, each fp16 (2 bytes)
++//! for K and V. Hybrid-attention models bill only their full-attention
++//! layers. llama-server uses a unified KV cache, so ctx is the total across
++//! slots — no per-slot factor.
++
++use crate::catalog::{model_total_size, mtp_sidecar};
++use llmnpu_gguf::{Derived, read_derived};
++use std::path::Path;
++
++/// panel.py `_GPU_OVERHEAD_GB`.
++pub const GPU_OVERHEAD_GB: f64 = 2.5;
++
++/// panel.py `CPU_MODEL_TUNING` (prefix match; the KV precision inside the
++/// tuning string decides the CPU-lane KV factor).
++const CPU_MODEL_TUNING: [(&str, &str); 2] = [
++    ("qwen4", "-t 16 -ctk f16 -ctv f16 -np 1"),
++    ("nemochonk", "-t 10 -tb 18 -ctk q8_0 -ctv q8_0 -np 1"),
++];
++const CPU_TUNING: &str = "-t 18 -ctk q8_0 -ctv q8_0 -np 1";
++
++/// panel.py `_KV_ELEM_BYTES`: GPU-lane KV-quant overrides mirroring
++/// GPU_MODEL_ARGS (q8_0 stores ~1.0625 bytes per element).
++const KV_ELEM_BYTES: [(&str, f64); 1] = [("qwen_qwen3.6", 1.0625)];
++
++/// CPU lane defaults to q8_0 KV (CPU_TUNING): ~1.0625 bytes per element
++/// instead of fp16's 2 — the panel's KV figure is fp16, so scale it by
++/// 1.0625/2. Models whose CPU tuning uses f16 KV keep the raw fp16 figure.
++const KV_Q8_FACTOR: f64 = 1.0625 / 2.0;
++
++/// MoE expert sparsity keeps the touched weight set at ~1/3 of the file
++/// (calibrated 2026-12-14/17 on Qwen4-35B-A3B: 256 experts, 8 used). Dense
++/// models run every weight each token, so they keep full residency.
++const CPU_MOE_TOUCHED_FRAC: f64 = 1.0 / 3.0;
++
++/// panel.py `cpu_tuning`: per-model CPU-lane tuning string.
++pub fn cpu_tuning(model_file: &str) -> &'static str {
++    let name = model_file.to_ascii_lowercase();
++    for (prefix, tuning) in CPU_MODEL_TUNING {
++        if name.starts_with(prefix) {
++            return tuning;
++        }
++    }
++    CPU_TUNING
++}
++
++/// panel.py `_kv_bytes_factor`: GPU-lane KV-quant scale (q8_0 ≈ 1.0625/2).
++pub fn kv_bytes_factor(model_file: &str) -> f64 {
++    let name = model_file.to_ascii_lowercase();
++    for (prefix, b) in KV_ELEM_BYTES {
++        if name.starts_with(prefix) {
++            return b / 2.0;
++        }
++    }
++    1.0
++}
++
++/// panel.py `_cpu_kv_bytes_factor`: CPU-lane KV-quant scale — 1.0 for
++/// models whose CPU tuning uses f16 KV, else the q8_0 factor.
++pub fn cpu_kv_bytes_factor(model_file: &str) -> f64 {
++    let name = model_file.to_ascii_lowercase();
++    for (prefix, tuning) in CPU_MODEL_TUNING {
++        if name.starts_with(prefix) && tuning.contains("f16") {
++            return 1.0;
++        }
++    }
++    KV_Q8_FACTOR
++}
++
++/// The GGUF-derived metrics for a model file, or `None` when the header
++/// cannot be read/parsed (panel.py's `_gguf_parse` except path).
++pub fn derived_for(models: &Path, model_file: &str) -> Option<Derived> {
++    read_derived(models.join(model_file)).ok()
++}
++
++/// panel.py `_gguf_is_moe`: True when the GGUF declares MoE experts (hot
++/// weights << file size). Parse failure reads as non-MoE, like the Python
++/// cache's initial value.
++pub fn is_moe(models: &Path, model_file: &str) -> bool {
++    derived_for(models, model_file)
++        .map(|d| d.moe)
++        .unwrap_or(false)
++}
++
++/// panel.py `_mtp_sidecar_gb`: GB of the external MTP draft sidecar, if any
++/// (0 when absent). The draft model is small and dense, so once loaded it is
++/// effectively fully resident — it must be billed to the fit estimate.
++pub fn mtp_sidecar_gb(models: &Path, model_file: &str) -> f64 {
++    match mtp_sidecar(models, model_file) {
++        None => 0.0,
++        Some(sc) => sc.metadata().map(|m| m.len() as f64 / 1e9).unwrap_or(0.0),
++    }
++}
++
++/// panel.py `_gpu_ram_parts`: (weights_gb, kv_gb_per_tok_fp16) or
++/// (None, None) if not estimable. KV is the raw fp16 figure from the GGUF
++/// header, NOT lane-adjusted: each lane applies its own KV-quant factor
++/// exactly once at the call site.
++pub fn gpu_ram_parts(models: &Path, model_file: &str) -> (Option<f64>, Option<f64>) {
++    let weights = match model_total_size(models, model_file) {
++        Some(weights) if weights > 0 => weights as f64 / 1e9,
++        _ => return (None, None),
++    };
++    let kvpt = match derived_for(models, model_file).and_then(|d| d.kv_bytes_per_token) {
++        Some(kvpt) => kvpt as f64 / 1e9,
++        None => return (None, None),
++    };
++    (Some(weights), Some(kvpt))
++}
++
++/// panel.py `_gpu_ram_need`: estimate RAM (GB) needed to serve model_file
++/// on the GPU at ctx.
++pub fn gpu_ram_need(models: &Path, model_file: &str, ctx: i64) -> Option<f64> {
++    let (weights_gb, kv_gb_per_tok) = gpu_ram_parts(models, model_file);
++    let weights_gb = weights_gb?;
++    let kv_gb_per_tok = kv_gb_per_tok?;
++    Some(
++        weights_gb
++            + GPU_OVERHEAD_GB
++            + mtp_sidecar_gb(models, model_file)
++            + kv_gb_per_tok * kv_bytes_factor(model_file) * ctx as f64,
++    )
++}
++
++/// panel.py `_cpu_weights_pinned_gb`: weights the CPU lane truly pins —
++/// full file for dense, ~1/3 for MoE.
++pub fn cpu_weights_pinned_gb(models: &Path, model_file: &str) -> Option<f64> {
++    let (weights_gb, _) = gpu_ram_parts(models, model_file);
++    let weights_gb = weights_gb?;
++    if is_moe(models, model_file) {
++        Some(weights_gb * CPU_MOE_TOUCHED_FRAC)
++    } else {
++        Some(weights_gb)
++    }
++}
++
++/// panel.py `_cpu_ram_need`: estimate RAM (GB) truly pinned serving
++/// model_file on the CPU at ctx.
++///
++/// NOTE: for a MoE model this is a COLD-START lower bound — the touched
++/// expert set grows with sustained use. The UI anchors to the running
++/// server's measured private memory for same-model switches; this static
++/// figure is for cold starts / other models.
++pub fn cpu_ram_need(models: &Path, model_file: &str, ctx: i64) -> Option<f64> {
++    let weights_gb = cpu_weights_pinned_gb(models, model_file)?;
++    let (_, kv_gb_per_tok) = gpu_ram_parts(models, model_file);
++    let kv_gb_per_tok = kv_gb_per_tok?;
++    Some(
++        weights_gb
++            + GPU_OVERHEAD_GB
++            + mtp_sidecar_gb(models, model_file)
++            + kv_gb_per_tok * cpu_kv_bytes_factor(model_file) * ctx as f64,
++    )
++}
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/guard.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/guard.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/guard.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/guard.rs	2026-12-29 14:26:39.969576539 +0100
+@@ -1,11 +1,11 @@
+ //! Request guards (panel.py `guard_host` / `guard_write`) + FastAPI-style errors.
+ 
+ use crate::AppState;
++use axum::Json;
+ use axum::extract::{Request, State};
+ use axum::http::{HeaderMap, Method, StatusCode};
+ use axum::middleware::Next;
+ use axum::response::{IntoResponse, Response};
+-use axum::Json;
+ use serde_json::json;
+ 
+ /// FastAPI HTTPException shape: `{"detail": "..."}` with the given status.
+@@ -49,11 +49,7 @@
+ /// State-changing routes: POST + custom `X-LLMNPU: 1` header (forces a CORS
+ /// preflight cross-site pages can never pass).
+ pub fn require_write(method: &Method, headers: &HeaderMap) -> Result<(), ApiError> {
+-    if *method == Method::POST
+-        && headers
+-            .get("x-llmnpu")
+-            .and_then(|v| v.to_str().ok())
+-            == Some("1")
++    if *method == Method::POST && headers.get("x-llmnpu").and_then(|v| v.to_str().ok()) == Some("1")
+     {
+         Ok(())
+     } else {
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/main.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/main.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/main.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/main.rs	2026-12-29 14:26:39.969576539 +0100
+@@ -10,14 +10,19 @@
+ //! Binds 127.0.0.1 only, same security model as panel.py.
+ 
+ mod api;
++mod catalog;
+ mod config;
++mod estimate;
+ mod guard;
+ mod proxy;
+ mod util;
+ 
++#[cfg(test)]
++mod tests;
++
++use axum::Router;
+ use axum::middleware;
+ use axum::routing::{any, get};
+-use axum::Router;
+ use config::Config;
+ use std::sync::Arc;
+ 
+@@ -53,7 +58,10 @@
+         .connect_timeout(std::time::Duration::from_secs(5))
+         .pool_idle_timeout(std::time::Duration::from_secs(30))
+         .build()?;
+-    let state = AppState { cfg: cfg.clone(), http };
++    let state = AppState {
++        cfg: cfg.clone(),
++        http,
++    };
+ 
+     // Panel-owned /api routes. `route_layer` applies the DNS-rebinding host
+     // guard ONLY to these matched routes — unmatched /api/* paths are Open
+@@ -66,6 +74,7 @@
+         .route("/api/jobs/{jid}/cancel", any(api::job_cancel))
+         .route("/api/logs/{which}", get(api::logs))
+         .route("/api/quantize/targets", get(api::quantize_targets))
++        .route("/api/ctx/estimate", get(api::ctx_estimate))
+         .route_layer(middleware::from_fn_with_state(
+             state.clone(),
+             guard::guard_host,
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/proxy.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/proxy.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/proxy.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/proxy.rs	2026-12-29 14:26:39.969576539 +0100
+@@ -1,12 +1,12 @@
+ //! Open WebUI reverse proxy (catch-all) + `/ws/*` websocket bridge.
+ 
+ use crate::AppState;
++use axum::Json;
+ use axum::body::Body;
+ use axum::extract::ws::{Message as AxMsg, WebSocket, WebSocketUpgrade};
+ use axum::extract::{Path, RawQuery, Request, State};
+ use axum::http::{HeaderMap, StatusCode};
+ use axum::response::{IntoResponse, Response};
+-use axum::Json;
+ use futures_util::{SinkExt, StreamExt};
+ use serde_json::json;
+ use tokio_tungstenite::tungstenite::Message as TMsg;
+@@ -60,7 +60,8 @@
+ 
+     match upstream {
+         Ok(resp) => {
+-            let status = StatusCode::from_u16(resp.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
++            let status =
++                StatusCode::from_u16(resp.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
+             let mut out_headers = HeaderMap::new();
+             for (name, value) in resp.headers().iter() {
+                 if is_hop(name.as_str()) {
+@@ -68,9 +69,9 @@
+                 }
+                 out_headers.append(name.clone(), value.clone());
+             }
+-            let stream = resp.bytes_stream().map(|r| {
+-                r.map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))
+-            });
++            let stream = resp
++                .bytes_stream()
++                .map(|r| r.map_err(std::io::Error::other));
+             let mut res = Response::new(Body::from_stream(stream));
+             *res.status_mut() = status;
+             *res.headers_mut() = out_headers;
+@@ -115,10 +116,10 @@
+             return;
+         }
+     };
+-    if let Some(c) = cookie {
+-        if let Ok(v) = c.parse() {
+-            req.headers_mut().insert("Cookie", v);
+-        }
++    if let Some(c) = cookie
++        && let Ok(v) = c.parse()
++    {
++        req.headers_mut().insert("Cookie", v);
+     }
+     let upstream = match tokio_tungstenite::connect_async(req).await {
+         Ok((ws, _)) => ws,
+@@ -154,9 +155,9 @@
+         while let Some(Ok(msg)) = up_rx.next().await {
+             let out = match msg {
+                 TMsg::Text(t) => AxMsg::Text(t.as_str().into()),
+-                TMsg::Binary(b) => AxMsg::Binary(b.into()),
+-                TMsg::Ping(p) => AxMsg::Ping(p.into()),
+-                TMsg::Pong(p) => AxMsg::Pong(p.into()),
++                TMsg::Binary(b) => AxMsg::Binary(b),
++                TMsg::Ping(p) => AxMsg::Ping(p),
++                TMsg::Pong(p) => AxMsg::Pong(p),
+                 TMsg::Close(_) => {
+                     let _ = client_tx.send(AxMsg::Close(None)).await;
+                     break;
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/tests.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/tests.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/tests.rs	1970-01-01 01:00:00.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/tests.rs	2026-12-29 14:26:39.973576539 +0100
+@@ -0,0 +1,826 @@
++//! Unit tests for the model catalog, the GGUF RAM estimator and the
++//! query-validation helpers (M4 part 2). Synthetic temp roots plus, when
++//! the read-only model farm is mounted, the real local models.
++
++use super::api;
++use super::catalog::{self, ModelPathErrorKind};
++use super::config::Config;
++use super::estimate;
++use std::{
++    fs,
++    path::{Path, PathBuf},
++    sync::atomic::{AtomicU64, Ordering},
++    time::{SystemTime, UNIX_EPOCH},
++};
++
++static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
++
++/// A temp directory with a `models/` subdir, removed on drop.
++struct TempRoot {
++    dir: PathBuf,
++}
++
++impl TempRoot {
++    fn new(tag: &str) -> Self {
++        let timestamp = SystemTime::now()
++            .duration_since(UNIX_EPOCH)
++            .unwrap()
++            .as_nanos();
++        let sequence = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
++        let dir = std::env::temp_dir().join(format!(
++            "llmnpu-panel-test-{tag}-{}-{timestamp}-{sequence}",
++            std::process::id()
++        ));
++        fs::create_dir_all(dir.join("models")).unwrap();
++        Self { dir }
++    }
++
++    fn models(&self) -> PathBuf {
++        self.dir.join("models")
++    }
++
++    fn write(&self, name: &str, bytes: &[u8]) {
++        fs::write(self.models().join(name), bytes).unwrap();
++    }
++}
++
++impl Drop for TempRoot {
++    fn drop(&mut self) {
++        let _ = fs::remove_dir_all(&self.dir);
++    }
++}
++
++// ------------------------------------------------------------ GGUF builder
++
++fn push_u32(bytes: &mut Vec<u8>, value: u32) {
++    bytes.extend_from_slice(&value.to_le_bytes());
++}
++
++fn push_u64(bytes: &mut Vec<u8>, value: u64) {
++    bytes.extend_from_slice(&value.to_le_bytes());
++}
++
++fn push_string(bytes: &mut Vec<u8>, value: &str) {
++    push_u64(bytes, value.len() as u64);
++    bytes.extend_from_slice(value.as_bytes());
++}
++
++/// A synthetic GGUF with the attention metadata the estimator reads. The
++/// parser stops after the (zero) tensor infos, so trailing padding bytes are
++/// never read — they only set the file size.
++struct Synth {
++    arch: &'static str,
++    layers: u32,
++    head_count: u32,
++    head_count_kv: Option<u32>,
++    key_length: Option<u32>,
++    embedding_length: Option<u32>,
++    recurrent: Option<Vec<i32>>,
++    interval: Option<u32>,
++    nextn: Option<u32>,
++    expert_count: Option<u32>,
++    pad_to: usize,
++}
++
++impl Default for Synth {
++    fn default() -> Self {
++        Self {
++            arch: "llama",
++            layers: 4,
++            head_count: 8,
++            head_count_kv: Some(8),
++            key_length: Some(64),
++            embedding_length: None,
++            recurrent: None,
++            interval: None,
++            nextn: None,
++            expert_count: None,
++            pad_to: 0,
++        }
++    }
++}
++
++impl Synth {
++    fn bytes(&self) -> Vec<u8> {
++        let arch = self.arch;
++        // One fully encoded metadata entry per key.
++        let mut meta: Vec<Vec<u8>> = Vec::new();
++        let scalar = |key: String, value_type: u32, value: u32| {
++            let mut entry = Vec::new();
++            push_string(&mut entry, &key);
++            push_u32(&mut entry, value_type);
++            push_u32(&mut entry, value);
++            entry
++        };
++        meta.push({
++            let mut entry = Vec::new();
++            push_string(&mut entry, "general.architecture");
++            push_u32(&mut entry, 8);
++            push_string(&mut entry, arch);
++            entry
++        });
++        meta.push(scalar(format!("{arch}.block_count"), 4, self.layers));
++        meta.push(scalar(
++            format!("{arch}.attention.head_count"),
++            4,
++            self.head_count,
++        ));
++        if let Some(hkv) = self.head_count_kv {
++            meta.push(scalar(format!("{arch}.attention.head_count_kv"), 4, hkv));
++        }
++        if let Some(kl) = self.key_length {
++            meta.push(scalar(format!("{arch}.attention.key_length"), 4, kl));
++        }
++        if let Some(emb) = self.embedding_length {
++            meta.push(scalar(format!("{arch}.embedding_length"), 4, emb));
++        }
++        if let Some(rec) = &self.recurrent {
++            let mut entry = Vec::new();
++            push_string(&mut entry, &format!("{arch}.attention.recurrent_layers"));
++            push_u32(&mut entry, 9); // array
++            push_u32(&mut entry, 5); // i32 elements
++            push_u64(&mut entry, rec.len() as u64);
++            for value in rec {
++                push_u32(&mut entry, *value as u32);
++            }
++            meta.push(entry);
++        }
++        if let Some(interval) = self.interval {
++            meta.push(scalar(
++                format!("{arch}.full_attention_interval"),
++                4,
++                interval,
++            ));
++        }
++        if let Some(nextn) = self.nextn {
++            meta.push(scalar(format!("{arch}.nextn_predict_layers"), 4, nextn));
++        }
++        if let Some(experts) = self.expert_count {
++            meta.push(scalar(format!("{arch}.expert_count"), 4, experts));
++        }
++
++        let mut bytes = Vec::new();
++        bytes.extend_from_slice(b"GGUF");
++        push_u32(&mut bytes, 3); // version
++        push_u64(&mut bytes, 0); // tensor count
++        push_u64(&mut bytes, meta.len() as u64);
++        for entry in &meta {
++            bytes.extend_from_slice(entry);
++        }
++        bytes.resize(self.pad_to.max(bytes.len()), 0);
++        bytes
++    }
++
++    fn write(&self, dir: &Path, name: &str) {
++        fs::write(dir.join(name), self.bytes()).unwrap();
++    }
++}
++
++// ---------------------------------------------------------------- catalog
++
++#[test]
++fn default_ctx_matches_python_prefixes() {
++    assert_eq!(
++        catalog::default_ctx("Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf"),
++        131072
++    );
++    assert_eq!(
++        catalog::default_ctx("Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"),
++        131072
++    );
++    assert_eq!(
++        catalog::default_ctx("NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf"),
++        262144
++    );
++    assert_eq!(
++        catalog::default_ctx("Devstral-Small-2-24B-Instruct-2512-Q6_K.gguf"),
++        32768
++    );
++    assert_eq!(catalog::default_ctx("bielik-11b-v3.1-Q8_0.gguf"), 32768);
++    assert_eq!(catalog::default_ctx("qwen3-8b-Q5_0.gguf"), 16384);
++    assert_eq!(catalog::default_ctx(""), 16384);
++    // Prefix match is case-insensitive (Python lowercases first).
++    assert_eq!(catalog::default_ctx("QWEN4-thing.gguf"), 131072);
++}
++
++#[test]
++fn safe_model_name_allowlist() {
++    assert!(catalog::safe_model_name("a.gguf").is_ok());
++    assert!(catalog::safe_model_name("A_b-C+D.gguf").is_ok());
++    assert!(catalog::safe_model_name("  x.gguf  ").is_ok()); // strip()
++    assert_eq!(catalog::safe_model_name("  x.gguf  ").unwrap(), "x.gguf");
++    for bad in [
++        "",
++        ".gguf",
++        "a.gg",
++        "a gguf",
++        "a/gguf",
++        "a.gguf.exe",
++        "a.gguf\nx",
++        "-a.gguf",
++    ] {
++        assert!(
++            catalog::safe_model_name(bad).is_err(),
++            "{bad:?} should be rejected"
++        );
++    }
++    // 200 chars OK, 201 rejected ("a.gguf" is 6 chars).
++    let ok = format!("{}a.gguf", "b".repeat(194));
++    assert_eq!(ok.len(), 200);
++    assert!(catalog::safe_model_name(&ok).is_ok());
++    let too_long = format!("{}a.gguf", "b".repeat(195));
++    assert_eq!(too_long.len(), 201);
++    assert!(catalog::safe_model_name(&too_long).is_err());
++}
++
++#[test]
++fn model_path_reports_not_found_downloading_bad_name() {
++    let root = TempRoot::new("model-path");
++    root.write("real.gguf", b"x");
++    root.write("part.gguf.part", b"x");
++
++    let f = catalog::model_path(&root.models(), "real.gguf").unwrap();
++    assert_eq!(f, root.models().join("real.gguf"));
++
++    let err = catalog::model_path(&root.models(), "gone.gguf").unwrap_err();
++    assert_eq!(err.kind, ModelPathErrorKind::NotFound);
++    assert_eq!(err.name, "gone.gguf");
++
++    let err = catalog::model_path(&root.models(), "part.gguf").unwrap_err();
++    assert_eq!(err.kind, ModelPathErrorKind::Downloading);
++
++    let err = catalog::model_path(&root.models(), "bad name.gguf").unwrap_err();
++    assert_eq!(err.kind, ModelPathErrorKind::BadName);
++}
++
++#[test]
++fn stem_shard_and_aux_helpers() {
++    // _norm_stem
++    assert_eq!(catalog::norm_stem("x.gguf"), "x");
++    assert_eq!(
++        catalog::norm_stem("x-00002-of-00003.gguf.part"),
++        "x-00002-of-00003"
++    );
++    assert_eq!(catalog::norm_stem("x.gguf.part"), "x");
++    assert_eq!(catalog::norm_stem("x"), "x");
++
++    // _is_aux_model_file
++    assert!(catalog::is_aux_model_file("mtp-Qwen4-35B-A3B-Q4_0.gguf"));
++    assert!(catalog::is_aux_model_file("MTP-thing.gguf"));
++    assert!(catalog::is_aux_model_file("x-00002-of-00003.gguf"));
++    assert!(catalog::is_aux_model_file("x-00002-of-00003.gguf.part"));
++    assert!(!catalog::is_aux_model_file("x-00001-of-00003.gguf"));
++    assert!(!catalog::is_aux_model_file("x-00001-of-00003.gguf.part"));
++    assert!(!catalog::is_aux_model_file("solo.gguf"));
++    // Only 5-digit shard groups count.
++    assert!(!catalog::is_aux_model_file("x-0002-of-0003.gguf"));
++
++    // _model_base
++    assert_eq!(
++        catalog::model_base("Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"),
++        "Qwen4-35B-A3B"
++    );
++    assert_eq!(
++        catalog::model_base("qwen3-coder-30b-Q4_0.gguf"),
++        "qwen3-coder-30b"
++    );
++    assert_eq!(
++        catalog::model_base("NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf"),
++        "NemoChonk-Nano-95B-A7B-Preview-UD"
++    );
++    assert_eq!(catalog::model_base("Hy-MT2-1.8B-BF16.gguf"), "Hy-MT2-1.8B");
++    assert_eq!(catalog::model_base("tev1-4b.gguf"), "tev1-4b");
++    // Quant suffix stripped even when it is the whole stem: `or stem`.
++    assert_eq!(catalog::model_base("-Q4_0.gguf"), "-Q4_0");
++}
++
++#[test]
++fn shard_paths_and_total_size() {
++    let root = TempRoot::new("shards");
++    let m = root.models();
++    root.write("split-00001-of-00002.gguf", &[0; 100]);
++    root.write("split-00002-of-00002.gguf", &[0; 50]);
++    root.write("solo.gguf", &[0; 7]);
++
++    let paths = catalog::shard_paths(&m, "split-00001-of-00002.gguf");
++    assert_eq!(
++        paths,
++        vec![
++            m.join("split-00001-of-00002.gguf"),
++            m.join("split-00002-of-00002.gguf"),
++        ]
++    );
++    assert_eq!(
++        catalog::model_total_size(&m, "split-00001-of-00002.gguf"),
++        Some(150)
++    );
++    // A missing shard contributes nothing (Python filters by is_file).
++    fs::remove_file(m.join("split-00002-of-00002.gguf")).unwrap();
++    assert_eq!(
++        catalog::model_total_size(&m, "split-00001-of-00002.gguf"),
++        Some(100)
++    );
++    assert_eq!(catalog::model_total_size(&m, "solo.gguf"), Some(7));
++    assert_eq!(catalog::model_total_size(&m, "gone.gguf"), Some(0));
++}
++
++#[test]
++fn download_state_groups_shards_hides_aux_and_reads_expected() {
++    let root = TempRoot::new("catalog");
++    let m = root.models();
++    root.write("solo.gguf", &[0; 100]);
++    root.write("split-00001-of-00002.gguf", &[0; 100]);
++    root.write("split-00002-of-00002.gguf", &[0; 50]);
++    root.write("mtp-solo.gguf", &[0; 9]); // aux: hidden
++    root.write("dl-00001-of-00002.gguf", &[0; 100]);
++    root.write("dl-00002-of-00002.gguf.part", &[0; 25]); // in-progress shard
++    root.write("pair.gguf", &[0; 10]);
++    root.write("pair.gguf.part", &[0; 5]); // leftover .part collapses away
++    root.write("notes.txt", b"not a model");
++    fs::create_dir_all(m.join("d1-omni-q4")).unwrap(); // non-file dir
++
++    fs::write(
++        m.join(".expected.json"),
++        br#"{"solo.gguf": 200, "weird.gguf": "not-an-int"}"#,
++    )
++    .unwrap();
++
++    let state = catalog::download_state(&m);
++    let names: Vec<&str> = state.iter().map(|e| e["name"].as_str().unwrap()).collect();
++    // sorted(.gguf) then sorted(.gguf.part bases); aux and dup bases hidden.
++    assert_eq!(
++        names,
++        vec![
++            "dl-00001-of-00002.gguf",
++            "pair.gguf",
++            "solo.gguf",
++            "split-00001-of-00002.gguf",
++        ]
++    );
++    let entry = |name: &str| state.iter().find(|e| e["name"] == name).unwrap();
++
++    // Split shards collapse to the shard-1 name with the summed size.
++    assert_eq!(entry("split-00001-of-00002.gguf")["size"], 150);
++    assert_eq!(entry("split-00001-of-00002.gguf")["partial"], false);
++    // The in-progress shard contributes its .part bytes; partial is set.
++    assert_eq!(entry("dl-00001-of-00002.gguf")["size"], 125);
++    assert_eq!(entry("dl-00001-of-00002.gguf")["partial"], true);
++    // The leftover .gguf + .gguf.part pair collapses to the .gguf entry.
++    assert_eq!(entry("pair.gguf")["size"], 10);
++    assert_eq!(entry("pair.gguf")["partial"], false);
++    // Expected from the registry; size < expected marks partial.
++    assert_eq!(entry("solo.gguf")["expected"], 200);
++    assert_eq!(entry("solo.gguf")["size"], 100);
++    assert_eq!(entry("solo.gguf")["partial"], true);
++    // No registry entry -> null expected.
++    assert!(entry("split-00001-of-00002.gguf")["expected"].is_null());
++    // default_ctx per entry.
++    assert_eq!(entry("solo.gguf")["default_ctx"], 16384);
++}
++
++#[test]
++fn load_expected_seeds_and_ignores_garbage() {
++    let root = TempRoot::new("expected");
++    let m = root.models();
++
++    // No registry file: only the hardcoded qwen3-coder seed.
++    let exp = catalog::load_expected(&m);
++    assert_eq!(exp.get("qwen3-coder-30b-Q4_0.gguf"), Some(&17_379_990_688));
++    assert_eq!(exp.len(), 1);
++
++    fs::write(m.join(".expected.json"), br#"{"a.gguf": 5, "b.gguf": 1.5}"#).unwrap();
++    let exp = catalog::load_expected(&m);
++    assert_eq!(exp.get("a.gguf"), Some(&5));
++    // Non-integer values are skipped (the registry only records ints).
++    assert_eq!(exp.get("b.gguf"), None);
++    assert_eq!(exp.get("qwen3-coder-30b-Q4_0.gguf"), Some(&17_379_990_688));
++
++    fs::write(m.join(".expected.json"), b"[1, 2, 3]").unwrap();
++    assert_eq!(catalog::load_expected(&m).len(), 1);
++    fs::write(m.join(".expected.json"), b"{oops").unwrap();
++    assert_eq!(catalog::load_expected(&m).len(), 1);
++}
++
++// ---------------------------------------------------------------- estimate
++
++#[test]
++fn kv_factor_tables() {
++    // GPU lane: q8_0 KV for qwen_qwen3.6* only.
++    assert_eq!(
++        estimate::kv_bytes_factor("Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf"),
++        1.0625 / 2.0
++    );
++    assert_eq!(estimate::kv_bytes_factor("qwen3-8b-Q5_0.gguf"), 1.0);
++    assert_eq!(estimate::kv_bytes_factor(""), 1.0);
++
++    // CPU lane: q8_0 by default, f16 for models whose tuning says f16.
++    assert_eq!(
++        estimate::cpu_kv_bytes_factor("Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"),
++        1.0
++    );
++    assert_eq!(
++        estimate::cpu_kv_bytes_factor("NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf"),
++        1.0625 / 2.0
++    );
++    assert_eq!(
++        estimate::cpu_kv_bytes_factor("qwen3-8b-Q5_0.gguf"),
++        1.0625 / 2.0
++    );
++
++    assert_eq!(
++        estimate::cpu_tuning("qwen4-thing.gguf"),
++        "-t 16 -ctk f16 -ctv f16 -np 1"
++    );
++    assert_eq!(
++        estimate::cpu_tuning("nemochonk-thing.gguf"),
++        "-t 10 -tb 18 -ctk q8_0 -ctv q8_0 -np 1"
++    );
++    assert_eq!(
++        estimate::cpu_tuning("other.gguf"),
++        "-t 18 -ctk q8_0 -ctv q8_0 -np 1"
++    );
++}
++
++#[test]
++fn gpu_and_cpu_ram_parts_and_needs() {
++    let root = TempRoot::new("estimate");
++    let m = root.models();
++    // dense.gguf: 4 layers × 64 key_length × 8 kv heads × 4 = 8192 B/tok,
++    // padded to 10 MB so weights_gb = 0.01.
++    Synth {
++        pad_to: 10_000_000,
++        ..Default::default()
++    }
++    .write(&m, "dense.gguf");
++    // moe.gguf: same geometry + expert_count.
++    Synth {
++        pad_to: 30_000_000,
++        expert_count: Some(256),
++        ..Default::default()
++    }
++    .write(&m, "moe.gguf");
++    // qwen4-style: arch prefix triggers the f16 CPU KV factor.
++    Synth {
++        arch: "qwen4",
++        layers: 40,
++        head_count: 16,
++        head_count_kv: Some(2),
++        key_length: Some(256),
++        recurrent: Some((0..40).map(|i| if i % 4 == 3 { 0 } else { 1 }).collect()),
++        expert_count: Some(256),
++        pad_to: 32_000_000,
++        ..Default::default()
++    }
++    .write(&m, "qwen4-dense.gguf");
++
++    // Dense: full weights pinned, fp16 KV figure.
++    let (w, kv) = estimate::gpu_ram_parts(&m, "dense.gguf");
++    assert_eq!(w, Some(0.01));
++    assert_eq!(kv, Some(8192.0 / 1e9));
++    assert_eq!(
++        estimate::cpu_weights_pinned_gb(&m, "dense.gguf"),
++        Some(0.01)
++    );
++    let need = estimate::gpu_ram_need(&m, "dense.gguf", 1000).unwrap();
++    assert!((need - (0.01 + 2.5 + 8192e-9 * 1000.0)).abs() < 1e-12);
++    let need_cpu = estimate::cpu_ram_need(&m, "dense.gguf", 1000).unwrap();
++    assert!((need_cpu - (0.01 + 2.5 + 8192e-9 * (1.0625 / 2.0) * 1000.0)).abs() < 1e-12);
++
++    // MoE: ~1/3 of the weights pinned on the CPU lane.
++    assert!(estimate::is_moe(&m, "moe.gguf"));
++    assert!(!estimate::is_moe(&m, "dense.gguf"));
++    let (w, _) = estimate::gpu_ram_parts(&m, "moe.gguf");
++    assert!(
++        (estimate::cpu_weights_pinned_gb(&m, "moe.gguf").unwrap() - w.unwrap() / 3.0).abs() < 1e-12
++    );
++
++    // qwen4 arch: f16 CPU KV factor keeps the raw fp16 figure.
++    let (_, kv) = estimate::gpu_ram_parts(&m, "qwen4-dense.gguf");
++    assert_eq!(kv, Some(10.0 * 256.0 * 2.0 * 4.0 / 1e9)); // 10 full-attn layers
++    let need_cpu = estimate::cpu_ram_need(&m, "qwen4-dense.gguf", 4096).unwrap();
++    let (_, kv) = estimate::gpu_ram_parts(&m, "qwen4-dense.gguf");
++    let expected = 32e-3 / 3.0 + 2.5 + kv.unwrap() * 1.0 * 4096.0;
++    assert!((need_cpu - expected).abs() < 1e-9);
++
++    // Unestimable: missing file, empty file, garbage header.
++    assert_eq!(estimate::gpu_ram_parts(&m, "gone.gguf"), (None, None));
++    assert_eq!(estimate::gpu_ram_need(&m, "gone.gguf", 1000), None);
++    root.write("empty.gguf", b"");
++    assert_eq!(estimate::gpu_ram_parts(&m, "empty.gguf"), (None, None));
++    root.write(
++        "garbage.gguf",
++        b"this is not a GGUF file at all, not even close",
++    );
++    assert_eq!(estimate::gpu_ram_parts(&m, "garbage.gguf"), (None, None));
++    assert_eq!(estimate::cpu_weights_pinned_gb(&m, "gone.gguf"), None);
++    assert_eq!(estimate::cpu_ram_need(&m, "gone.gguf", 1000), None);
++}
++
++#[test]
++fn mtp_sidecar_billing() {
++    let root = TempRoot::new("sidecar");
++    let m = root.models();
++    Synth {
++        pad_to: 1_000_000,
++        ..Default::default()
++    }
++    .write(&m, "base-Q4_0.gguf");
++
++    // No sidecar -> 0.0.
++    assert_eq!(estimate::mtp_sidecar_gb(&m, "base-Q4_0.gguf"), 0.0);
++    assert!(catalog::mtp_sidecar(&m, "base-Q4_0.gguf").is_none());
++
++    // `mtp-<base>-*.gguf` next to the model (base strips the quant suffix).
++    fs::write(m.join("mtp-base-x.gguf"), [0; 400]).unwrap();
++    fs::write(m.join("mtp-base-y.gguf"), [0; 500]).unwrap();
++    let sc = catalog::mtp_sidecar(&m, "base-Q4_0.gguf").unwrap();
++    assert_eq!(sc, m.join("mtp-base-x.gguf")); // sorted candidates
++    assert_eq!(estimate::mtp_sidecar_gb(&m, "base-Q4_0.gguf"), 4e-7);
++    // The sidecar is billed to both lanes.
++    let need = estimate::gpu_ram_need(&m, "base-Q4_0.gguf", 0).unwrap();
++    assert!((need - (1e-3 + 2.5 + 4e-7)).abs() < 1e-12);
++
++    // The plain `mtp-<base>.gguf` form works too (lower priority).
++    fs::remove_file(m.join("mtp-base-x.gguf")).unwrap();
++    fs::remove_file(m.join("mtp-base-y.gguf")).unwrap();
++    fs::write(m.join("mtp-base-z.gguf"), [0; 600]).unwrap();
++    fs::write(m.join("mtp-base.gguf"), [0; 700]).unwrap();
++    assert_eq!(
++        catalog::mtp_sidecar(&m, "base-Q4_0.gguf"),
++        Some(m.join("mtp-base-z.gguf"))
++    );
++
++    // Unrelated mtp- files never match.
++    fs::remove_file(m.join("mtp-base-z.gguf")).unwrap();
++    fs::remove_file(m.join("mtp-base.gguf")).unwrap();
++    fs::write(m.join("mtp-other.gguf"), [0; 10]).unwrap();
++    assert!(catalog::mtp_sidecar(&m, "base-Q4_0.gguf").is_none());
++}
++
++#[test]
++fn build_estimate_json_shape() {
++    let root = TempRoot::new("build-estimate");
++    let m = root.models();
++    Synth {
++        pad_to: 10_000_000,
++        expert_count: Some(64),
++        ..Default::default()
++    }
++    .write(&m, "moe-model.gguf");
++
++    let v = api::build_estimate(&m, "moe-model.gguf", 1024);
++    assert_eq!(v["model"], "moe-model.gguf");
++    assert_eq!(v["ctx"], 1024);
++    assert_eq!(v["moe"], true);
++    assert_eq!(v["overhead_gb"], 2.5);
++    assert_eq!(v["sidecar_gb"], 0.0);
++    assert_eq!(v["kv_cpu_label"], "q8_0");
++    let weights = v["weights_gb"].as_f64().unwrap();
++    assert!((weights - 0.01).abs() < 1e-12);
++    let pinned = v["weights_pinned_gb"].as_f64().unwrap();
++    assert!((pinned - weights / 3.0).abs() < 1e-12);
++    // fp16 KV figure and the two lane-scaled variants.
++    let fp16 = v["kv_gb_per_tok_fp16"].as_f64().unwrap();
++    assert!((fp16 - 8192e-9).abs() < 1e-15);
++    assert!((v["kv_gb_per_tok"].as_f64().unwrap() - fp16).abs() < 1e-15);
++    assert!((v["kv_cpu_gb_per_tok"].as_f64().unwrap() - fp16 * 1.0625 / 2.0).abs() < 1e-15);
++    // need_gb rounds to 1 decimal, need_cpu_gb to 2.
++    let need = v["need_gb"].as_f64().unwrap();
++    let expect = 0.01 + 2.5 + fp16 * 1024.0; // GPU lane: factor 1.0, no sidecar
++    assert!((need - (expect * 10.0).round() / 10.0).abs() < 1e-9);
++    let need_cpu = v["need_cpu_gb"].as_f64().unwrap();
++    let expect_cpu = weights / 3.0 + 2.5 + fp16 * (1.0625 / 2.0) * 1024.0;
++    assert!((need_cpu - (expect_cpu * 100.0).round() / 100.0).abs() < 1e-9);
++
++    // qwen4 prefix -> f16 CPU label; qwen_qwen3.6 -> GPU q8 factor.
++    Synth {
++        arch: "qwen4",
++        pad_to: 1_000_000,
++        ..Default::default()
++    }
++    .write(&m, "qwen4-x.gguf");
++    let v = api::build_estimate(&m, "qwen4-x.gguf", 512);
++    assert_eq!(v["kv_cpu_label"], "f16");
++    Synth {
++        arch: "qwen35moe",
++        pad_to: 1_000_000,
++        ..Default::default()
++    }
++    .write(&m, "Qwen_Qwen3.6-x.gguf");
++    let v = api::build_estimate(&m, "Qwen_Qwen3.6-x.gguf", 512);
++    let fp16 = v["kv_gb_per_tok_fp16"].as_f64().unwrap();
++    assert!((v["kv_gb_per_tok"].as_f64().unwrap() - fp16 * 1.0625 / 2.0).abs() < 1e-15);
++
++    // Unparseable GGUF -> the empty estimate with model/ctx filled in.
++    root.write("broken.gguf", b"not a gguf");
++    let v = api::build_estimate(&m, "broken.gguf", 4096);
++    for key in [
++        "need_gb",
++        "weights_gb",
++        "overhead_gb",
++        "kv_gb_per_tok",
++        "kv_gb_per_tok_fp16",
++        "kv_cpu_gb_per_tok",
++        "weights_pinned_gb",
++        "moe",
++        "sidecar_gb",
++        "need_cpu_gb",
++        "kv_cpu_label",
++    ] {
++        assert!(v[key].is_null(), "{key} should be null");
++    }
++    assert_eq!(v["model"], "broken.gguf");
++    assert_eq!(v["ctx"], 4096);
++}
++
++// ------------------------------------------------------------ query helpers
++
++#[test]
++fn url_decode_matches_starlette() {
++    assert_eq!(api::url_decode("a+b"), "a b");
++    assert_eq!(api::url_decode("a%20b"), "a b");
++    assert_eq!(api::url_decode("a%2Bb"), "a+b");
++    assert_eq!(api::url_decode("%71wen"), "qwen");
++    assert_eq!(api::url_decode("%zz.gguf"), "%zz.gguf"); // invalid escape stays
++    assert_eq!(api::url_decode("%2"), "%2"); // truncated escape stays
++    assert_eq!(api::url_decode("%"), "%");
++    // '+' becomes a space before escape processing (unquote_plus semantics):
++    // "%+5" -> "% 5", the invalid escape then staying literal.
++    assert_eq!(api::url_decode("%+5"), "% 5");
++    assert_eq!(api::url_decode("%-5"), "%-5"); // '-' is not '+' nor a hex digit
++    assert_eq!(api::url_decode("%ff.gguf"), "\u{fffd}.gguf"); // lone byte -> replacement
++    assert_eq!(api::url_decode(""), "");
++}
++
++#[test]
++fn query_params_last_duplicate_wins() {
++    let p = api::query_params("model=a.gguf&ctx=1&model=b.gguf&ctx=2");
++    assert_eq!(p.get("model").map(String::as_str), Some("b.gguf"));
++    assert_eq!(p.get("ctx").map(String::as_str), Some("2"));
++
++    let p = api::query_params("model&ctx=1");
++    assert_eq!(p.get("model").map(String::as_str), Some(""));
++    let p = api::query_params("a=1&&b=2");
++    assert_eq!(p.len(), 2);
++    let p = api::query_params("mo%64el=x.gguf");
++    assert_eq!(p.get("model").map(String::as_str), Some("x.gguf"));
++    let p = api::query_params("");
++    assert!(p.is_empty());
++}
++
++#[test]
++fn pydantic_int_parsing_table() {
++    let valid = [
++        ("1024", 1024),
++        (" 1024 ", 1024),
++        ("\t512\t", 512),
++        ("\u{a0}512", 512), // NBSP
++        ("+1024", 1024),
++        ("-100", -100),
++        ("0512", 512),
++        ("1_000", 1000),
++        ("1_000_000", 1_000_000),
++        ("1_000.0", 1000),
++        ("1.0", 1),
++        ("512.00", 512),
++        ("512.0000", 512),
++        ("-0", 0),
++        ("+0", 0),
++        ("9223372036854775807", i64::MAX),
++    ];
++    for (input, expected) in valid {
++        assert_eq!(
++            api::parse_pydantic_int(input),
++            Some(expected),
++            "{input:?} should parse to {expected}"
++        );
++    }
++    // Beyond i64: still valid (Python ints are arbitrary precision) but the
++    // sentinel fails the ctx range check — never a 422.
++    assert_eq!(
++        api::parse_pydantic_int("99999999999999999999"),
++        Some(i64::MAX)
++    );
++    assert_eq!(
++        api::parse_pydantic_int("-99999999999999999999"),
++        Some(i64::MIN)
++    );
++    assert_eq!(
++        api::parse_pydantic_int("9223372036854775808"),
++        Some(i64::MAX)
++    );
++
++    let invalid = [
++        "abc",
++        "",
++        "12.5",
++        "1.5",
++        "0.5",
++        "1.10",
++        "512.",
++        ".0",
++        "1e3",
++        "1.0e3",
++        "0x200",
++        "1,000",
++        "\u{ff11}\u{ff12}\u{ff13}", // full-width digits
++        "1__000",
++        "_100",
++        "100_",
++        "1 024",
++        "--1",
++        "++1",
++        "1-",
++        "0x10",
++        "1.0.0",
++    ];
++    for input in invalid {
++        assert_eq!(
++            api::parse_pydantic_int(input),
++            None,
++            "{input:?} should be rejected"
++        );
++    }
++}
++
++// ------------------------------------------------------------ real models
++
++/// The production model farm when mounted (read-only), else None.
++fn real_models_dir() -> Option<PathBuf> {
++    let dir = catalog::models_dir(&Config::from_env());
++    dir.is_dir().then_some(dir)
++}
++
++/// (model file, ctx, expected JSON key/value pairs captured from the
++/// Python panel).
++type RealCase<'a> = (&'a str, i64, &'a [(&'a str, serde_json::Value)]);
++
++#[test]
++fn real_model_estimates_match_python() {
++    let Some(models) = real_models_dir() else {
++        eprintln!("skipping real-model estimate check: models dir unavailable");
++        return;
++    };
++    // Values captured from the Python panel on 2026-12-29.
++    let cases: &[RealCase<'_>] = &[
++        (
++            "qwen3-8b-Q5_0.gguf",
++            1024,
++            &[
++                ("need_gb", serde_json::json!(8.4)),
++                ("weights_gb", serde_json::json!(5.720761152)),
++                ("kv_gb_per_tok", serde_json::json!(0.000147456)),
++                ("moe", serde_json::json!(false)),
++                ("sidecar_gb", serde_json::json!(0.0)),
++                ("need_cpu_gb", serde_json::json!(8.3)),
++                ("kv_cpu_label", serde_json::json!("q8_0")),
++            ],
++        ),
++        (
++            "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
++            262144,
++            &[
++                ("need_gb", serde_json::json!(41.9)),
++                ("weights_gb", serde_json::json!(32.897838496)),
++                ("moe", serde_json::json!(true)),
++                ("sidecar_gb", serde_json::json!(1.09)),
++                ("need_cpu_gb", serde_json::json!(19.92)),
++                ("kv_cpu_label", serde_json::json!("f16")),
++            ],
++        ),
++        (
++            "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
++            262144,
++            &[
++                ("need_gb", serde_json::json!(34.9)),
++                ("weights_gb", serde_json::json!(26.760020512)),
++                ("sidecar_gb", serde_json::json!(3.53)),
++                ("need_cpu_gb", serde_json::json!(16.09)),
++                ("kv_cpu_label", serde_json::json!("q8_0")),
++            ],
++        ),
++    ];
++    let mut checked = 0;
++    for (name, ctx, expected) in cases {
++        if !models.join(name).is_file() {
++            eprintln!("skipping real-model check: {name} unavailable");
++            continue;
++        }
++        let v = api::build_estimate(&models, name, *ctx);
++        for (key, want) in *expected {
++            let got = &v[key];
++            assert!(
++                (got.is_number()
++                    && want
++                        .as_f64()
++                        .zip(got.as_f64())
++                        .map(|(a, b)| (a - b).abs() < 1e-6)
++                        .unwrap_or(false))
++                    || got == want,
++                "{name} ctx={ctx}: {key} = {got}, Python says {want}"
++            );
++        }
++        checked += 1;
++    }
++    assert!(checked > 0, "no local models available to check");
++}
+diff -ruN -x target /tmp/opencode/base/panel-rs/crates/panel/src/util.rs /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/util.rs
+--- /tmp/opencode/base/panel-rs/crates/panel/src/util.rs	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/crates/panel/src/util.rs	2026-12-29 14:26:39.973576539 +0100
+@@ -1,7 +1,7 @@
+ //! Shared helpers ported from panel.py (log tails, job ledger, probes).
+ 
+ use crate::config::Config;
+-use serde_json::{json, Value};
++use serde_json::{Value, json};
+ use std::fs::File;
+ use std::io::{Read, Seek, SeekFrom};
+ use std::path::Path;
+@@ -43,11 +43,12 @@
+     };
+     for line in text.lines().skip(1) {
+         let cols: Vec<&str> = line.split_whitespace().collect();
+-        if cols.len() >= 3 && cols[1] == "00000000" {
+-            if let Ok(raw) = u32::from_str_radix(cols[2], 16) {
+-                let b = raw.to_le_bytes();
+-                return format!("{}.{}.{}.{}", b[0], b[1], b[2], b[3]);
+-            }
++        if cols.len() >= 3
++            && cols[1] == "00000000"
++            && let Ok(raw) = u32::from_str_radix(cols[2], 16)
++        {
++            let b = raw.to_le_bytes();
++            return format!("{}.{}.{}.{}", b[0], b[1], b[2], b[3]);
+         }
+     }
+     String::new()
+@@ -104,7 +105,9 @@
+         .collect();
+     active.sort_by(|a, b| {
+         let ts = |v: &Value| v.get("ts").and_then(|x| x.as_f64()).unwrap_or(0.0);
+-        ts(a).partial_cmp(&ts(b)).unwrap_or(std::cmp::Ordering::Equal)
++        ts(a)
++            .partial_cmp(&ts(b))
++            .unwrap_or(std::cmp::Ordering::Equal)
+     });
+     let finished: Vec<&Value> = jobs
+         .iter()
+@@ -130,19 +133,19 @@
+             dur.unwrap_or(0.0)
+         };
+         let mut line = detail.clone();
+-        if status == "running" {
+-            if let Some(wait) = j.get("wait") {
+-                let wait_s = match wait {
+-                    Value::Number(n) => n.to_string(),
+-                    Value::String(s) => s.clone(),
+-                    _ => wait.to_string(),
+-                };
+-                line = if detail.is_empty() {
+-                    format!("waited {wait_s}s")
+-                } else {
+-                    format!("waited {wait_s}s · {detail}")
+-                };
+-            }
++        if status == "running"
++            && let Some(wait) = j.get("wait")
++        {
++            let wait_s = match wait {
++                Value::Number(n) => n.to_string(),
++                Value::String(s) => s.clone(),
++                _ => wait.to_string(),
++            };
++            line = if detail.is_empty() {
++                format!("waited {wait_s}s")
++            } else {
++                format!("waited {wait_s}s · {detail}")
++            };
+         }
+         let mapped_status = match status.as_str() {
+             "queued" | "running" | "refused" | "error" | "aborted" => status.clone(),
+@@ -175,10 +178,10 @@
+             .and_then(|x| x.as_str())
+             .unwrap_or("error")
+             .to_string();
+-        if matches!(s.as_str(), "running" | "queued") {
+-            if let Some(c) = cnt.get_mut(s.as_str()) {
+-                *c += 1;
+-            }
++        if matches!(s.as_str(), "running" | "queued")
++            && let Some(c) = cnt.get_mut(s.as_str())
++        {
++            *c += 1;
+         }
+     }
+ 
+@@ -219,11 +222,17 @@
+         }
+     }
+     let mut out = serde_json::Map::new();
+-    let total: i64 = statuses.iter().map(|s| cnt.get(s).copied().unwrap_or(0)).sum();
++    let total: i64 = statuses
++        .iter()
++        .map(|s| cnt.get(s).copied().unwrap_or(0))
++        .sum();
+     for s in statuses {
+         out.insert(s.to_string(), json!(cnt.get(s).copied().unwrap_or(0)));
+     }
+-    out.insert("pending".into(), json!(cnt.get("queued").copied().unwrap_or(0)));
++    out.insert(
++        "pending".into(),
++        json!(cnt.get("queued").copied().unwrap_or(0)),
++    );
+     out.insert("total".into(), json!(total));
+     Value::Object(out)
+ }
+diff -ruN -x target /tmp/opencode/base/panel-rs/tests/parity_check.py /home/fabien/llmnpu-m4p2-qwen4/panel-rs/tests/parity_check.py
+--- /tmp/opencode/base/panel-rs/tests/parity_check.py	2026-12-28 17:31:03.000000000 +0100
++++ /home/fabien/llmnpu-m4p2-qwen4/panel-rs/tests/parity_check.py	2026-12-29 14:06:22.109577991 +0100
+@@ -3,14 +3,17 @@
+ 
+ Usage: python3 panel-rs/tests/parity_check.py [py_port] [rs_port]
+ 
+-Compares HTML, /api/* routes, security guards and the WebUI proxy. Floats are
+-compared with a relative tolerance (serde_json vs Python render the same f64
+-with a 1-ULP difference in the last decimal digit).
++Compares HTML, /api/* routes, security guards, the model catalog
++(/api/status `models`), the GGUF RAM estimator (/api/ctx/estimate) and the
++WebUI proxy. Floats are compared with a relative tolerance (serde_json vs
++Python render the same f64 with a 1-ULP difference in the last decimal digit).
+ """
+ import http.client
+ import json
+ import math
+ import sys
++import time
++from urllib.parse import quote
+ 
+ PY = int(sys.argv[1]) if len(sys.argv) > 1 else 8188
+ RS = int(sys.argv[2]) if len(sys.argv) > 2 else 8190
+@@ -85,6 +88,22 @@
+ check("status.gateway", j1.get("gateway"), j2.get("gateway"))
+ check("status.decide_up", j1.get("decide_up"), j2.get("decide_up"))
+ 
++# 2b. /api/status models — the download catalog (split shards collapsed,
++# aux/sidecar files hidden, expected sizes from the registry). The Python
++# panel serves this from its poller's cache; wait for the first fill.
++m1 = j1.get("models", [])
++deadline = time.time() + 120
++while not m1 and time.time() < deadline:
++    time.sleep(3)
++    m1 = jbody(req(PY, "GET", "/api/status")[2]).get("models", [])
++m2 = j2.get("models", [])
++check("status.models count", len(m1), len(m2))
++by_name1 = {m["name"]: m for m in m1}
++by_name2 = {m["name"]: m for m in m2}
++check("status.models names", sorted(by_name1), sorted(by_name2))
++for name in sorted(set(by_name1) & set(by_name2)):
++    check(f"status.models[{name}]", by_name1[name], by_name2[name])
++
+ # 3. /api/jobs/history
+ for q in [
+     "",
+@@ -134,5 +153,49 @@
+ se, _, _ = req(RS, "GET", "/api/nonexistent", {"Host": f"evil.example:{RS}"})
+ check("unmatched /api not host-guarded", (sn, se), (sn, sn))
+ 
++# 8. /api/ctx/estimate — every catalog model at its default ctx, then the
++# query-validation / error cases (FastAPI 422 shapes, 400s, 404).
++first = m2[0]["name"] if m2 else "qwen3-8b-Q5_0.gguf"
++for m in m2:
++    q = f"/api/ctx/estimate?model={quote(m['name'], safe='')}&ctx={m['default_ctx']}"
++    s1, _, b1 = req(PY, "GET", q)
++    s2, _, b2 = req(RS, "GET", q)
++    check(f"ctx/estimate {m['name']}", (s1, jbody(b1)), (s2, jbody(b2)))
++
++error_queries = [
++    "/api/ctx/estimate",
++    "/api/ctx/estimate?ctx=1024",
++    f"/api/ctx/estimate?model={quote(first, safe='')}",
++    "/api/ctx/estimate?model=nope.gguf&ctx=1024",
++    "/api/ctx/estimate?model=bad%20name.gguf&ctx=1024",
++    "/api/ctx/estimate?model=&ctx=1024",
++    "/api/ctx/estimate?model=.gguf&ctx=1024",
++    "/api/ctx/estimate?model=tev1-q4&ctx=1024",
++    f"/api/ctx/estimate?model={quote(first.upper(), safe='')}&ctx=1024",
++    "/api/ctx/estimate?model=a%2Bb.gguf&ctx=1024",
++    "/api/ctx/estimate?model=%zz.gguf&ctx=1024",
++    f"/api/ctx/estimate?model=nope.gguf&model={quote(first, safe='')}&ctx=1024",
++    f"/api/ctx/estimate?model={quote(first, safe='')}&ctx=1024&ctx=abc",
++]
++for ctx in [
++    "abc", "12.5", "100", "999999", "-100", "", "+1024", "%201024%20", "0512",
++    "1_000", "1__000", "_100", "100_", "0x200", "1e3", "1.0", "512.", ".0",
++    "1%2C000", "1%20024", "99999999999999999999", "-99999999999999999999",
++    "512", "262144",
++]:
++    error_queries.append(f"/api/ctx/estimate?model={quote(first, safe='')}&ctx={ctx}")
++
++for q in error_queries:
++    s1, _, b1 = req(PY, "GET", q)
++    s2, _, b2 = req(RS, "GET", q)
++    check(f"ctx/estimate err {q}", (s1, jbody(b1)), (s2, jbody(b2)))
++
++# 8b. the estimate route is panel-owned: host-guarded like the others
++s1, _, b1 = req(PY, "GET", f"/api/ctx/estimate?model={quote(first, safe='')}&ctx=1024",
++                {"Host": f"evil.example:{PY}"})
++s2, _, b2 = req(RS, "GET", f"/api/ctx/estimate?model={quote(first, safe='')}&ctx=1024",
++                {"Host": f"evil.example:{RS}"})
++check("ctx/estimate host guard", (s1, jbody(b1)), (s2, jbody(b2)))
++
+ print(f"\n== {ok} passed, {fail} failed ==")
+ sys.exit(1 if fail else 0)

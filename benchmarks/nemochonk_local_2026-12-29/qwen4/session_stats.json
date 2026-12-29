@@ -1,0 +1,50 @@
+{
+  "session": {
+    "id": "ses_d3e8d7150ffe0njlre9ue1Gj29",
+    "title": "Qwen4 local M4p2: model catalog + ctx",
+    "model": {
+      "id": "Qwen4-35B-A3B",
+      "providerID": "unsloth"
+    },
+    "tokens_input": 161469,
+    "tokens_output": 197956,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 16313980,
+    "tokens_cache_write": 0,
+    "cost_reported": 0.0,
+    "time_created": "2026-12-29T11:57:20.049000",
+    "time_updated": "2026-12-29T14:30:41.507000",
+    "wall_seconds": 9201.458,
+    "messages": {
+      "assistant": 133,
+      "compaction": 1,
+      "idle": 1,
+      "synthetic": 2,
+      "user": 1
+    },
+    "parts": {
+      "reasoning": 132,
+      "text": 72,
+      "tool": 172
+    }
+  },
+  "jobs_in_session": {
+    "jobs": 134,
+    "completion_tokens": 187964,
+    "prompt_tokens": 15833510,
+    "cached_prompt_tokens": 15781868,
+    "duration_s_sum": 9126.8,
+    "decode_tps": {
+      "n": 123,
+      "median": 29.053,
+      "min": 21.59,
+      "max": 46.463
+    },
+    "prefill_tps": {
+      "n": 123,
+      "median": 78.859,
+      "min": 54.97,
+      "max": 112.535
+    }
+  }
+}
