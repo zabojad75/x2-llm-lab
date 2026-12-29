@@ -1,0 +1,107 @@
+{
+  "details": [
+    {
+      "exact": 1.0,
+      "prompt_id": "q01-code-fib",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q02-code-regex",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q03-code-js",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q04-code-rust",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q05-code-sql",
+      "word_agreement": 1.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q06-math-fact",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q07-math-arith",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q08-math-primes",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q09-math-mod",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 0.0,
+      "prompt_id": "q10-algo-quicksort",
+      "word_agreement": 0.8
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q11-debug-keyerror",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q12-format-csv",
+      "word_agreement": 1.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q13-format-reverse",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q14-format-palindrome",
+      "word_agreement": 1.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q15-nl-summary",
+      "word_agreement": 1.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q16-nl-sentiment",
+      "word_agreement": 0.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q17-reason-ball",
+      "word_agreement": 1.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q18-reason-widgets",
+      "word_agreement": 1.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q19-know-capital",
+      "word_agreement": 1.0
+    },
+    {
+      "exact": 1.0,
+      "prompt_id": "q20-format-json",
+      "word_agreement": 1.0
+    }
+  ],
+  "exact_agreement": 0.95,
+  "mean_word_agreement": 0.44000000000000006,
+  "n": 20
+}

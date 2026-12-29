@@ -1,0 +1,650 @@
+'\\wsl.localhost\Ubuntu\home\fabien\llmnpu\benchmarks\nemochonk_local_2026-12-29'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+bmoe: loading backend module ggml-vulkan.dll ...
+load_backend: loaded Vulkan backend from C:\Users\fabie\BigMoeOnEdge\bmoe-cli-v0.60.0-windows-arm64\ggml-vulkan.dll
+bmoe: backend module ggml-vulkan.dll registered Vulkan in 54 ms
+bmoe: loading backend module ggml-opencl.dll ...
+ggml_opencl: selected platform: 'QUALCOMM Snapdragon(TM)'
+
+ggml_opencl: device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+ggml_opencl: default device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+load_backend: loaded OpenCL backend from C:\Users\fabie\BigMoeOnEdge\bmoe-cli-v0.60.0-windows-arm64\ggml-opencl.dll
+bmoe: backend module ggml-opencl.dll registered OpenCL in 6 ms
+bmoe: loading backend module ggml-cpu.dll ...
+load_backend: loaded CPU backend from C:\Users\fabie\BigMoeOnEdge\bmoe-cli-v0.60.0-windows-arm64\ggml-cpu.dll
+bmoe: backend module ggml-cpu.dll registered CPU in 0 ms
+bmoe: memory: phase=auto-probe-begin process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37880.758
+bmoe: memory: phase=auto-hardware process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37938.676
+bmoe: plan: the devices stage took 16.8 s
+llama_model_loader: loaded meta data with 71 key-value pairs and 1048 tensors from C:\Users\fabie\llmnpu\models\NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = nemochonk
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                               general.name str              = NemoChonk-Nano-95B-A7B-Preview
+llama_model_loader: - kv   3:                         general.size_label str              = 95B-A7B
+llama_model_loader: - kv   4:                            general.license str              = other
+llama_model_loader: - kv   5:                       general.license.name str              = mistral-5-ecosystem-open-weight-license
+llama_model_loader: - kv   6:                       general.license.link str              = https://huggingface.co/mistralai/Nemo...
+llama_model_loader: - kv   7:                               general.tags arr[str,1]       = ["unsloth"]
+llama_model_loader: - kv   8:                          general.languages arr[str,49]      = ["en", "fr", "de", "es", "pt", "it", ...
+llama_model_loader: - kv   9:                      nemochonk.block_count u32              = 40
+llama_model_loader: - kv  10:                   nemochonk.context_length u32              = 1048576
+llama_model_loader: - kv  11:                 nemochonk.embedding_length u32              = 3072
+llama_model_loader: - kv  12:              nemochonk.feed_forward_length arr[i32,40]      = [12288, 12288, 0, 0, 0, 0, 0, 0, 0, 0...
+llama_model_loader: - kv  13:             nemochonk.attention.head_count u32              = 16
+llama_model_loader: - kv  14:          nemochonk.attention.head_count_kv arr[i32,40]      = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, ...
+llama_model_loader: - kv  15:                   nemochonk.rope.freq_base f32              = 10000.000000
+llama_model_loader: - kv  16: nemochonk.attention.layer_norm_rms_epsilon f32              = 0.000010
+llama_model_loader: - kv  17:             nemochonk.attention.key_length u32              = 256
+llama_model_loader: - kv  18:           nemochonk.attention.value_length u32              = 256
+llama_model_loader: - kv  19:                     nemochonk.expert_count u32              = 512
+llama_model_loader: - kv  20:                nemochonk.expert_used_count u32              = 10
+llama_model_loader: - kv  21:              nemochonk.expert_shared_count u32              = 1
+llama_model_loader: - kv  22:       nemochonk.expert_feed_forward_length arr[i32,40]      = [0, 0, 0, 4096, 4096, 4096, 0, 4096, ...
+llama_model_loader: - kv  23:             nemochonk.expert_weights_scale f32              = 3.160000
+llama_model_loader: - kv  24:              nemochonk.expert_weights_norm bool             = true
+llama_model_loader: - kv  25:               nemochonk.expert_gating_func u32              = 2
+llama_model_loader: - kv  26:                  nemochonk.moe_latent_size u32              = 768
+llama_model_loader: - kv  27:     nemochonk.attention.indexer.head_count u32              = 4
+llama_model_loader: - kv  28:     nemochonk.attention.indexer.key_length u32              = 128
+llama_model_loader: - kv  29:          nemochonk.attention.indexer.top_k u32              = 2048
+llama_model_loader: - kv  30:     nemochonk.attention.layer_norm_epsilon f32              = 0.000001
+llama_model_loader: - kv  31:                  nemochonk.ssm.conv_kernel u32              = 4
+llama_model_loader: - kv  32:                  nemochonk.ssm.group_count u32              = 24
+llama_model_loader: - kv  33:                   nemochonk.ssm.state_size u32              = 128
+llama_model_loader: - kv  34:               nemochonk.ssm.time_step_rank u32              = 24
+llama_model_loader: - kv  35:                   nemochonk.ssm.inner_size u32              = 1536
+llama_model_loader: - kv  36:                nemochonk.router_bias_space str              = score
+llama_model_loader: - kv  37:           nemochonk.hyper_connection.count u32              = 3
+llama_model_loader: - kv  38:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  39:                         tokenizer.ggml.pre str              = tekken-num3
+llama_model_loader: - kv  40:                      tokenizer.ggml.merges arr[str,532391]  = ["Ġ Ġ", "Ġ ĠĠĠ", "ĠĠ ĠĠ", "...
+llama_model_loader: - kv  41:                tokenizer.ggml.bos_token_id u32              = 1
+llama_model_loader: - kv  42:                tokenizer.ggml.eos_token_id u32              = 2
+llama_model_loader: - kv  43:            tokenizer.ggml.unknown_token_id u32              = 0
+llama_model_loader: - kv  44:            tokenizer.ggml.padding_token_id u32              = 11
+llama_model_loader: - kv  45:                      tokenizer.ggml.tokens arr[str,262144]  = ["<unk>", "<s>", "</s>", "[INST]", "[...
+llama_model_loader: - kv  46:                      tokenizer.ggml.scores arr[i32,262144]  = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...
+llama_model_loader: - kv  47:                  tokenizer.ggml.token_type arr[i32,262144]  = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, ...
+llama_model_loader: - kv  48:                       nemochonk.vocab_size u32              = 262144
+llama_model_loader: - kv  49:               tokenizer.ggml.add_bos_token bool             = true
+llama_model_loader: - kv  50:               tokenizer.ggml.add_eos_token bool             = false
+llama_model_loader: - kv  51:               general.quantization_version u32              = 2
+llama_model_loader: - kv  52:                          general.file_type u32              = 10
+llama_model_loader: - kv  53:                      quantize.imatrix.file str              = imatrix_final.gguf
+llama_model_loader: - kv  54:                   quantize.imatrix.dataset str              = calib_final.txt
+llama_model_loader: - kv  55:             quantize.imatrix.entries_count u32              = 729
+llama_model_loader: - kv  56:              quantize.imatrix.chunks_count u32              = 365568
+llama_model_loader: - kv  57:                                   split.no u16              = 0
+llama_model_loader: - kv  58:                        split.tensors.count i32              = 1048
+llama_model_loader: - kv  59:                                split.count u16              = 1
+llama_model_loader: - kv  60:                    tokenizer.chat_template str              = {#- Mirrors mistral_common (tokenizer...
+llama_model_loader: - kv  61:                           general.basename str              = NemoChonk-Nano
+llama_model_loader: - kv  62:                       general.quantized_by str              = Unsloth
+llama_model_loader: - kv  63:                           general.repo_url str              = https://huggingface.co/unsloth
+llama_model_loader: - kv  64:                   general.base_model.count u32              = 1
+llama_model_loader: - kv  65:                  general.base_model.0.name str              = NemoChonk Nano 95B A7B Preview
+llama_model_loader: - kv  66:          general.base_model.0.organization str              = Mistralai
+llama_model_loader: - kv  67:              general.base_model.0.repo_url str              = https://huggingface.co/mistralai/Nemo...
+llama_model_loader: - kv  68:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv  69:                     general.sampling.top_p f32              = 1.000000
+llama_model_loader: - kv  70:                     general.sampling.min_p f32              = 0.005000
+llama_model_loader: - type  f32:  598 tensors
+llama_model_loader: - type q8_0:  117 tensors
+llama_model_loader: - type q2_K:    2 tensors
+llama_model_loader: - type q5_K:   20 tensors
+llama_model_loader: - type q6_K:  221 tensors
+llama_model_loader: - type iq2_xs:    3 tensors
+llama_model_loader: - type iq3_xxs:   27 tensors
+llama_model_loader: - type iq3_s:   16 tensors
+llama_model_loader: - type iq2_s:    8 tensors
+llama_model_loader: - type bf16:   36 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q2_K - Medium
+print_info: file size   = 35.68 GiB (3.22 BPW) 
+llama_prepare_model_devices: using device GPUOpenCL (Qualcomm(R) Adreno(TM) X2-90 GPU) (unknown id) - 23355 MiB free
+load: 0 unused tokens
+load: printing all EOG tokens:
+load:   - 2 ('</s>')
+load: special tokens cache size = 1000
+load: token to piece cache size = 2.0416 MB
+print_info: arch                  = nemochonk
+print_info: vocab_only            = 0
+print_info: no_alloc              = 1
+print_info: n_ctx_train           = 1048576
+print_info: n_embd_inp            = 3072
+print_info: n_embd                = 3072
+print_info: n_embd_out            = 3072
+print_info: n_layer               = 40
+print_info: n_layer_all           = 40
+print_info: n_head                = 16
+print_info: n_head_kv             = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+print_info: n_rot                 = 256
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: non_causal_type       = 0
+print_info: n_embd_head_k         = 256
+print_info: n_embd_head_v         = 256
+print_info: n_gqa                 = [0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0]
+print_info: n_embd_k_gqa          = [0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0]
+print_info: n_embd_v_gqa          = [0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0]
+print_info: f_norm_eps            = 1.0e-06
+print_info: f_norm_rms_eps        = 1.0e-05
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: f_attn_value_scale    = 0.0000
+print_info: n_ff                  = [12288, 12288, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12288, 12288]
+print_info: n_expert              = 512
+print_info: n_expert_used         = 10
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = -1
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 10000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 1048576
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = ?B
+print_info: model params          = 95.19 B
+print_info: general.name          = NemoChonk-Nano-95B-A7B-Preview
+print_info: vocab type            = BPE
+print_info: n_vocab               = 262144
+print_info: n_merges              = 532391
+print_info: BOS token             = 1 '<s>'
+print_info: EOS token             = 2 '</s>'
+print_info: UNK token             = 0 '<unk>'
+print_info: PAD token             = 11 '<pad>'
+print_info: LF token              = 1010 'Ċ'
+print_info: EOG token             = 2 '</s>'
+print_info: max token length      = 2048
+load_tensors: loading model tensors, this can take a while... (load_mode = none)
+load_tensors: offloading 0 repeating layers to GPU
+load_tensors: offloaded 0/41 layers to GPU
+load_tensors:          CPU model buffer size =     0.00 MiB
+load_tensors:   CPU_REPACK model buffer size =     0.00 MiB
+bmoe: memory: phase=auto-device-support process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37953.699
+bmoe: plan: the model stage took 0.8 s
+bmoe: memory: phase=auto-bandwidth process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37952.664
+bmoe: memory: phase=auto-device-costs process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37952.691
+bmoe: plan: the compute stage took 2.4 s
+bmoe: memory: phase=auto-storage process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37945.727
+bmoe: plan: the storage stage took 2.6 s
+bmoe: memory: phase=auto-headroom process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37945.727
+bmoe: plan: the memory stage took 0.0 s
+bmoe: memory: phase=auto-probe-end process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37945.758
+bmoe: plan: the placement stage took 0.0 s
+bmoe: plan: the rules stage took 0.0 s
+plan: this model's routing read from C:\Users\fabie\AppData\Local\BigMoeOnEdge\routing\54d9f8a5dbf4d625.routing
+plan: machine 18 cores, 37880 MiB available of 48758 MiB, 26 GiB/s on this model's matmul
+plan: storage: uncached reads in effect; 330 KiB: 1 lane 941 MiB/s 2 lanes 1065 MiB/s 4 lanes 1039 MiB/s; 1320 KiB: 1 lane 2100 MiB/s 2 lanes 3478 MiB/s 4 lanes 3608 MiB/s; 5280 KiB: 1 lane 3182 MiB/s 2 lanes 4241 MiB/s 4 lanes 4207 MiB/s; refault 41 MiB/s
+plan: device Vulkan0: UNUSABLE - its probe ended the process that ran it (signal -1073740791)
+plan: device GPUOpenCL: UNUSABLE - its probe ended the process that ran it (signal -1073740791)
+plan: device CPU (host): one token 26 GiB/s (same result), 512 tokens wide 108 GiB/s (same result); this model's layer: experts 19.4, dense 66.5 GiB/s; crossing 0 us
+plan: model nemochonk, 512 experts top-10 over 28 of 40 blocks
+plan:   embedding      528 MiB,       0 MiB/token  (row-gathered)
+plan:   attention     1674 MiB,    1674 MiB/token
+plan:   dense-ffn     1051 MiB,    1051 MiB/token
+plan:   experts      32712 MiB,     638 MiB/token  (streamable)
+plan:   output         528 MiB,     528 MiB/token
+plan:   other           37 MiB,      37 MiB/token
+plan: regime fits
+plan:   ubatch         2048       [unprobed] what a token of graph width costs in compute buffers was not measured here, so the width is not this plan's to choose; keeping the default
+plan:   placement      none       [unprobed] the capacity fitter was not run, so no layer is placed on a device: everything is on the host
+plan:   regime         fits       [derived] on the host 36531 MiB (dense 3819, of which 528 MiB are embedding tables the run may leave mapped, weighed without) against 36365 MiB usable, which is the 37880 MiB this process may hold (as reported available, unmeasured) less a 1515 MiB margin (swapped to disk)
+plan:   moe-stream     off        [derived] the model fits: hand the placement to llama.cpp instead
+plan:   shared-device  cpu        [derived] a device that reads this memory could run the whole model at no cost in capacity, but Vulkan0: it did not survive being probed; GPUOpenCL: it did not survive being probed
+plan:   devices        cpu only   [measured] a device was probed in a process of its own and did not survive it (Vulkan0: its probe ended the process that ran it (signal -1073740791); GPUOpenCL: its probe ended the process that ran it (signal -1073740791)): it is kept out of the run, which is the only way the run starts
+plan:   threads        8          [measured] swept over the thread counts this machine has, on a matmul in this model's own quantized format, which is the material that matters: a sweep in F32 can pick a count the quantized kernels are much slower at
+plan:   trial-threads  none       [measured] the counts a trial would try against 8 are answered; 18 is not tried: the sweep measured it short of 10% over 8 with every core to itself, and a decode's expert reads only take cores away
+plan:   declined: what is left on the host fits in this machine's residency budget; streaming it from flash would only add reads that resident weights do not need
+plan: reproduce with
+  bmoe-cli -m C:\Users\fabie\llmnpu\models\NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf # streaming declined; run without --moe-stream
+Write a long detailed essay about the history of computing including its origins its key milestones the people involved and the future directions of the fieldllama_model_loader: loaded meta data with 71 key-value pairs and 1048 tensors from C:\Users\fabie\llmnpu\models\NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = nemochonk
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                               general.name str              = NemoChonk-Nano-95B-A7B-Preview
+llama_model_loader: - kv   3:                         general.size_label str              = 95B-A7B
+llama_model_loader: - kv   4:                            general.license str              = other
+llama_model_loader: - kv   5:                       general.license.name str              = mistral-5-ecosystem-open-weight-license
+llama_model_loader: - kv   6:                       general.license.link str              = https://huggingface.co/mistralai/Nemo...
+llama_model_loader: - kv   7:                               general.tags arr[str,1]       = ["unsloth"]
+llama_model_loader: - kv   8:                          general.languages arr[str,49]      = ["en", "fr", "de", "es", "pt", "it", ...
+llama_model_loader: - kv   9:                      nemochonk.block_count u32              = 40
+llama_model_loader: - kv  10:                   nemochonk.context_length u32              = 1048576
+llama_model_loader: - kv  11:                 nemochonk.embedding_length u32              = 3072
+llama_model_loader: - kv  12:              nemochonk.feed_forward_length arr[i32,40]      = [12288, 12288, 0, 0, 0, 0, 0, 0, 0, 0...
+llama_model_loader: - kv  13:             nemochonk.attention.head_count u32              = 16
+llama_model_loader: - kv  14:          nemochonk.attention.head_count_kv arr[i32,40]      = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, ...
+llama_model_loader: - kv  15:                   nemochonk.rope.freq_base f32              = 10000.000000
+llama_model_loader: - kv  16: nemochonk.attention.layer_norm_rms_epsilon f32              = 0.000010
+llama_model_loader: - kv  17:             nemochonk.attention.key_length u32              = 256
+llama_model_loader: - kv  18:           nemochonk.attention.value_length u32              = 256
+llama_model_loader: - kv  19:                     nemochonk.expert_count u32              = 512
+llama_model_loader: - kv  20:                nemochonk.expert_used_count u32              = 10
+llama_model_loader: - kv  21:              nemochonk.expert_shared_count u32              = 1
+llama_model_loader: - kv  22:       nemochonk.expert_feed_forward_length arr[i32,40]      = [0, 0, 0, 4096, 4096, 4096, 0, 4096, ...
+llama_model_loader: - kv  23:             nemochonk.expert_weights_scale f32              = 3.160000
+llama_model_loader: - kv  24:              nemochonk.expert_weights_norm bool             = true
+llama_model_loader: - kv  25:               nemochonk.expert_gating_func u32              = 2
+llama_model_loader: - kv  26:                  nemochonk.moe_latent_size u32              = 768
+llama_model_loader: - kv  27:     nemochonk.attention.indexer.head_count u32              = 4
+llama_model_loader: - kv  28:     nemochonk.attention.indexer.key_length u32              = 128
+llama_model_loader: - kv  29:          nemochonk.attention.indexer.top_k u32              = 2048
+llama_model_loader: - kv  30:     nemochonk.attention.layer_norm_epsilon f32              = 0.000001
+llama_model_loader: - kv  31:                  nemochonk.ssm.conv_kernel u32              = 4
+llama_model_loader: - kv  32:                  nemochonk.ssm.group_count u32              = 24
+llama_model_loader: - kv  33:                   nemochonk.ssm.state_size u32              = 128
+llama_model_loader: - kv  34:               nemochonk.ssm.time_step_rank u32              = 24
+llama_model_loader: - kv  35:                   nemochonk.ssm.inner_size u32              = 1536
+llama_model_loader: - kv  36:                nemochonk.router_bias_space str              = score
+llama_model_loader: - kv  37:           nemochonk.hyper_connection.count u32              = 3
+llama_model_loader: - kv  38:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  39:                         tokenizer.ggml.pre str              = tekken-num3
+llama_model_loader: - kv  40:                      tokenizer.ggml.merges arr[str,532391]  = ["Ġ Ġ", "Ġ ĠĠĠ", "ĠĠ ĠĠ", "...
+llama_model_loader: - kv  41:                tokenizer.ggml.bos_token_id u32              = 1
+llama_model_loader: - kv  42:                tokenizer.ggml.eos_token_id u32              = 2
+llama_model_loader: - kv  43:            tokenizer.ggml.unknown_token_id u32              = 0
+llama_model_loader: - kv  44:            tokenizer.ggml.padding_token_id u32              = 11
+llama_model_loader: - kv  45:                      tokenizer.ggml.tokens arr[str,262144]  = ["<unk>", "<s>", "</s>", "[INST]", "[...
+llama_model_loader: - kv  46:                      tokenizer.ggml.scores arr[i32,262144]  = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...
+llama_model_loader: - kv  47:                  tokenizer.ggml.token_type arr[i32,262144]  = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, ...
+llama_model_loader: - kv  48:                       nemochonk.vocab_size u32              = 262144
+llama_model_loader: - kv  49:               tokenizer.ggml.add_bos_token bool             = true
+llama_model_loader: - kv  50:               tokenizer.ggml.add_eos_token bool             = false
+llama_model_loader: - kv  51:               general.quantization_version u32              = 2
+llama_model_loader: - kv  52:                          general.file_type u32              = 10
+llama_model_loader: - kv  53:                      quantize.imatrix.file str              = imatrix_final.gguf
+llama_model_loader: - kv  54:                   quantize.imatrix.dataset str              = calib_final.txt
+llama_model_loader: - kv  55:             quantize.imatrix.entries_count u32              = 729
+llama_model_loader: - kv  56:              quantize.imatrix.chunks_count u32              = 365568
+llama_model_loader: - kv  57:                                   split.no u16              = 0
+llama_model_loader: - kv  58:                        split.tensors.count i32              = 1048
+llama_model_loader: - kv  59:                                split.count u16              = 1
+llama_model_loader: - kv  60:                    tokenizer.chat_template str              = {#- Mirrors mistral_common (tokenizer...
+llama_model_loader: - kv  61:                           general.basename str              = NemoChonk-Nano
+llama_model_loader: - kv  62:                       general.quantized_by str              = Unsloth
+llama_model_loader: - kv  63:                           general.repo_url str              = https://huggingface.co/unsloth
+llama_model_loader: - kv  64:                   general.base_model.count u32              = 1
+llama_model_loader: - kv  65:                  general.base_model.0.name str              = NemoChonk Nano 95B A7B Preview
+llama_model_loader: - kv  66:          general.base_model.0.organization str              = Mistralai
+llama_model_loader: - kv  67:              general.base_model.0.repo_url str              = https://huggingface.co/mistralai/Nemo...
+llama_model_loader: - kv  68:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv  69:                     general.sampling.top_p f32              = 1.000000
+llama_model_loader: - kv  70:                     general.sampling.min_p f32              = 0.005000
+llama_model_loader: - type  f32:  598 tensors
+llama_model_loader: - type q8_0:  117 tensors
+llama_model_loader: - type q2_K:    2 tensors
+llama_model_loader: - type q5_K:   20 tensors
+llama_model_loader: - type q6_K:  221 tensors
+llama_model_loader: - type iq2_xs:    3 tensors
+llama_model_loader: - type iq3_xxs:   27 tensors
+llama_model_loader: - type iq3_s:   16 tensors
+llama_model_loader: - type iq2_s:    8 tensors
+llama_model_loader: - type bf16:   36 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q2_K - Medium
+print_info: file size   = 35.68 GiB (3.22 BPW) 
+load: 0 unused tokens
+load: printing all EOG tokens:
+load:   - 2 ('</s>')
+load: special tokens cache size = 1000
+load: token to piece cache size = 2.0416 MB
+print_info: arch                  = nemochonk
+print_info: vocab_only            = 0
+print_info: no_alloc              = 0
+print_info: n_ctx_train           = 1048576
+print_info: n_embd_inp            = 3072
+print_info: n_embd                = 3072
+print_info: n_embd_out            = 3072
+print_info: n_layer               = 40
+print_info: n_layer_all           = 40
+print_info: n_head                = 16
+print_info: n_head_kv             = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+print_info: n_rot                 = 256
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: non_causal_type       = 0
+print_info: n_embd_head_k         = 256
+print_info: n_embd_head_v         = 256
+print_info: n_gqa                 = [0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0]
+print_info: n_embd_k_gqa          = [0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0]
+print_info: n_embd_v_gqa          = [0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0]
+print_info: f_norm_eps            = 1.0e-06
+print_info: f_norm_rms_eps        = 1.0e-05
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: f_attn_value_scale    = 0.0000
+print_info: n_ff                  = [12288, 12288, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12288, 12288]
+print_info: n_expert              = 512
+print_info: n_expert_used         = 10
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = -1
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 10000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 1048576
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = ?B
+print_info: model params          = 95.19 B
+print_info: general.name          = NemoChonk-Nano-95B-A7B-Preview
+print_info: vocab type            = BPE
+print_info: n_vocab               = 262144
+print_info: n_merges              = 532391
+print_info: BOS token             = 1 '<s>'
+print_info: EOS token             = 2 '</s>'
+print_info: UNK token             = 0 '<unk>'
+print_info: PAD token             = 11 '<pad>'
+print_info: LF token              = 1010 'Ċ'
+print_info: EOG token             = 2 '</s>'
+print_info: max token length      = 2048
+load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+load_tensors: offloading 0 repeating layers to GPU
+load_tensors: offloaded 0/41 layers to GPU
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1154.61 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    94.55 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    45.04 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1144.62 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1240.97 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1327.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    48.63 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1084.42 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1324.97 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1323.54 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1327.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    45.04 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1300.42 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1324.97 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1255.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1327.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    48.63 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1300.42 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1400.56 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1327.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1399.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    45.04 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1300.62 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1328.56 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1255.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1159.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    48.63 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1132.42 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1160.56 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1159.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1159.32 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    48.83 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1132.42 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1112.56 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1111.13 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    48.63 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1132.42 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =  1160.56 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    94.55 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =    97.54 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.63 MiB
+bmoe: model load: weights 0% copied (8.4 s, 8.4 s since the last line)
+bmoe: model load: weights 100% copied (8.4 s, 0.0 s since the last line)
+bmoe: memory: phase=model-loaded process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37620.055
+llama_init_from_model: enabling flash_attn since it is required for quantized V cache
+llama_context: constructing llama_context
+llama_context: n_seq_max             = 1
+llama_context: n_ctx                 = 2048
+llama_context: n_ctx_seq             = 2048
+llama_context: n_batch               = 2048
+llama_context: n_ubatch              = 2048
+llama_context: causal_attn           = 1
+llama_context: flash_attn            = enabled
+llama_context: kv_unified            = false
+llama_context: freq_base             = 10000.0
+llama_context: freq_scale            = 1
+llama_context: n_rs_seq              = 0
+llama_context: rs_replay             = false
+llama_context: n_outputs_max         = 128
+llama_context: n_outputs_max_per_seq = 1
+llama_context: n_ctx_seq (2048) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+llama_context:        CPU  output buffer size =     1.00 MiB
+llama_kv_cache:        CPU KV buffer size =     8.50 MiB
+llama_kv_cache: size =    8.50 MiB (  2048 cells,   8 layers,  1/1 seqs), K (q8_0):    4.25 MiB, V (q8_0):    4.25 MiB
+llama_kv_cache: n_rot_k = 256, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 256
+init_rotation:        CPU rotation buffer size =     2.12 MiB
+llama_memory_recurrent:        CPU RS buffer size =    54.19 MiB
+llama_memory_recurrent: size =   54.19 MiB (     1 cells,  40 layers,  1 seqs  0 rs_seq), R (f32):    6.19 MiB, S (f32):   48.00 MiB, P (f32):    0.00 MiB
+operator(): creating indexer KV cache, size = 2048 cells
+llama_kv_cache:        CPU KV buffer size =     2.12 MiB
+llama_kv_cache: size =    2.12 MiB (  2048 cells,   8 layers,  1/1 seqs), K (q8_0):    2.12 MiB, V (q8_0):    0.00 MiB
+llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0
+init_rotation:        CPU rotation buffer size =     0.50 MiB
+sched_reserve: reserving ...
+resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+resolve_fused_ops: fused DeepSeek V4 HC post enabled
+resolve_fused_ops: resolving fused top-k mask support:
+resolve_fused_ops: fused top-k mask enabled
+sched_reserve:        CPU compute buffer size =   735.56 MiB
+sched_reserve: graph: nodes = 4957, splits = 1, input objects = 3, input tensors = 9
+sched_reserve: reserve took 8.40 ms, sched copies = 1
+bmoe: memory: phase=session-ready process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=37541.160
+bmoe: context checkpoints: 54.2 MiB each, up to 8 kept
+[THINK]I need craft long detailed essay history computing origins key milestones people future directions. Should satisfy. Should think structure, accuracy, depth. User wants long detailed essay. I can produce perhaps 2500-3500 words? Should have no need for ask. Should include origins: calculation, abacus, Pascal, Leibniz,bmoe: decode cost: 71.4 ms/token of compute at 8 thread(s), the median of 7 windows
+bmoe: decode cost: a fault's cost unmeasured, this platform counts no major faults
+ Babbage, Ada Lovelace, Hollerith, Turing, ENIAC, von Neumann architecture, transistors, integrated circuits, microprocessor, personal computers, internet, ARPANET, TCP/IP, WWW, mobile, cloud, AI, quantum, neuromorphic, bio, edge, sustainability, ethics. People involved: Blaise Pascal, Gottfried Wilhelm Leibniz, Charles Babbage, Ada Lovelace, Herman Hollerith, Alan Turing, John von Neumann, Grace Hopper, John Mauchly, J. Presper Eckert, William Shockley, Jack Kilby, Robert Noyce, Ted Hoff, Steve Jobs/Steve Wozniak/Bill Gates perhaps, Tim Berners-Lee, Vint Cerf/Robert Kahn, etc. Should avoid oversimplification and credit collective. Essay with title and sections, coherent narrative. Long detailed. Could be ~3000 words. Should have no

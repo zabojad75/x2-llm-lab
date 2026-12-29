@@ -1,0 +1,235 @@
+'\\wsl.localhost\Ubuntu\home\fabien\llmnpu\benchmarks\nemochonk_local_2026-12-29'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+bmoe: probing backend module ggml-vulkan.dll (load) ...
+bmoe: loading backend module ggml-vulkan.dll ...
+load_backend: loaded Vulkan backend from C:\Users\fabie\BigMoeOnEdge\bmoe-cli-v0.60.0-windows-arm64\ggml-vulkan.dll
+bmoe: backend module ggml-vulkan.dll registered Vulkan in 55 ms
+bmoe: probing backend module ggml-opencl.dll (load) ...
+bmoe: loading backend module ggml-opencl.dll ...
+ggml_opencl: selected platform: 'QUALCOMM Snapdragon(TM)'
+
+ggml_opencl: device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+ggml_opencl: default device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+load_backend: loaded OpenCL backend from C:\Users\fabie\BigMoeOnEdge\bmoe-cli-v0.60.0-windows-arm64\ggml-opencl.dll
+bmoe: backend module ggml-opencl.dll registered OpenCL in 8 ms
+bmoe: loading backend module ggml-cpu.dll ...
+load_backend: loaded CPU backend from C:\Users\fabie\BigMoeOnEdge\bmoe-cli-v0.60.0-windows-arm64\ggml-cpu.dll
+bmoe: backend module ggml-cpu.dll registered CPU in 0 ms
+bmoe: memory: phase=auto-probe-begin process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25044.922
+bmoe: memory: phase=auto-hardware process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25044.902
+bmoe: plan: the devices stage took 33.0 s
+llama_model_loader: loaded meta data with 71 key-value pairs and 1048 tensors from C:\Users\fabie\llmnpu\models\NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = nemochonk
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                               general.name str              = NemoChonk-Nano-95B-A7B-Preview
+llama_model_loader: - kv   3:                         general.size_label str              = 95B-A7B
+llama_model_loader: - kv   4:                            general.license str              = other
+llama_model_loader: - kv   5:                       general.license.name str              = mistral-5-ecosystem-open-weight-license
+llama_model_loader: - kv   6:                       general.license.link str              = https://huggingface.co/mistralai/Nemo...
+llama_model_loader: - kv   7:                               general.tags arr[str,1]       = ["unsloth"]
+llama_model_loader: - kv   8:                          general.languages arr[str,49]      = ["en", "fr", "de", "es", "pt", "it", ...
+llama_model_loader: - kv   9:                      nemochonk.block_count u32              = 40
+llama_model_loader: - kv  10:                   nemochonk.context_length u32              = 1048576
+llama_model_loader: - kv  11:                 nemochonk.embedding_length u32              = 3072
+llama_model_loader: - kv  12:              nemochonk.feed_forward_length arr[i32,40]      = [12288, 12288, 0, 0, 0, 0, 0, 0, 0, 0...
+llama_model_loader: - kv  13:             nemochonk.attention.head_count u32              = 16
+llama_model_loader: - kv  14:          nemochonk.attention.head_count_kv arr[i32,40]      = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, ...
+llama_model_loader: - kv  15:                   nemochonk.rope.freq_base f32              = 10000.000000
+llama_model_loader: - kv  16: nemochonk.attention.layer_norm_rms_epsilon f32              = 0.000010
+llama_model_loader: - kv  17:             nemochonk.attention.key_length u32              = 256
+llama_model_loader: - kv  18:           nemochonk.attention.value_length u32              = 256
+llama_model_loader: - kv  19:                     nemochonk.expert_count u32              = 512
+llama_model_loader: - kv  20:                nemochonk.expert_used_count u32              = 10
+llama_model_loader: - kv  21:              nemochonk.expert_shared_count u32              = 1
+llama_model_loader: - kv  22:       nemochonk.expert_feed_forward_length arr[i32,40]      = [0, 0, 0, 4096, 4096, 4096, 0, 4096, ...
+llama_model_loader: - kv  23:             nemochonk.expert_weights_scale f32              = 3.160000
+llama_model_loader: - kv  24:              nemochonk.expert_weights_norm bool             = true
+llama_model_loader: - kv  25:               nemochonk.expert_gating_func u32              = 2
+llama_model_loader: - kv  26:                  nemochonk.moe_latent_size u32              = 768
+llama_model_loader: - kv  27:     nemochonk.attention.indexer.head_count u32              = 4
+llama_model_loader: - kv  28:     nemochonk.attention.indexer.key_length u32              = 128
+llama_model_loader: - kv  29:          nemochonk.attention.indexer.top_k u32              = 2048
+llama_model_loader: - kv  30:     nemochonk.attention.layer_norm_epsilon f32              = 0.000001
+llama_model_loader: - kv  31:                  nemochonk.ssm.conv_kernel u32              = 4
+llama_model_loader: - kv  32:                  nemochonk.ssm.group_count u32              = 24
+llama_model_loader: - kv  33:                   nemochonk.ssm.state_size u32              = 128
+llama_model_loader: - kv  34:               nemochonk.ssm.time_step_rank u32              = 24
+llama_model_loader: - kv  35:                   nemochonk.ssm.inner_size u32              = 1536
+llama_model_loader: - kv  36:                nemochonk.router_bias_space str              = score
+llama_model_loader: - kv  37:           nemochonk.hyper_connection.count u32              = 3
+llama_model_loader: - kv  38:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  39:                         tokenizer.ggml.pre str              = tekken-num3
+llama_model_loader: - kv  40:                      tokenizer.ggml.merges arr[str,532391]  = ["Ġ Ġ", "Ġ ĠĠĠ", "ĠĠ ĠĠ", "...
+llama_model_loader: - kv  41:                tokenizer.ggml.bos_token_id u32              = 1
+llama_model_loader: - kv  42:                tokenizer.ggml.eos_token_id u32              = 2
+llama_model_loader: - kv  43:            tokenizer.ggml.unknown_token_id u32              = 0
+llama_model_loader: - kv  44:            tokenizer.ggml.padding_token_id u32              = 11
+llama_model_loader: - kv  45:                      tokenizer.ggml.tokens arr[str,262144]  = ["<unk>", "<s>", "</s>", "[INST]", "[...
+llama_model_loader: - kv  46:                      tokenizer.ggml.scores arr[i32,262144]  = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...
+llama_model_loader: - kv  47:                  tokenizer.ggml.token_type arr[i32,262144]  = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, ...
+llama_model_loader: - kv  48:                       nemochonk.vocab_size u32              = 262144
+llama_model_loader: - kv  49:               tokenizer.ggml.add_bos_token bool             = true
+llama_model_loader: - kv  50:               tokenizer.ggml.add_eos_token bool             = false
+llama_model_loader: - kv  51:               general.quantization_version u32              = 2
+llama_model_loader: - kv  52:                          general.file_type u32              = 10
+llama_model_loader: - kv  53:                      quantize.imatrix.file str              = imatrix_final.gguf
+llama_model_loader: - kv  54:                   quantize.imatrix.dataset str              = calib_final.txt
+llama_model_loader: - kv  55:             quantize.imatrix.entries_count u32              = 729
+llama_model_loader: - kv  56:              quantize.imatrix.chunks_count u32              = 365568
+llama_model_loader: - kv  57:                                   split.no u16              = 0
+llama_model_loader: - kv  58:                        split.tensors.count i32              = 1048
+llama_model_loader: - kv  59:                                split.count u16              = 1
+llama_model_loader: - kv  60:                    tokenizer.chat_template str              = {#- Mirrors mistral_common (tokenizer...
+llama_model_loader: - kv  61:                           general.basename str              = NemoChonk-Nano
+llama_model_loader: - kv  62:                       general.quantized_by str              = Unsloth
+llama_model_loader: - kv  63:                           general.repo_url str              = https://huggingface.co/unsloth
+llama_model_loader: - kv  64:                   general.base_model.count u32              = 1
+llama_model_loader: - kv  65:                  general.base_model.0.name str              = NemoChonk Nano 95B A7B Preview
+llama_model_loader: - kv  66:          general.base_model.0.organization str              = Mistralai
+llama_model_loader: - kv  67:              general.base_model.0.repo_url str              = https://huggingface.co/mistralai/Nemo...
+llama_model_loader: - kv  68:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv  69:                     general.sampling.top_p f32              = 1.000000
+llama_model_loader: - kv  70:                     general.sampling.min_p f32              = 0.005000
+llama_model_loader: - type  f32:  598 tensors
+llama_model_loader: - type q8_0:  117 tensors
+llama_model_loader: - type q2_K:    2 tensors
+llama_model_loader: - type q5_K:   20 tensors
+llama_model_loader: - type q6_K:  221 tensors
+llama_model_loader: - type iq2_xs:    3 tensors
+llama_model_loader: - type iq3_xxs:   27 tensors
+llama_model_loader: - type iq3_s:   16 tensors
+llama_model_loader: - type iq2_s:    8 tensors
+llama_model_loader: - type bf16:   36 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q2_K - Medium
+print_info: file size   = 35.68 GiB (3.22 BPW) 
+llama_prepare_model_devices: using device GPUOpenCL (Qualcomm(R) Adreno(TM) X2-90 GPU) (unknown id) - 23355 MiB free
+load: 0 unused tokens
+load: printing all EOG tokens:
+load:   - 2 ('</s>')
+load: special tokens cache size = 1000
+load: token to piece cache size = 2.0416 MB
+print_info: arch                  = nemochonk
+print_info: vocab_only            = 0
+print_info: no_alloc              = 1
+print_info: n_ctx_train           = 1048576
+print_info: n_embd_inp            = 3072
+print_info: n_embd                = 3072
+print_info: n_embd_out            = 3072
+print_info: n_layer               = 40
+print_info: n_layer_all           = 40
+print_info: n_head                = 16
+print_info: n_head_kv             = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+print_info: n_rot                 = 256
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: non_causal_type       = 0
+print_info: n_embd_head_k         = 256
+print_info: n_embd_head_v         = 256
+print_info: n_gqa                 = [0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0]
+print_info: n_embd_k_gqa          = [0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0]
+print_info: n_embd_v_gqa          = [0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 0, 256, 0, 0, 0, 256, 0, 0, 0]
+print_info: f_norm_eps            = 1.0e-06
+print_info: f_norm_rms_eps        = 1.0e-05
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: f_attn_value_scale    = 0.0000
+print_info: n_ff                  = [12288, 12288, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12288, 12288]
+print_info: n_expert              = 512
+print_info: n_expert_used         = 10
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = -1
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 10000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 1048576
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = ?B
+print_info: model params          = 95.19 B
+print_info: general.name          = NemoChonk-Nano-95B-A7B-Preview
+print_info: vocab type            = BPE
+print_info: n_vocab               = 262144
+print_info: n_merges              = 532391
+print_info: BOS token             = 1 '<s>'
+print_info: EOS token             = 2 '</s>'
+print_info: UNK token             = 0 '<unk>'
+print_info: PAD token             = 11 '<pad>'
+print_info: LF token              = 1010 'Ċ'
+print_info: EOG token             = 2 '</s>'
+print_info: max token length      = 2048
+load_tensors: loading model tensors, this can take a while... (load_mode = none)
+load_tensors: offloading 0 repeating layers to GPU
+load_tensors: offloaded 0/41 layers to GPU
+load_tensors:          CPU model buffer size =     0.00 MiB
+load_tensors:   CPU_REPACK model buffer size =     0.00 MiB
+bmoe: memory: phase=auto-device-support process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25053.031
+bmoe: plan: the model stage took 0.4 s
+bmoe: memory: phase=auto-bandwidth process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25096.301
+bmoe: memory: phase=auto-device-costs process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25096.230
+bmoe: plan: the compute stage took 2.4 s
+bmoe: memory: phase=auto-storage process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25300.660
+bmoe: plan: the storage stage took 3.0 s
+bmoe: memory: phase=auto-headroom process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25300.645
+bmoe: plan: the memory stage took 0.0 s
+bmoe: memory: phase=auto-probe-end process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=-1.000 compressed_or_swap_mib=-1.000 system_available_mib=25300.613
+bmoe: plan: the placement stage took 0.0 s
+bmoe: plan: the rules stage took 0.0 s
+plan: machine 18 cores, 25044 MiB available of 48758 MiB, 27 GiB/s on this model's matmul
+plan: storage: uncached reads in effect; 330 KiB: 1 lane 1094 MiB/s 2 lanes 1058 MiB/s 4 lanes 1094 MiB/s; 1320 KiB: 1 lane 2475 MiB/s 2 lanes 2298 MiB/s 4 lanes 2342 MiB/s; 5280 KiB: 1 lane 3743 MiB/s 2 lanes 4100 MiB/s 4 lanes 3850 MiB/s; refault 29 MiB/s
+plan: device Vulkan0: UNUSABLE - its probe ended the process that ran it (signal -1073740791)
+plan: device GPUOpenCL: UNUSABLE - its probe ended the process that ran it (signal -1073740791)
+plan: device CPU (host): one token 27 GiB/s (same result), 512 tokens wide 106 GiB/s (same result); this model's layer: experts 21.2, dense 68.3 GiB/s; crossing 0 us
+plan: model nemochonk, 512 experts top-10 over 28 of 40 blocks
+plan:   embedding      528 MiB,       0 MiB/token  (row-gathered)
+plan:   attention     1674 MiB,    1674 MiB/token
+plan:   dense-ffn     1051 MiB,    1051 MiB/token
+plan:   experts      32712 MiB,     638 MiB/token  (streamable)
+plan:   output         528 MiB,     528 MiB/token
+plan:   other           37 MiB,      37 MiB/token
+plan: regime experts-stream
+plan:   token cycle 638 MiB
+plan:   ubatch         2048       [unprobed] what a token of graph width costs in compute buffers was not measured here, so the width is not this plan's to choose; keeping the default
+plan:   placement      none       [unprobed] the capacity fitter was not run, so no layer is placed on a device: everything is on the host
+plan:   regime         experts-stream [derived] on the host 36531 MiB (dense 3819, of which 528 MiB are embedding tables the run may leave mapped, weighed without) against 24043 MiB usable, which is the 25044 MiB this process may hold (as reported available, unmeasured) less a 1001 MiB margin (swapped to disk)
+plan:   extra-offload  none       [unprobed] every device here reads the host's own memory, so moving a weight onto one frees nothing: the capacity tier is inert. What is left is bandwidth, and no device's own figure was measured here - which is the number that would say whether an offload pays at all
+plan:   experts        host       [derived] a streamed expert must live in a host buffer whose pointer we may rebind onto the file's native layout
+plan:   dense-weights  anon       [derived] no reclaim-exempt store here, so anonymous buffers are what keeps the dense set off a flash refault (a reclaim then means: swapped to disk)
+plan:   prefill-device off        [measured] every device here failed its own probe, so the prefill runs where the decode does; see the devices line for what each one did
+plan:   dense-mapped   1 table(s) [derived] the allocation priced the embedding group as mmap (left mapped: the graph gathers rows from it, so a token reads a few KiB of it however large the table is, and residency would buy bytes nothing reads), and the anon policy would otherwise copy its 528 MiB into memory the ledger did not charge
+plan:   cache-pin      off        [derived] not even one token cycle of the cache can be locked in place here after what is ahead of it, so the cache is ordinary memory and no lock is asked for
+plan:   memory-ledger  24042 MiB  [derived] held 24042 of 24043 MiB holdable, of which locked 0 MiB of 0 MiB lockable: dense 3291, expert cache 20751
+plan:   storage-rate   2.4 GiB/s  [derived] this model's expert slice is 1320 KiB and at that request size this storage gives 2475 MiB/s over 1 lanes: the expert lane is priced there, not at the storage's peak
+plan:   cache-floor    638 MiB    [derived] the engine's fixed cache guard (1500 MiB) is above this model's token cycle (638 MiB), so a budget between the two returns hits and needs force-cache to be accepted; the floor enforced here is the model's
+plan:   shared-memory  -          [derived] every device here reads the host's own memory, so moving a weight onto one frees nothing: the capacity tier is inert and only bandwidth was left to compare
+plan:   cache-hits     92%        [policy] no routing record of this model, so the cache is credited the prior every model starts from: hits rise with the cache counted in token cycles (the bytes one token routes through), where the measured models agree, toward a ceiling the cold misses keep; 20.3 GiB is 32.5 token cycles here
+plan:   moe-stream     on         [derived] the experts do not fit but the dense set does
+plan:   cache-mb       20751      [derived] what the cache is worth out of 24043 MiB usable, ranked against the resident groups by seconds saved per byte of RAM, with what none of them wanted added: 24042 MiB committed in total, of which 20751 MiB is cache, over a floor of 638 MiB
+plan:   io-threads     1          [measured] the highest measured rate for this model's 1320 KiB expert slice on this storage
+plan:   o-direct       on         [measured] uncached reads return correct bytes on this path
+plan:   release-mmap   off        [derived] this run keeps a live pointer into the mapping (a tied head, a draft block, a dense policy that stays mapped, or a table left mapped), so the mapping cannot be released whatever the storage does
+plan:   lossy          off        [policy] no quality budget was given, and a policy that changes the output must never arm itself
+plan:   devices        cpu only   [measured] a device was probed in a process of its own and did not survive it (Vulkan0: its probe ended the process that ran it (signal -1073740791); GPUOpenCL: its probe ended the process that ran it (signal -1073740791)): it is kept out of the run, which is the only way the run starts
+plan:   overlap        off        [unprobed] hiding compute behind the reads changes no output and has measured faster, but one machine is not a rule: the first real request alternates decode windows with it on and off once the cache has settled, and switches it only if the other setting decodes 10% faster; the next load starts from the verdict
+plan:   threads        8          [measured] swept over the thread counts this machine has, on a matmul in this model's own quantized format, which is the material that matters: a sweep in F32 can pick a count the quantized kernels are much slower at
+plan:   trial-threads  none       [measured] the counts a trial would try against 8 are answered; 18 is not tried: the sweep measured it short of 10% over 8 with every core to itself, and a decode's expert reads only take cores away
+plan:   held-whole     off        [derived] planned with 25044 MiB available of 48758 MiB, where the plan that streams the model may hold 24043 MiB; a device that reads this memory could run the whole model at no cost in capacity, but Vulkan0: it did not survive being probed; GPUOpenCL: it did not survive being probed
+plan:   cost 97.2 ms/token predicted, 136134.8 ms/token with nothing resident
+plan:     embedding  mmap                0 MiB held,    0.07 ms/token  left mapped: the graph gathers rows from it, so a token reads a few KiB of it however large the table is, and residency would buy bytes nothing reads
+plan:     attention  resident         1674 MiB held,   23.93 ms/token  resident: read whole, every token
+plan:     dense-ffn  resident         1051 MiB held,   15.03 ms/token  resident: read whole, every token
+plan:     experts    expert-stream   20751 MiB held,   50.13 ms/token  streamed with a 20751 MiB cache, 63% of the expert set; credited hit rate 92% [prior]: 32.5 token cycles, on the curve every model without a routing record is credited
+plan:     output     resident          528 MiB held,    7.55 ms/token  resident: read whole, every token
+plan:     other      resident           37 MiB held,    0.54 ms/token  resident: read whole, every token
+plan:   memory held 24042 of 24043 MiB holdable, locked 0 of 0 MiB lockable
+plan:     dense                  3291 MiB  ordinary
+plan:     expert cache          20751 MiB  ordinary
+plan: reproduce with
+  bmoe-cli -m C:\Users\fabie\llmnpu\models\NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf --threads 8 --moe-stream --io-threads 1 --trial-overlap --cache-mb 20751 --dense-mapped token_embd.weight --devices cpu --no-cache-pin

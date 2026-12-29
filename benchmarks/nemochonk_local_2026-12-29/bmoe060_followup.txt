@@ -1,0 +1,2 @@
+turn1: prompt_tokens=1054 cached=0 prompt_n=1054 cache_n=0 pp=44.3901830377395 tg=14.29311512034479 wall=28.8s completion_tokens=64
+turn2: prompt_tokens=1130 cached=1054 prompt_n=76 cache_n=1054 pp=27.99599406794355 tg=13.564287942704448 wall=6.7s completion_tokens=48
