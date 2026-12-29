@@ -9,7 +9,7 @@ TASK (Rust rewrite Phase B, M4 part 2): port the model catalog and `/api/ctx/est
   - Model catalog: `_model_path`, `_safe_ctx`, `default_ctx`, `_is_aux_model_file`, `_shard_paths`, `_model_total_size`, `_mtp_sidecar`, `_load_expected`, `download_state` (around lines 225-430, 1510-1555).
   - RAM estimation: `_gpu_ram_parts`, `_gpu_ram_need`, `_cpu_kv_bytes_factor`, `_cpu_weights_pinned_gb`, `_mtp_sidecar_gb`, `_cpu_ram_need`, `_GPU_OVERHEAD_GB` (around lines 1080-1350).
   - Endpoint: `ctx_estimate` (around lines 1890-1920).
-- Local model setup (read-only): `models/` is under `LLMNPU_WIN_ROOT`; all catalog models are complete, including both NemoChonk IQ2_XXS and Q2_K_XL. The loaded CPU model is Muse-Glimmer-1.5-30B (dense, 1M ctx) at ctx 262144.
+- Local model setup (read-only): `models/` is under `LLMNPU_WIN_ROOT`; all catalog models are complete, including both NemoChonk IQ2_XXS and Q2_K_XL. The loaded CPU model is Muse-Glimmer-1.5-30B-UD-Q4_K_XL (dense, 1M ctx) at ctx 262144.
 
 ## Deliverables
 1. **Extend `llmnpu-gguf` with derived metadata** matching Python `_gguf_parse`:
