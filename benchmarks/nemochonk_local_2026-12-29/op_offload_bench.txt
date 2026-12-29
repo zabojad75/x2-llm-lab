@@ -1,0 +1,28 @@
+'\\wsl.localhost\Ubuntu\home\fabien\llmnpu'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+=== pkg-opencl -ngl 0 (op-offload ON) ===
+ggml_opencl: selected platform: 'QUALCOMM Snapdragon(TM)'
+
+ggml_opencl: device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+ggml_opencl: default device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+llama_model_load: error loading model: unknown model architecture: 'nemochonk'
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model 'C:\Users\fabie\llmnpu\models\NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf'
+=== pkg-opencl -ngl 0 -nopo 1 (op-offload OFF) ===
+ggml_opencl: selected platform: 'QUALCOMM Snapdragon(TM)'
+
+ggml_opencl: device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+ggml_opencl: default device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+llama_model_load: error loading model: unknown model architecture: 'nemochonk'
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model 'C:\Users\fabie\llmnpu\models\NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf'
+=== Unsloth CPU b13729 ===
+load_backend: loaded RPC backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\fabie\.unsloth\llama.cpp\build\bin\Release\ggml-cpu.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| nemochonk ?B Q2_K - Medium     |  35.68 GiB |    95.19 B | CPU        |      10 |           pp512 |         31.54 ± 0.00 |
+| nemochonk ?B Q2_K - Medium     |  35.68 GiB |    95.19 B | CPU        |      10 |           tg128 |         16.71 ± 0.00 |
+
+build: e555b548a (13729)

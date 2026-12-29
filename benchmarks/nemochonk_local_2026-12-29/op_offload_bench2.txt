@@ -1,0 +1,21 @@
+'\\wsl.localhost\Ubuntu\home\fabien\llmnpu'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+=== OpenCL -ngl 0 (op-offload ON) ===
+ggml_opencl: selected platform: 'QUALCOMM Snapdragon(TM)'
+
+ggml_opencl: device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+ggml_opencl: default device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+| model                          |       size |     params | backend    | ngl | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --------------: | -------------------: |
+| nemochonk ?B Q2_K - Medium     |  35.68 GiB |    95.19 B | OpenCL     |   0 |      10 |           pp512 |         32.56 ± 0.00 |
+| nemochonk ?B Q2_K - Medium     |  35.68 GiB |    95.19 B | OpenCL     |   0 |      10 |           tg128 |         15.82 ± 0.00 |
+=== OpenCL -ngl 0 -nopo 1 ===
+ggml_opencl: selected platform: 'QUALCOMM Snapdragon(TM)'
+
+ggml_opencl: device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+ggml_opencl: default device: 'Qualcomm(R) Adreno(TM) X2-90 GPU (OpenCL 3.0 Qualcomm(R) Adreno(TM) X2-90 GPU)'
+| model                          |       size |     params | backend    | ngl | threads | nopo |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | ---: | --------------: | -------------------: |
+| nemochonk ?B Q2_K - Medium     |  35.68 GiB |    95.19 B | OpenCL     |   0 |      10 |    1 |           pp512 |         41.27 ± 0.00 |
+| nemochonk ?B Q2_K - Medium     |  35.68 GiB |    95.19 B | OpenCL     |   0 |      10 |    1 |           tg128 |         17.91 ± 0.00 |
