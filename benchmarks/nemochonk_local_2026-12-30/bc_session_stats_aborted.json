@@ -1,0 +1,48 @@
+{
+  "session": {
+    "id": "ses_d38b1d5e6ffenrb6Z5oqRUMgeG",
+    "title": "ThinkingCap+NPU-assist local M4p2: model catalog + ctx",
+    "model": {
+      "id": "ThinkingCap-Qwen4-35B-A3B",
+      "providerID": "unsloth"
+    },
+    "tokens_input": 86844,
+    "tokens_output": 35440,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 1021638,
+    "tokens_cache_write": 0,
+    "cost_reported": 0.0,
+    "time_created": "2026-12-30T15:15:18.304000",
+    "time_updated": "2026-12-30T15:57:09.984000",
+    "wall_seconds": 2511.68,
+    "messages": {
+      "assistant": 21,
+      "synthetic": 1,
+      "user": 1
+    },
+    "parts": {
+      "reasoning": 21,
+      "text": 17,
+      "tool": 31
+    }
+  },
+  "jobs_in_session": {
+    "jobs": 39,
+    "completion_tokens": 16325,
+    "prompt_tokens": 546405,
+    "cached_prompt_tokens": 535708,
+    "duration_s_sum": 2393.3,
+    "decode_tps": {
+      "n": 8,
+      "median": 31.374,
+      "min": 24.576,
+      "max": 37.888
+    },
+    "prefill_tps": {
+      "n": 8,
+      "median": 89.913,
+      "min": 53.718,
+      "max": 106.954
+    }
+  }
+}

@@ -189,3 +189,51 @@ Plugin: `smoke_c1/npu-assist-plugin.ts` (identical copy in `/home/fabien/llmnpu-
 Production CPU lane restored: **NemoChonk `UD-Q2_K_XL` @262144, b13729-e555b548a, MTP n=3 sidecar**;
 GPU off, NPU/STT/decide up. Panel keeps the `thinkingcap-qwen4` tuning entry (committed `6e61dc9`);
 opencode config keeps both `Qwen4-35B-A3B` and `ThinkingCap-Qwen4-35B-A3B` entries.
+
+---
+
+## Ablation: does the NPU statistic matter, or just the "be decisive" sentence? (smoke C1, 4 arms)
+
+Same smoke task (`smoke_c1`), stock Qwen4 lane, fresh workspace per arm:
+- **guidance-only**: no NPU call; injects only the decisive instruction ("act on your current plan
+  without re-examining alternatives; if the task looks complete, stop working and give the final
+  answer now") at each tool-result decision point (6 injections);
+- **stats-only**: same NPU `d1-2B` decide call as C, but the note carries only the three probability
+  lines + "You may use them as additional evidence." (no directive) (5 injections);
+- **both** = the original C plugin (9 injections).
+
+| Arm (n=1 each) | Wall | Out tokens | Reasoning chars | Turns / tools | Oracle |
+|---|---:|---:|---:|---:|---|
+| Baseline | 1,452 s | 41,659 | 108,111 | 19 / 20 | PASS |
+| Guidance-only | 1,309 s (−10 %) | 34,181 (−18 %) | 97,397 (−10 %) | 8 / 8 | PASS |
+| **Stats-only** | **915 s (−37 %)** | **25,104 (−40 %)** | 65,713 (−39 %) | 7 / 6 | PASS |
+| Both (C) | 1,053 s (−27 %) | 24,861 (−40 %) | 55,069 (−49 %) | 10 / 13 | PASS |
+
+**Verdict**: the calibrated NPU probabilities do the work; the prose instruction alone gives only
+−18 % tokens / −10 % reasoning. Stats-only matches the full arm at equal quality — the operational
+plugin should use the neutral stats-only note (drops the directive, safer against suppressing
+needed revisions).
+
+Artifacts: `smoke_c1/` (`npu-assist-plugin-guidance.ts`, `npu-assist-plugin-stats.ts`,
+`npu_assist_ablation.log`, `smoke-c-{guidance,stats}.log`, `smoke-c-stats-{baseline,assist}.json`).
+
+## Stack test: ThinkingCap + NPU-assist on M4p2 — aborted at 45 min (clearly counterproductive)
+
+Session `ses_d38b1d5e6ffenrb6Z5oqRUMgeG` in `/home/fabien/llmnpu-m4p2-bc` (ThinkingCap Q4_K_M lane +
+the same "both" plugin; 19 injections, 0 errors).
+
+- At **t+45 min**: 21 turns / 31 tools / **1 edit (2 files)**, 35,440 output tokens, 102K reasoning
+  chars — well behind both single arms at that mark (ThinkingCap alone: ~45 turns / 59 tools /
+  9 edits / 45K tokens; Qwen4+assist: 28 turns / 42 tools / 6 edits / 31K tokens).
+- It hit the **16,384-token output cap** once (~24–31 min, a single 16K completion = 8 min) and had a
+  second 12,743-token turn.
+- Mechanism visible in the plugin log + session text: `d1-2B` returned **mixed signals**
+  (`step=revise 0.46 / backtrack 0.40 / proceed 0.14`) and the model spent its turn arguing with
+  them ("mixed signals… what's worth revising? I've already…"). In the C run the verdicts were
+  almost always `proceed` (50/53), so no conflict arose; with ThinkingCap the stats were more
+  uncertain and the note *added* deliberation instead of removing it.
+- Conclusion: **do not stack**. For the operational plugin: only inject when the statistic is
+  decisive (confidence gate, e.g. top `step` ≥ 0.6) and use the neutral stats-only note — an
+  uncertain "revise" signal is worse than none.
+
+Artifacts: `bc_session.log`, `bc_session_stats_aborted.json`, `bc_npu_assist.log`, `bc_monitor.log`.

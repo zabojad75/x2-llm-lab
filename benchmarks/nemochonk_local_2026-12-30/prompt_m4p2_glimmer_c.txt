@@ -1,0 +1,41 @@
+TASK (Rust rewrite Phase B, M4 part 2): port the model catalog and `/api/ctx/estimate` to `panel-rs`, reusing `llmnpu-gguf`.
+
+## Context
+- Repo: `/home/fabien/llmnpu-m4p2-glimmer-c`. Rust workspace: `panel-rs/` (edition 2024, members `crates/bench`, `crates/gguf`, `crates/panel`).
+- `panel-rs/crates/gguf` (`llmnpu-gguf`) parses GGUF headers: metadata types 0..12, tensor infos, quant map. Read its public API first.
+- `panel-rs/crates/panel` (`llmnpu-panel`, axum) currently has M2/M3: `/api/status` returns a `models: []` skeleton and lane states as "off"; there is no `/api/ctx/estimate` route yet.
+- Python reference: `panel/panel.py`. Port the behavior faithfully. Relevant functions:
+  - GGUF-derived metrics: `_gguf_parse`, `_gguf_kv_per_token`, `_gguf_is_moe`, `_gguf_has_mtp` (around lines 1240-1500).
+  - Model catalog: `_model_path`, `_safe_ctx`, `default_ctx`, `_is_aux_model_file`, `_shard_paths`, `_model_total_size`, `_mtp_sidecar`, `_load_expected`, `download_state` (around lines 225-430, 1510-1555).
+  - RAM estimation: `_gpu_ram_parts`, `_gpu_ram_need`, `_cpu_kv_bytes_factor`, `_cpu_weights_pinned_gb`, `_mtp_sidecar_gb`, `_cpu_ram_need`, `_GPU_OVERHEAD_GB` (around lines 1080-1350).
+  - Endpoint: `ctx_estimate` (around lines 1890-1920).
+- Local model setup (read-only): `models/` is under `LLMNPU_WIN_ROOT`; all catalog models are complete, including both NemoChonk IQ2_XXS and Q2_K_XL. The loaded CPU model is Muse-Glimmer-1.5-30B-UD-Q4_K_XL (dense, 1M ctx) at ctx 262144.
+
+## Deliverables
+1. **Extend `llmnpu-gguf` with derived metadata** matching Python `_gguf_parse`:
+   - FP16 KV bytes/token: architecture, block count, scalar or per-layer `attention.head_count_kv`, `attention.key_length` fallback to `embedding_length / attention.head_count`, hybrid-attention handling (`attention.recurrent_layers` list or `full_attention_interval`, only full-attention trunk layers; MTP tail block excluded), both K and V at fp16 (×4 bytes).
+   - MoE flag: any metadata key ending `.expert_count` with a positive integer value.
+   - MTP layer count: max integer value among keys ending `.nextn_predict_layers`.
+   - Expose a clean public API/struct that the panel can use; keep `llmnpu-gguf` CLI behavior unchanged.
+   - Add unit tests (synthetic GGUF plus at least one real local GGUF if helpful).
+2. **Port the model catalog into `panel-rs/crates/panel`**:
+   - Match `download_state()` exactly: list `.gguf` and `.gguf.part`, collapse split shards to final `.gguf` name, count finished shards plus `.part` bytes, hide aux/sidecar files (`_is_aux_model_file`), include `expected` from the same download registry file Python reads, `default_ctx`, and `partial`.
+   - Populate `/api/status` → `models` with that catalog (replacing `models: []`). Keep handling for `.part` files correct even though current models are complete.
+   - Keep other `/api/status` fields/routes unchanged.
+3. **Port `GET /api/ctx/estimate?model=<file>&ctx=<n>`**:
+   - Exact JSON fields, numeric types and rounding as Python `ctx_estimate` (e.g. `need_gb`, `weights_gb`, `overhead_gb`, `kv_gb_per_tok`, `kv_gb_per_tok_fp16`, `kv_cpu_gb_per_tok`, `weights_pinned_gb`, `moe`, `sidecar_gb`, `need_cpu_gb`, `kv_cpu_label`).
+   - Match Python/FastAPI query validation and errors: missing model (404 `{"detail":"model not found: ..."}`), invalid/out-of-range ctx (400 detail), bad model names, non-integer ctx validation (422), and the empty/fallback estimate when GGUF metrics are unavailable.
+   - Register it as a panel-owned `/api` GET route behind the existing host guard (no write guard).
+4. **Tests and parity**:
+   - Add Rust unit tests for derived GGUF metrics and catalog/estimation helpers (synthetic temp roots and/or real local model files).
+   - Extend `panel-rs/tests/parity_check.py` with checks for `/api/status` `models` and `/api/ctx/estimate` across complete models and error cases.
+   - Do not modify `crates/bench`, `panel/*`, `scripts/*`, or existing servers. Do not kill/restart the running panel (:8188, the production Rust panel), the gateway, or llama-server. If you need a live Rust panel for parity, start a temporary instance on port `8191` (`LLMNPU_PANEL_PORT=8191 LLMNPU_ROOT=/home/fabien/llmnpu`) and terminate only that temporary process afterward.
+
+## Validation (must run from `panel-rs/`)
+- `cargo test -p llmnpu-gguf`
+- `cargo test -p llmnpu-panel`
+- `cargo clippy -p llmnpu-gguf -p llmnpu-panel --all-targets -- -D warnings`
+- `cargo fmt -p llmnpu-gguf -p llmnpu-panel -- --check`
+- `cargo build --release`
+
+When finished, summarize files added/changed, exact test/build results, and any known deviations or remaining gaps.
