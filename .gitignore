@@ -26,6 +26,9 @@ __pycache__/
 id_*
 *.pub
 token*
+# Vast.ai account / billing snapshots (untracked scratch, never publish)
+benchmarks/*/coder_session/vast_*.json
+benchmarks/*/coder_session/remote_snapshot.txt
 # local agent/editor state
 .claude/
 .playwright-mcp/

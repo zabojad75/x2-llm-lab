@@ -3,7 +3,7 @@
 <stop offset="0" stop-color="#070b14"/><stop offset="1" stop-color="#0e1524"/></linearGradient></defs>
 <rect width="800" height="800" fill="url(#bg)"/>
 <circle cx="400" cy="400" r="330" fill="none" stroke="#22d3ee" stroke-width="10" opacity="0.35"/>
-<text x="400" y="450" font-family="DejaVu Sans Mono" font-size="230" font-weight="bold" fill="#22d3ee" text-anchor="middle" opacity="1.0" >X2</text>
-<rect x="250" y="520" width="300" height="10" fill="#a3e635" rx="5" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="400" y="610" font-family="DejaVu Sans" font-size="110" font-weight="bold" fill="#f1f5f9" text-anchor="middle" opacity="1.0" letter-spacing="10">LAB</text>
+<text x="400" y="420" font-family="DejaVu Sans Mono" font-size="210" font-weight="bold" fill="#22d3ee" text-anchor="middle" opacity="1.0" >X2</text>
+<rect x="250" y="480" width="300" height="10" fill="#a3e635" rx="5" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="400" y="585" font-family="DejaVu Sans" font-size="84" font-weight="bold" fill="#f1f5f9" text-anchor="middle" opacity="1.0" letter-spacing="4">LLM LAB</text>
 </svg>

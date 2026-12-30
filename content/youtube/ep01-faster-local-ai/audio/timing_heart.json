@@ -1,0 +1,1461 @@
+{
+  "voice": "heart",
+  "singer_id": 0,
+  "speed": 1.0,
+  "sample_rate": 24000,
+  "total_seconds": 566.274,
+  "paragraphs": [
+    {
+      "index": 0,
+      "text": "Imagine asking your laptop to build a real coding project \u2014 not a toy, a full multi-file job. And it sits there for two and a half hours and burns two hundred thousand tokens doing it.",
+      "normalized": "Imagine asking your laptop to build a real coding project ,  not a toy, a full multi-file job. And it sits there for two and a half hours and burns two hundred thousand tokens doing it."
+    },
+    {
+      "index": 1,
+      "text": "That is what happened on my Snapdragon laptop. No NVIDIA card. No cloud. Everything running on-device.",
+      "normalized": "That is what happened on my Snapdragon laptop. No NVIDIA card. No cloud. Everything running on-device."
+    },
+    {
+      "index": 2,
+      "text": "Today: how we cut that time almost in half, what failed along the way, and the surprise part of the laptop that turned out to be the secret weapon.",
+      "normalized": "Today: how we cut that time almost in half, what failed along the way, and the surprise part of the laptop that turned out to be the secret weapon."
+    },
+    {
+      "index": 3,
+      "text": "The machine is a Snapdragon X2 Elite Extreme: an ARM processor, 48 gigabytes of shared memory, and an Adreno X2-90 graphics chip. It is a phone-style chip scaled up to laptop size.",
+      "normalized": "The machine is a Snapdragon X two Elite Extreme: an ARM processor, forty eight gigabytes of shared memory, and an Adreno X two-ninety graphics chip. It is a phone-style chip scaled up to laptop size."
+    },
+    {
+      "index": 4,
+      "text": "The model is Qwen4-35B. It is a mixture-of-experts model: 35 billion parameters in the file, but only about 3 billion wake up for each word. That is why it can run locally at all.",
+      "normalized": "The model is Kwen four thirty five B. It is a mixture-of-experts model: thirty five billion parameters in the file, but only about three billion wake up for each word. That is why it can run locally at all."
+    },
+    {
+      "index": 5,
+      "text": "Our benchmark task is called M4p2 \u2014 a realistic coding job. On the untouched setup it took: 153 minutes of wall time. 198,000 output tokens. 133 assistant turns and 172 tool calls. And one compaction: the context filled up, so the model summarized everything and started over.",
+      "normalized": "Our benchmark task is called M four P two ,  a realistic coding job. On the untouched setup it took: one hundred fifty three minutes of wall time. one hundred ninety eight thousand output tokens. one hundred thirty three assistant turns and one hundred seventy two tool calls. And one compaction: the context filled up, so the model summarized everything and started over."
+    },
+    {
+      "index": 6,
+      "text": "Two rules for every experiment. One: keep the machine quiet, no other apps burning CPU. Two: never let it get worse just to make it faster. Same quality, or it does not count.",
+      "normalized": "Two rules for every experiment. One: keep the machine quiet, no other apps burning C P U. Two: never let it get worse just to make it faster. Same quality, or it does not count."
+    },
+    {
+      "index": 7,
+      "text": "First instinct: there is software that puts the model's expert layers in the GPU cache to speed things up. Sounds perfect.",
+      "normalized": "First instinct: there is software that puts the expert layers of the model in the G P U cache to speed things up. Sounds perfect."
+    },
+    {
+      "index": 8,
+      "text": "Except \u2014 no ARM build. It only ships for x86 and big workstation cards. Our laptop cannot run it. Dead end. Move on.",
+      "normalized": "Except ,  no ARM build. It only ships for x eighty six and big workstation cards. Our laptop cannot run it. Dead end. Move on."
+    },
+    {
+      "index": 9,
+      "text": "That is down number one.",
+      "normalized": "That is down number one."
+    },
+    {
+      "index": 10,
+      "text": "There is a reason the model was slow: it writes a huge amount of thinking before every answer. Thousands of words of reasoning, every turn.",
+      "normalized": "There is a reason the model was slow: it writes a huge amount of thinking before every answer. Thousands of words of reasoning, every turn."
+    },
+    {
+      "index": 11,
+      "text": "We found a community fine-tune called ThinkingCap. Same base model, trained to reason more briefly.",
+      "normalized": "We found a community fine-tune called Thinking Cap. Same base model, trained to reason more briefly."
+    },
+    {
+      "index": 12,
+      "text": "On the same task: time went from 153 minutes to 90 minutes \u2014 down 42 percent. Output tokens dropped 47 percent. Reasoning text dropped 57 percent. Compactions went from one to zero. Quality? Identical. The tests passed, the build was clean, and it solved the task in 106 turns.",
+      "normalized": "On the same task: time went from one hundred fifty three minutes to ninety minutes ,  down forty two percent. Output tokens dropped forty seven percent. Reasoning text dropped fifty seven percent. Compactions went from one to zero. Quality? Identical. The tests passed, the build was clean, and it solved the task in one hundred six turns."
+    },
+    {
+      "index": 13,
+      "text": "That is a real win already. Same answer quality, half the chatter.",
+      "normalized": "That is a real win already. Same answer quality, half the chatter."
+    },
+    {
+      "index": 14,
+      "text": "One small side bonus: we also rigged up a multi-token-prediction head \u2014 a small piece that lets the model guess its next words faster. It gave a modest boost. Getting that piece out of the big model file was fragile at first: the file has to start at exactly the right byte alignment. One misalignment and the model decodes garbage. We fixed it, the extracted piece is byte-for-byte identical, and 72 percent of its guesses are accepted. Not bad for a bonus feature.",
+      "normalized": "One small side bonus: we also rigged up a multi-token-prediction head ,  a small piece that lets the model guess its next words faster. It gave a modest boost. Getting that piece out of the big model file was fragile at first: the file has to start at exactly the right byte alignment. One misalignment and the model decodes garbage. We fixed it, the extracted piece is byte-for-byte identical, and seventy two percent of its guesses are accepted. Not bad for a bonus feature."
+    },
+    {
+      "index": 15,
+      "text": "There is a second model we use: NemoChonk-95B \u2014 huge, 95 billion parameters. It is slow for a different reason. Before it can say a word, it has to read your entire prompt first. That step is called prefill, and on this laptop it is painfully slow: about 30 tokens a second, instead of 80.",
+      "normalized": "There is a second model we use: Nemo Chonk ninety five B ,  huge, ninety five billion parameters. It is slow for a different reason. Before it can say a word, it has to read your entire prompt first. That step is called prefill, and on this laptop it is painfully slow: about thirty tokens a second, instead of eighty."
+    },
+    {
+      "index": 16,
+      "text": "A community project called BigMoeOnEdge lets a small slice of the model stream from disk onto the GPU. That should fix prefill. On paper, the GPU is much faster: 205 gigabytes a second versus 115 for the CPU. Almost twice as fast.",
+      "normalized": "A community project called Big Moe On Edge lets a small slice of the model stream from disk onto the G P U. That should fix prefill. On paper, the G P U is much faster: two hundred five gigabytes a second versus one hundred fifteen for the C P U. Almost twice as fast."
+    },
+    {
+      "index": 17,
+      "text": "We tried it, and it crashed instantly. The OpenCL layer of the graphics driver died in the middle of startup.",
+      "normalized": "We tried it, and it crashed instantly. The Open C L layer of the graphics driver died in the middle of startup."
+    },
+    {
+      "index": 18,
+      "text": "So we dug through the source code, found the exact line, and reported it upstream on GitHub with a workaround. A few days later the developer shipped a pre-release with the fix. We downloaded it and tested it on the real hardware.",
+      "normalized": "So we dug through the source code, found the exact line, and reported it upstream on GitHub with a workaround. A few days later the developer shipped a pre-release with the fix. We downloaded it and tested it on the real hardware."
+    },
+    {
+      "index": 19,
+      "text": "The result: no crash, no workaround flags, and the GPU probes cleanly at that 205 gigabytes a second. The planner even refuses the broken setup up front, with the reason, instead of failing later.",
+      "normalized": "The result: no crash, no workaround flags, and the G P U probes cleanly at that two hundred five gigabytes a second. The planner even refuses the broken setup up front, with the reason, instead of failing later."
+    },
+    {
+      "index": 20,
+      "text": "So... win? Partly.",
+      "normalized": "So... win? Partly."
+    },
+    {
+      "index": 21,
+      "text": "Because it still does not turn on GPU prefill. The last blocker is technical: to stream prefill one expert at a time, the GPU's memory layout has to allow writing a single expert. It does not yet. That issue is still open, with no fix in a release.",
+      "normalized": "Because it still does not turn on G P U prefill. The last blocker is technical: to stream prefill one expert at a time, the memory layout of the G P U has to allow writing a single expert. It does not yet. That issue is still open, with no fix in a release."
+    },
+    {
+      "index": 22,
+      "text": "So NemoChonk's slow prefill stays slow \u2014 for now. Good bug hunting, no speedup yet.",
+      "normalized": "So the slow prefill of Nemo Chonk stays slow ,  for now. Good bug hunting, no speedup yet."
+    },
+    {
+      "index": 23,
+      "text": "Here is the pivot.",
+      "normalized": "Here is the pivot."
+    },
+    {
+      "index": 24,
+      "text": "The laptop has a third chip that nobody was using: the NPU. A tiny AI accelerator built for small, fast AI.",
+      "normalized": "The laptop has a third chip that nobody was using: the N P U. A tiny AI accelerator built for small, fast AI."
+    },
+    {
+      "index": 25,
+      "text": "What if, instead of making the big model faster, we gave it a coach?",
+      "normalized": "What if, instead of making the big model faster, we gave it a coach?"
+    },
+    {
+      "index": 26,
+      "text": "We put a tiny 1.2-billion-parameter model on the NPU. After every step, the coach gets a short summary and answers three questions: Should we keep going? Are we finished? How confident am I?",
+      "normalized": "We put a tiny one point two billion-parameter model on the N P U. After every step, the coach gets a short summary and answers three questions: Should we keep going? Are we finished? How confident am I?"
+    },
+    {
+      "index": 27,
+      "text": "Then we feed that back to the big model as a short, neutral note.",
+      "normalized": "Then we feed that back to the big model as a short, neutral note."
+    },
+    {
+      "index": 28,
+      "text": "The coach does not code. It does not think. It just keeps the big model on track.",
+      "normalized": "The coach does not code. It does not think. It just keeps the big model on track."
+    },
+    {
+      "index": 29,
+      "text": "On the stock Qwen4 \u2014 no fine-tune, just the coach: time went from 153 minutes to 79 minutes \u2014 down 49 percent. Output tokens dropped 64 percent. Turns went from 133 to 55. Quality: identical.",
+      "normalized": "On the stock Kwen four ,  no fine-tune, just the coach: time went from one hundred fifty three minutes to seventy nine minutes ,  down forty nine percent. Output tokens dropped sixty four percent. Turns went from one hundred thirty three to fifty five. Quality: identical."
+    },
+    {
+      "index": 30,
+      "text": "That is a bigger win than the fine-tune. And it cost almost nothing: 53 quick NPU calls, 13 seconds in total across an hour-long run.",
+      "normalized": "That is a bigger win than the fine-tune. And it cost almost nothing: fifty three quick N P U calls, thirteen seconds in total across an hour-long run."
+    },
+    {
+      "index": 31,
+      "text": "It sounds too good, so we poked at it.",
+      "normalized": "It sounds too good, so we poked at it."
+    },
+    {
+      "index": 32,
+      "text": "First, an ablation: what actually helps? If we just insert a generic \"stay focused\" note, without calling the NPU, tokens drop 18 percent. With the NPU's real numbers, they drop 40 percent. So the statistics do the work.",
+      "normalized": "First, an ablation: what actually helps? If we just insert a generic  stay focused  note, without calling the N P U, tokens drop eighteen percent. With the N P U real numbers, they drop forty percent. So the statistics do the work."
+    },
+    {
+      "index": 33,
+      "text": "Second, stacking both wins: ThinkingCap plus the coach. Result \u2014 worse. The NPU gave mixed signals, like \"revise\" and \"backtrack\", and ThinkingCap started second-guessing itself. It burned 16,000 tokens in a single turn and hit the cap. We aborted it. Lesson: do not stack.",
+      "normalized": "Second, stacking both wins: Thinking Cap plus the coach. Result ,  worse. The N P U gave mixed signals, like  revise  and  backtrack , and Thinking Cap started second-guessing itself. It burned sixteen thousand tokens in a single turn and hit the cap. We aborted it. Lesson: do not stack."
+    },
+    {
+      "index": 34,
+      "text": "So we built the refined plugin: clean stats only, and only inject a note when the coach is confident \u2014 over 60 percent. We ran it again. The second run saved 28 percent of tokens instead of 40. The direction holds, the size varies. We say that on screen, honestly, n equals one.",
+      "normalized": "So we built the refined plugin: clean stats only, and only inject a note when the coach is confident ,  over sixty percent. We ran it again. The second run saved twenty eight percent of tokens instead of forty. The direction holds, the size varies. We say that on screen, honestly, n equals one."
+    },
+    {
+      "index": 35,
+      "text": "Third, a trap test: a small bug-fix task where the visible test passes with the wrong answer, and a hidden check catches sloppy work. Both with and without the coach got it right \u2014 no premature \"done\". But on a tiny 80-second task, the coach made it take 157 seconds. Overhead. It is a tool for long tasks, not short ones.",
+      "normalized": "Third, a trap test: a small bug-fix task where the visible test passes with the wrong answer, and a hidden check catches sloppy work. Both with and without the coach got it right ,  no premature  done . But on a tiny eighty second task, the coach made it take one hundred fifty seven seconds. Overhead. It is a tool for long tasks, not short ones."
+    },
+    {
+      "index": 36,
+      "text": "Fourth, we tried another model, Glimmer, with the same coach. It stopped freezing, which was progress \u2014 but after 73 minutes it still had not edited a single file. Too slow. Shelved until someone tries lower reasoning effort.",
+      "normalized": "Fourth, we tried another model, Glimmer, with the same coach. It stopped freezing, which was progress ,  but after seventy three minutes it still had not edited a single file. Too slow. Shelved until someone tries lower reasoning effort."
+    },
+    {
+      "index": 37,
+      "text": "The coach is now a plugin \u2014 committed, in the global config, enabled for Qwen4. When the CPU server is off, the machine stays quiet. The laptop can still run local coding sessions.",
+      "normalized": "The coach is now a plugin ,  committed, in the global config, enabled for Kwen four. When the C P U server is off, the machine stays quiet. The laptop can still run local coding sessions."
+    },
+    {
+      "index": 38,
+      "text": "The scoreboard: ThinkingCap \u2014 down 42 percent time, same quality. Keep. NPU coach on stock Qwen4 \u2014 down 49 percent time and 64 percent tokens, same quality. Keep. Stacking the two: no. BigMoeOnEdge v0.61.0 \u2014 bugs fixed and verified, GPU prefill still waiting on one upstream issue. Glimmer \u2014 not ready.",
+      "normalized": "The scoreboard: Thinking Cap ,  down forty two percent time, same quality. Keep. N P U coach on stock Kwen four ,  down forty nine percent time and sixty four percent tokens, same quality. Keep. Stacking the two: no. Big Moe On Edge version zero point six one ,  bugs fixed and verified, G P U prefill still waiting on one upstream issue. Glimmer ,  not ready."
+    },
+    {
+      "index": 39,
+      "text": "Three things to watch.",
+      "normalized": "Three things to watch."
+    },
+    {
+      "index": 40,
+      "text": "One: when that last BigMoeOnEdge issue gets fixed, retry GPU prefill for NemoChonk. The GPU measured almost twice the CPU's speed, so expect a meaningful prefill boost.",
+      "normalized": "One: when that last Big Moe On Edge issue gets fixed, retry G P U prefill for Nemo Chonk. The G P U measured almost twice the speed of the C P U, so expect a meaningful prefill boost."
+    },
+    {
+      "index": 41,
+      "text": "Two: try the gated coach with ThinkingCap. The earlier stack test used the old, noisier version.",
+      "normalized": "Two: try the gated coach with Thinking Cap. The earlier stack test used the old, noisier version."
+    },
+    {
+      "index": 42,
+      "text": "Three: Glimmer with lower reasoning effort, if anyone wants a 30B-class alternative.",
+      "normalized": "Three: Glimmer with lower reasoning effort, if anyone wants a thirty B-class alternative."
+    },
+    {
+      "index": 43,
+      "text": "The big lesson was not \"buy better hardware.\"",
+      "normalized": "The big lesson was not  buy better hardware."
+    },
+    {
+      "index": 44,
+      "text": "We got our biggest speedup not by making the big model faster, but by making it think less \u2014 and letting a tiny model on an unused chip be its coach.",
+      "normalized": "We got our biggest speedup not by making the big model faster, but by making it think less ,  and letting a tiny model on an unused chip be its coach."
+    },
+    {
+      "index": 45,
+      "text": "Same quality. Half the time. On a laptop.",
+      "normalized": "Same quality. Half the time. On a laptop."
+    },
+    {
+      "index": 46,
+      "text": "If you want the full write-up, the GitHub issue links and the plugin are in the description. See you in the next one.",
+      "normalized": "If you want the full write-up, the GitHub issue links and the plugin are in the description. See you in the next one."
+    }
+  ],
+  "sentences": [
+    {
+      "index": 0,
+      "paragraph": 0,
+      "sentence": 0,
+      "text": "Imagine asking your laptop to build a real coding project ,  not a toy, a full multi-file job.",
+      "start": 0.35,
+      "end": 6.569,
+      "duration": 6.219
+    },
+    {
+      "index": 1,
+      "paragraph": 0,
+      "sentence": 1,
+      "text": "And it sits there for two and a half hours and burns two hundred thousand tokens doing it.",
+      "start": 6.669,
+      "end": 11.339,
+      "duration": 4.67
+    },
+    {
+      "index": 2,
+      "paragraph": 1,
+      "sentence": 0,
+      "text": "That is what happened on my Snapdragon laptop.",
+      "start": 12.139,
+      "end": 15.037,
+      "duration": 2.898
+    },
+    {
+      "index": 3,
+      "paragraph": 1,
+      "sentence": 1,
+      "text": "No NVIDIA card.",
+      "start": 15.137,
+      "end": 16.91,
+      "duration": 1.773
+    },
+    {
+      "index": 4,
+      "paragraph": 1,
+      "sentence": 2,
+      "text": "No cloud.",
+      "start": 17.011,
+      "end": 18.149,
+      "duration": 1.138
+    },
+    {
+      "index": 5,
+      "paragraph": 1,
+      "sentence": 3,
+      "text": "Everything running on-device.",
+      "start": 18.249,
+      "end": 20.292,
+      "duration": 2.043
+    },
+    {
+      "index": 6,
+      "paragraph": 2,
+      "sentence": 0,
+      "text": "Today: how we cut that time almost in half, what failed along the way, and the surprise part of the laptop that turned out to be the secret weapon.",
+      "start": 21.092,
+      "end": 29.614,
+      "duration": 8.522
+    },
+    {
+      "index": 7,
+      "paragraph": 3,
+      "sentence": 0,
+      "text": "The machine is a Snapdragon X two Elite Extreme: an ARM processor, forty eight gigabytes of shared memory, and an Adreno X two-ninety graphics chip.",
+      "start": 30.414,
+      "end": 39.971,
+      "duration": 9.557
+    },
+    {
+      "index": 8,
+      "paragraph": 3,
+      "sentence": 1,
+      "text": "It is a phone-style chip scaled up to laptop size.",
+      "start": 40.071,
+      "end": 43.421,
+      "duration": 3.35
+    },
+    {
+      "index": 9,
+      "paragraph": 4,
+      "sentence": 0,
+      "text": "The model is Kwen four thirty five B.",
+      "start": 44.221,
+      "end": 46.946,
+      "duration": 2.725
+    },
+    {
+      "index": 10,
+      "paragraph": 4,
+      "sentence": 1,
+      "text": "It is a mixture-of-experts model: thirty five billion parameters in the file, but only about three billion wake up for each word.",
+      "start": 47.046,
+      "end": 55.101,
+      "duration": 8.055
+    },
+    {
+      "index": 11,
+      "paragraph": 4,
+      "sentence": 2,
+      "text": "That is why it can run locally at all.",
+      "start": 55.201,
+      "end": 57.464,
+      "duration": 2.263
+    },
+    {
+      "index": 12,
+      "paragraph": 5,
+      "sentence": 0,
+      "text": "Our benchmark task is called M four P two ,  a realistic coding job.",
+      "start": 58.264,
+      "end": 63.255,
+      "duration": 4.991
+    },
+    {
+      "index": 13,
+      "paragraph": 5,
+      "sentence": 1,
+      "text": "On the untouched setup it took: one hundred fifty three minutes of wall time. one hundred ninety eight thousand output tokens. one hundred thirty three assistant turns and one hundred seventy two tool calls.",
+      "start": 63.355,
+      "end": 75.669,
+      "duration": 12.314
+    },
+    {
+      "index": 14,
+      "paragraph": 5,
+      "sentence": 2,
+      "text": "And one compaction: the context filled up, so the model summarized everything and started over.",
+      "start": 75.769,
+      "end": 81.656,
+      "duration": 5.887
+    },
+    {
+      "index": 15,
+      "paragraph": 6,
+      "sentence": 0,
+      "text": "Two rules for every experiment.",
+      "start": 82.456,
+      "end": 84.655,
+      "duration": 2.199
+    },
+    {
+      "index": 16,
+      "paragraph": 6,
+      "sentence": 1,
+      "text": "One: keep the machine quiet, no other apps burning C P U.",
+      "start": 84.755,
+      "end": 89.067,
+      "duration": 4.313
+    },
+    {
+      "index": 17,
+      "paragraph": 6,
+      "sentence": 2,
+      "text": "Two: never let it get worse just to make it faster.",
+      "start": 89.167,
+      "end": 92.25,
+      "duration": 3.083
+    },
+    {
+      "index": 18,
+      "paragraph": 6,
+      "sentence": 3,
+      "text": "Same quality, or it does not count.",
+      "start": 92.35,
+      "end": 94.583,
+      "duration": 2.233
+    },
+    {
+      "index": 19,
+      "paragraph": 7,
+      "sentence": 0,
+      "text": "First instinct: there is software that puts the expert layers of the model in the G P U cache to speed things up.",
+      "start": 95.383,
+      "end": 102.232,
+      "duration": 6.849
+    },
+    {
+      "index": 20,
+      "paragraph": 7,
+      "sentence": 1,
+      "text": "Sounds perfect.",
+      "start": 102.332,
+      "end": 103.817,
+      "duration": 1.485
+    },
+    {
+      "index": 21,
+      "paragraph": 8,
+      "sentence": 0,
+      "text": "Except ,  no ARM build.",
+      "start": 104.617,
+      "end": 106.423,
+      "duration": 1.806
+    },
+    {
+      "index": 22,
+      "paragraph": 8,
+      "sentence": 1,
+      "text": "It only ships for x eighty six and big workstation cards.",
+      "start": 106.523,
+      "end": 110.141,
+      "duration": 3.619
+    },
+    {
+      "index": 23,
+      "paragraph": 8,
+      "sentence": 2,
+      "text": "Our laptop cannot run it.",
+      "start": 110.241,
+      "end": 112.251,
+      "duration": 2.01
+    },
+    {
+      "index": 24,
+      "paragraph": 8,
+      "sentence": 3,
+      "text": "Dead end.",
+      "start": 112.351,
+      "end": 113.475,
+      "duration": 1.123
+    },
+    {
+      "index": 25,
+      "paragraph": 8,
+      "sentence": 4,
+      "text": "Move on.",
+      "start": 113.575,
+      "end": 114.539,
+      "duration": 0.964
+    },
+    {
+      "index": 26,
+      "paragraph": 9,
+      "sentence": 0,
+      "text": "That is down number one.",
+      "start": 115.339,
+      "end": 117.131,
+      "duration": 1.793
+    },
+    {
+      "index": 27,
+      "paragraph": 10,
+      "sentence": 0,
+      "text": "There is a reason the model was slow: it writes a huge amount of thinking before every answer.",
+      "start": 117.931,
+      "end": 123.437,
+      "duration": 5.505
+    },
+    {
+      "index": 28,
+      "paragraph": 10,
+      "sentence": 1,
+      "text": "Thousands of words of reasoning, every turn.",
+      "start": 123.537,
+      "end": 126.884,
+      "duration": 3.348
+    },
+    {
+      "index": 29,
+      "paragraph": 11,
+      "sentence": 0,
+      "text": "We found a community fine-tune called Thinking Cap.",
+      "start": 127.684,
+      "end": 130.556,
+      "duration": 2.871
+    },
+    {
+      "index": 30,
+      "paragraph": 11,
+      "sentence": 1,
+      "text": "Same base model, trained to reason more briefly.",
+      "start": 130.656,
+      "end": 133.798,
+      "duration": 3.142
+    },
+    {
+      "index": 31,
+      "paragraph": 12,
+      "sentence": 0,
+      "text": "On the same task: time went from one hundred fifty three minutes to ninety minutes ,  down forty two percent.",
+      "start": 134.598,
+      "end": 140.891,
+      "duration": 6.293
+    },
+    {
+      "index": 32,
+      "paragraph": 12,
+      "sentence": 1,
+      "text": "Output tokens dropped forty seven percent.",
+      "start": 140.991,
+      "end": 143.859,
+      "duration": 2.868
+    },
+    {
+      "index": 33,
+      "paragraph": 12,
+      "sentence": 2,
+      "text": "Reasoning text dropped fifty seven percent.",
+      "start": 143.959,
+      "end": 146.709,
+      "duration": 2.751
+    },
+    {
+      "index": 34,
+      "paragraph": 12,
+      "sentence": 3,
+      "text": "Compactions went from one to zero.",
+      "start": 146.809,
+      "end": 149.257,
+      "duration": 2.448
+    },
+    {
+      "index": 35,
+      "paragraph": 12,
+      "sentence": 4,
+      "text": "Quality?",
+      "start": 149.357,
+      "end": 150.244,
+      "duration": 0.887
+    },
+    {
+      "index": 36,
+      "paragraph": 12,
+      "sentence": 5,
+      "text": "Identical.",
+      "start": 150.344,
+      "end": 151.465,
+      "duration": 1.121
+    },
+    {
+      "index": 37,
+      "paragraph": 12,
+      "sentence": 6,
+      "text": "The tests passed, the build was clean, and it solved the task in one hundred six turns.",
+      "start": 151.565,
+      "end": 157.01,
+      "duration": 5.445
+    },
+    {
+      "index": 38,
+      "paragraph": 13,
+      "sentence": 0,
+      "text": "That is a real win already.",
+      "start": 157.81,
+      "end": 160.056,
+      "duration": 2.246
+    },
+    {
+      "index": 39,
+      "paragraph": 13,
+      "sentence": 1,
+      "text": "Same answer quality, half the chatter.",
+      "start": 160.156,
+      "end": 162.634,
+      "duration": 2.478
+    },
+    {
+      "index": 40,
+      "paragraph": 14,
+      "sentence": 0,
+      "text": "One small side bonus: we also rigged up a multi-token-prediction head ,  a small piece that lets the model guess its next words faster.",
+      "start": 163.434,
+      "end": 171.422,
+      "duration": 7.988
+    },
+    {
+      "index": 41,
+      "paragraph": 14,
+      "sentence": 1,
+      "text": "It gave a modest boost.",
+      "start": 171.522,
+      "end": 173.487,
+      "duration": 1.965
+    },
+    {
+      "index": 42,
+      "paragraph": 14,
+      "sentence": 2,
+      "text": "Getting that piece out of the big model file was fragile at first: the file has to start at exactly the right byte alignment.",
+      "start": 173.587,
+      "end": 180.872,
+      "duration": 7.285
+    },
+    {
+      "index": 43,
+      "paragraph": 14,
+      "sentence": 3,
+      "text": "One misalignment and the model decodes garbage.",
+      "start": 180.972,
+      "end": 183.917,
+      "duration": 2.945
+    },
+    {
+      "index": 44,
+      "paragraph": 14,
+      "sentence": 4,
+      "text": "We fixed it, the extracted piece is byte-for-byte identical, and seventy two percent of its guesses are accepted.",
+      "start": 184.017,
+      "end": 190.729,
+      "duration": 6.712
+    },
+    {
+      "index": 45,
+      "paragraph": 14,
+      "sentence": 5,
+      "text": "Not bad for a bonus feature.",
+      "start": 190.829,
+      "end": 192.873,
+      "duration": 2.044
+    },
+    {
+      "index": 46,
+      "paragraph": 15,
+      "sentence": 0,
+      "text": "There is a second model we use: Nemo Chonk ninety five B ,  huge, ninety five billion parameters.",
+      "start": 193.673,
+      "end": 200.795,
+      "duration": 7.122
+    },
+    {
+      "index": 47,
+      "paragraph": 15,
+      "sentence": 1,
+      "text": "It is slow for a different reason.",
+      "start": 200.895,
+      "end": 203.049,
+      "duration": 2.155
+    },
+    {
+      "index": 48,
+      "paragraph": 15,
+      "sentence": 2,
+      "text": "Before it can say a word, it has to read your entire prompt first.",
+      "start": 203.149,
+      "end": 207.651,
+      "duration": 4.502
+    },
+    {
+      "index": 49,
+      "paragraph": 15,
+      "sentence": 3,
+      "text": "That step is called prefill, and on this laptop it is painfully slow: about thirty tokens a second, instead of eighty.",
+      "start": 207.751,
+      "end": 215.653,
+      "duration": 7.902
+    },
+    {
+      "index": 50,
+      "paragraph": 16,
+      "sentence": 0,
+      "text": "A community project called Big Moe On Edge lets a small slice of the model stream from disk onto the G P U.",
+      "start": 216.453,
+      "end": 223.482,
+      "duration": 7.029
+    },
+    {
+      "index": 51,
+      "paragraph": 16,
+      "sentence": 1,
+      "text": "That should fix prefill.",
+      "start": 223.582,
+      "end": 225.226,
+      "duration": 1.645
+    },
+    {
+      "index": 52,
+      "paragraph": 16,
+      "sentence": 2,
+      "text": "On paper, the G P U is much faster: two hundred five gigabytes a second versus one hundred fifteen for the C P U.",
+      "start": 225.326,
+      "end": 233.08,
+      "duration": 7.754
+    },
+    {
+      "index": 53,
+      "paragraph": 16,
+      "sentence": 3,
+      "text": "Almost twice as fast.",
+      "start": 233.18,
+      "end": 235.106,
+      "duration": 1.926
+    },
+    {
+      "index": 54,
+      "paragraph": 17,
+      "sentence": 0,
+      "text": "We tried it, and it crashed instantly.",
+      "start": 235.906,
+      "end": 238.34,
+      "duration": 2.433
+    },
+    {
+      "index": 55,
+      "paragraph": 17,
+      "sentence": 1,
+      "text": "The Open C L layer of the graphics driver died in the middle of startup.",
+      "start": 238.44,
+      "end": 242.623,
+      "duration": 4.183
+    },
+    {
+      "index": 56,
+      "paragraph": 18,
+      "sentence": 0,
+      "text": "So we dug through the source code, found the exact line, and reported it upstream on GitHub with a workaround.",
+      "start": 243.423,
+      "end": 249.929,
+      "duration": 6.506
+    },
+    {
+      "index": 57,
+      "paragraph": 18,
+      "sentence": 1,
+      "text": "A few days later the developer shipped a pre-release with the fix.",
+      "start": 250.029,
+      "end": 253.673,
+      "duration": 3.644
+    },
+    {
+      "index": 58,
+      "paragraph": 18,
+      "sentence": 2,
+      "text": "We downloaded it and tested it on the real hardware.",
+      "start": 253.773,
+      "end": 256.847,
+      "duration": 3.074
+    },
+    {
+      "index": 59,
+      "paragraph": 19,
+      "sentence": 0,
+      "text": "The result: no crash, no workaround flags, and the G P U probes cleanly at that two hundred five gigabytes a second.",
+      "start": 257.647,
+      "end": 265.009,
+      "duration": 7.362
+    },
+    {
+      "index": 60,
+      "paragraph": 19,
+      "sentence": 1,
+      "text": "The planner even refuses the broken setup up front, with the reason, instead of failing later.",
+      "start": 265.109,
+      "end": 271.189,
+      "duration": 6.08
+    },
+    {
+      "index": 61,
+      "paragraph": 20,
+      "sentence": 0,
+      "text": "So... win?",
+      "start": 271.989,
+      "end": 273.149,
+      "duration": 1.16
+    },
+    {
+      "index": 62,
+      "paragraph": 20,
+      "sentence": 1,
+      "text": "Partly.",
+      "start": 273.249,
+      "end": 274.132,
+      "duration": 0.883
+    },
+    {
+      "index": 63,
+      "paragraph": 21,
+      "sentence": 0,
+      "text": "Because it still does not turn on G P U prefill.",
+      "start": 274.932,
+      "end": 277.99,
+      "duration": 3.058
+    },
+    {
+      "index": 64,
+      "paragraph": 21,
+      "sentence": 1,
+      "text": "The last blocker is technical: to stream prefill one expert at a time, the memory layout of the G P U has to allow writing a single expert.",
+      "start": 278.09,
+      "end": 287.205,
+      "duration": 9.114
+    },
+    {
+      "index": 65,
+      "paragraph": 21,
+      "sentence": 2,
+      "text": "It does not yet.",
+      "start": 287.305,
+      "end": 288.579,
+      "duration": 1.275
+    },
+    {
+      "index": 66,
+      "paragraph": 21,
+      "sentence": 3,
+      "text": "That issue is still open, with no fix in a release.",
+      "start": 288.679,
+      "end": 292.605,
+      "duration": 3.926
+    },
+    {
+      "index": 67,
+      "paragraph": 22,
+      "sentence": 0,
+      "text": "So the slow prefill of Nemo Chonk stays slow ,  for now.",
+      "start": 293.405,
+      "end": 297.253,
+      "duration": 3.848
+    },
+    {
+      "index": 68,
+      "paragraph": 22,
+      "sentence": 1,
+      "text": "Good bug hunting, no speedup yet.",
+      "start": 297.353,
+      "end": 299.691,
+      "duration": 2.338
+    },
+    {
+      "index": 69,
+      "paragraph": 23,
+      "sentence": 0,
+      "text": "Here is the pivot.",
+      "start": 300.491,
+      "end": 302.011,
+      "duration": 1.52
+    },
+    {
+      "index": 70,
+      "paragraph": 24,
+      "sentence": 0,
+      "text": "The laptop has a third chip that nobody was using: the N P U.",
+      "start": 302.811,
+      "end": 307.512,
+      "duration": 4.701
+    },
+    {
+      "index": 71,
+      "paragraph": 24,
+      "sentence": 1,
+      "text": "A tiny AI accelerator built for small, fast AI.",
+      "start": 307.612,
+      "end": 311.59,
+      "duration": 3.978
+    },
+    {
+      "index": 72,
+      "paragraph": 25,
+      "sentence": 0,
+      "text": "What if, instead of making the big model faster, we gave it a coach?",
+      "start": 312.39,
+      "end": 317.084,
+      "duration": 4.694
+    },
+    {
+      "index": 73,
+      "paragraph": 26,
+      "sentence": 0,
+      "text": "We put a tiny one point two billion-parameter model on the N P U.",
+      "start": 317.884,
+      "end": 321.963,
+      "duration": 4.079
+    },
+    {
+      "index": 74,
+      "paragraph": 26,
+      "sentence": 1,
+      "text": "After every step, the coach gets a short summary and answers three questions: Should we keep going?",
+      "start": 322.063,
+      "end": 327.814,
+      "duration": 5.751
+    },
+    {
+      "index": 75,
+      "paragraph": 26,
+      "sentence": 2,
+      "text": "Are we finished?",
+      "start": 327.914,
+      "end": 329.219,
+      "duration": 1.304
+    },
+    {
+      "index": 76,
+      "paragraph": 26,
+      "sentence": 3,
+      "text": "How confident am I?",
+      "start": 329.319,
+      "end": 331.078,
+      "duration": 1.759
+    },
+    {
+      "index": 77,
+      "paragraph": 27,
+      "sentence": 0,
+      "text": "Then we feed that back to the big model as a short, neutral note.",
+      "start": 331.878,
+      "end": 335.896,
+      "duration": 4.018
+    },
+    {
+      "index": 78,
+      "paragraph": 28,
+      "sentence": 0,
+      "text": "The coach does not code.",
+      "start": 336.696,
+      "end": 338.471,
+      "duration": 1.775
+    },
+    {
+      "index": 79,
+      "paragraph": 28,
+      "sentence": 1,
+      "text": "It does not think.",
+      "start": 338.571,
+      "end": 339.925,
+      "duration": 1.354
+    },
+    {
+      "index": 80,
+      "paragraph": 28,
+      "sentence": 2,
+      "text": "It just keeps the big model on track.",
+      "start": 340.025,
+      "end": 342.422,
+      "duration": 2.397
+    },
+    {
+      "index": 81,
+      "paragraph": 29,
+      "sentence": 0,
+      "text": "On the stock Kwen four ,  no fine-tune, just the coach: time went from one hundred fifty three minutes to seventy nine minutes ,  down forty nine percent.",
+      "start": 343.222,
+      "end": 352.743,
+      "duration": 9.521
+    },
+    {
+      "index": 82,
+      "paragraph": 29,
+      "sentence": 1,
+      "text": "Output tokens dropped sixty four percent.",
+      "start": 352.843,
+      "end": 355.597,
+      "duration": 2.754
+    },
+    {
+      "index": 83,
+      "paragraph": 29,
+      "sentence": 2,
+      "text": "Turns went from one hundred thirty three to fifty five.",
+      "start": 355.697,
+      "end": 358.818,
+      "duration": 3.122
+    },
+    {
+      "index": 84,
+      "paragraph": 29,
+      "sentence": 3,
+      "text": "Quality: identical.",
+      "start": 358.918,
+      "end": 360.491,
+      "duration": 1.572
+    },
+    {
+      "index": 85,
+      "paragraph": 30,
+      "sentence": 0,
+      "text": "That is a bigger win than the fine-tune.",
+      "start": 361.291,
+      "end": 363.653,
+      "duration": 2.362
+    },
+    {
+      "index": 86,
+      "paragraph": 30,
+      "sentence": 1,
+      "text": "And it cost almost nothing: fifty three quick N P U calls, thirteen seconds in total across an hour-long run.",
+      "start": 363.753,
+      "end": 371.476,
+      "duration": 7.723
+    },
+    {
+      "index": 87,
+      "paragraph": 31,
+      "sentence": 0,
+      "text": "It sounds too good, so we poked at it.",
+      "start": 372.276,
+      "end": 374.622,
+      "duration": 2.346
+    },
+    {
+      "index": 88,
+      "paragraph": 32,
+      "sentence": 0,
+      "text": "First, an ablation: what actually helps?",
+      "start": 375.422,
+      "end": 377.947,
+      "duration": 2.525
+    },
+    {
+      "index": 89,
+      "paragraph": 32,
+      "sentence": 1,
+      "text": "If we just insert a generic  stay focused  note, without calling the N P U, tokens drop eighteen percent.",
+      "start": 378.047,
+      "end": 385.254,
+      "duration": 7.207
+    },
+    {
+      "index": 90,
+      "paragraph": 32,
+      "sentence": 2,
+      "text": "With the N P U real numbers, they drop forty percent.",
+      "start": 385.354,
+      "end": 389.364,
+      "duration": 4.01
+    },
+    {
+      "index": 91,
+      "paragraph": 32,
+      "sentence": 3,
+      "text": "So the statistics do the work.",
+      "start": 389.464,
+      "end": 391.555,
+      "duration": 2.091
+    },
+    {
+      "index": 92,
+      "paragraph": 33,
+      "sentence": 0,
+      "text": "Second, stacking both wins: Thinking Cap plus the coach.",
+      "start": 392.355,
+      "end": 395.711,
+      "duration": 3.355
+    },
+    {
+      "index": 93,
+      "paragraph": 33,
+      "sentence": 1,
+      "text": "Result ,  worse.",
+      "start": 395.81,
+      "end": 397.163,
+      "duration": 1.353
+    },
+    {
+      "index": 94,
+      "paragraph": 33,
+      "sentence": 2,
+      "text": "The N P U gave mixed signals, like  revise  and  backtrack , and Thinking Cap started second-guessing itself.",
+      "start": 397.263,
+      "end": 403.838,
+      "duration": 6.575
+    },
+    {
+      "index": 95,
+      "paragraph": 33,
+      "sentence": 3,
+      "text": "It burned sixteen thousand tokens in a single turn and hit the cap.",
+      "start": 403.938,
+      "end": 408.074,
+      "duration": 4.137
+    },
+    {
+      "index": 96,
+      "paragraph": 33,
+      "sentence": 4,
+      "text": "We aborted it.",
+      "start": 408.174,
+      "end": 409.448,
+      "duration": 1.274
+    },
+    {
+      "index": 97,
+      "paragraph": 33,
+      "sentence": 5,
+      "text": "Lesson: do not stack.",
+      "start": 409.548,
+      "end": 411.116,
+      "duration": 1.568
+    },
+    {
+      "index": 98,
+      "paragraph": 34,
+      "sentence": 0,
+      "text": "So we built the refined plugin: clean stats only, and only inject a note when the coach is confident ,  over sixty percent.",
+      "start": 411.916,
+      "end": 419.705,
+      "duration": 7.789
+    },
+    {
+      "index": 99,
+      "paragraph": 34,
+      "sentence": 1,
+      "text": "We ran it again.",
+      "start": 419.805,
+      "end": 421.216,
+      "duration": 1.411
+    },
+    {
+      "index": 100,
+      "paragraph": 34,
+      "sentence": 2,
+      "text": "The second run saved twenty eight percent of tokens instead of forty.",
+      "start": 421.316,
+      "end": 425.444,
+      "duration": 4.128
+    },
+    {
+      "index": 101,
+      "paragraph": 34,
+      "sentence": 3,
+      "text": "The direction holds, the size varies.",
+      "start": 425.544,
+      "end": 428.044,
+      "duration": 2.5
+    },
+    {
+      "index": 102,
+      "paragraph": 34,
+      "sentence": 4,
+      "text": "We say that on screen, honestly, n equals one.",
+      "start": 428.144,
+      "end": 431.863,
+      "duration": 3.72
+    },
+    {
+      "index": 103,
+      "paragraph": 35,
+      "sentence": 0,
+      "text": "Third, a trap test: a small bug-fix task where the visible test passes with the wrong answer, and a hidden check catches sloppy work.",
+      "start": 432.663,
+      "end": 440.248,
+      "duration": 7.584
+    },
+    {
+      "index": 104,
+      "paragraph": 35,
+      "sentence": 1,
+      "text": "Both with and without the coach got it right ,  no premature  done .",
+      "start": 440.348,
+      "end": 444.349,
+      "duration": 4.001
+    },
+    {
+      "index": 105,
+      "paragraph": 35,
+      "sentence": 2,
+      "text": "But on a tiny eighty second task, the coach made it take one hundred fifty seven seconds.",
+      "start": 444.449,
+      "end": 449.769,
+      "duration": 5.32
+    },
+    {
+      "index": 106,
+      "paragraph": 35,
+      "sentence": 3,
+      "text": "Overhead.",
+      "start": 449.869,
+      "end": 450.903,
+      "duration": 1.035
+    },
+    {
+      "index": 107,
+      "paragraph": 35,
+      "sentence": 4,
+      "text": "It is a tool for long tasks, not short ones.",
+      "start": 451.003,
+      "end": 454.581,
+      "duration": 3.577
+    },
+    {
+      "index": 108,
+      "paragraph": 36,
+      "sentence": 0,
+      "text": "Fourth, we tried another model, Glimmer, with the same coach.",
+      "start": 455.381,
+      "end": 459.236,
+      "duration": 3.855
+    },
+    {
+      "index": 109,
+      "paragraph": 36,
+      "sentence": 1,
+      "text": "It stopped freezing, which was progress ,  but after seventy three minutes it still had not edited a single file.",
+      "start": 459.336,
+      "end": 465.825,
+      "duration": 6.489
+    },
+    {
+      "index": 110,
+      "paragraph": 36,
+      "sentence": 2,
+      "text": "Too slow.",
+      "start": 465.925,
+      "end": 467.028,
+      "duration": 1.104
+    },
+    {
+      "index": 111,
+      "paragraph": 36,
+      "sentence": 3,
+      "text": "Shelved until someone tries lower reasoning effort.",
+      "start": 467.128,
+      "end": 470.286,
+      "duration": 3.157
+    },
+    {
+      "index": 112,
+      "paragraph": 37,
+      "sentence": 0,
+      "text": "The coach is now a plugin ,  committed, in the global config, enabled for Kwen four.",
+      "start": 471.086,
+      "end": 476.856,
+      "duration": 5.77
+    },
+    {
+      "index": 113,
+      "paragraph": 37,
+      "sentence": 1,
+      "text": "When the C P U server is off, the machine stays quiet.",
+      "start": 476.956,
+      "end": 480.894,
+      "duration": 3.939
+    },
+    {
+      "index": 114,
+      "paragraph": 37,
+      "sentence": 2,
+      "text": "The laptop can still run local coding sessions.",
+      "start": 480.994,
+      "end": 483.99,
+      "duration": 2.995
+    },
+    {
+      "index": 115,
+      "paragraph": 38,
+      "sentence": 0,
+      "text": "The scoreboard: Thinking Cap ,  down forty two percent time, same quality.",
+      "start": 484.79,
+      "end": 489.389,
+      "duration": 4.6
+    },
+    {
+      "index": 116,
+      "paragraph": 38,
+      "sentence": 1,
+      "text": "Keep.",
+      "start": 489.489,
+      "end": 490.367,
+      "duration": 0.878
+    },
+    {
+      "index": 117,
+      "paragraph": 38,
+      "sentence": 2,
+      "text": "N P U coach on stock Kwen four ,  down forty nine percent time and sixty four percent tokens, same quality.",
+      "start": 490.467,
+      "end": 498.056,
+      "duration": 7.589
+    },
+    {
+      "index": 118,
+      "paragraph": 38,
+      "sentence": 3,
+      "text": "Keep.",
+      "start": 498.156,
+      "end": 499.034,
+      "duration": 0.878
+    },
+    {
+      "index": 119,
+      "paragraph": 38,
+      "sentence": 4,
+      "text": "Stacking the two: no.",
+      "start": 499.133,
+      "end": 500.761,
+      "duration": 1.628
+    },
+    {
+      "index": 120,
+      "paragraph": 38,
+      "sentence": 5,
+      "text": "Big Moe On Edge version zero point six one ,  bugs fixed and verified, G P U prefill still waiting on one upstream issue.",
+      "start": 500.861,
+      "end": 508.6,
+      "duration": 7.739
+    },
+    {
+      "index": 121,
+      "paragraph": 38,
+      "sentence": 6,
+      "text": "Glimmer ,  not ready.",
+      "start": 508.7,
+      "end": 510.154,
+      "duration": 1.454
+    },
+    {
+      "index": 122,
+      "paragraph": 39,
+      "sentence": 0,
+      "text": "Three things to watch.",
+      "start": 510.954,
+      "end": 512.54,
+      "duration": 1.586
+    },
+    {
+      "index": 123,
+      "paragraph": 40,
+      "sentence": 0,
+      "text": "One: when that last Big Moe On Edge issue gets fixed, retry G P U prefill for Nemo Chonk.",
+      "start": 513.34,
+      "end": 519.65,
+      "duration": 6.311
+    },
+    {
+      "index": 124,
+      "paragraph": 40,
+      "sentence": 1,
+      "text": "The G P U measured almost twice the speed of the C P U, so expect a meaningful prefill boost.",
+      "start": 519.75,
+      "end": 526.144,
+      "duration": 6.394
+    },
+    {
+      "index": 125,
+      "paragraph": 41,
+      "sentence": 0,
+      "text": "Two: try the gated coach with Thinking Cap.",
+      "start": 526.944,
+      "end": 529.747,
+      "duration": 2.803
+    },
+    {
+      "index": 126,
+      "paragraph": 41,
+      "sentence": 1,
+      "text": "The earlier stack test used the old, noisier version.",
+      "start": 529.847,
+      "end": 533.671,
+      "duration": 3.824
+    },
+    {
+      "index": 127,
+      "paragraph": 42,
+      "sentence": 0,
+      "text": "Three: Glimmer with lower reasoning effort, if anyone wants a thirty B-class alternative.",
+      "start": 534.471,
+      "end": 540.064,
+      "duration": 5.593
+    },
+    {
+      "index": 128,
+      "paragraph": 43,
+      "sentence": 0,
+      "text": "The big lesson was not  buy better hardware.",
+      "start": 540.864,
+      "end": 543.586,
+      "duration": 2.722
+    },
+    {
+      "index": 129,
+      "paragraph": 44,
+      "sentence": 0,
+      "text": "We got our biggest speedup not by making the big model faster, but by making it think less ,  and letting a tiny model on an unused chip be its coach.",
+      "start": 544.386,
+      "end": 553.005,
+      "duration": 8.619
+    },
+    {
+      "index": 130,
+      "paragraph": 45,
+      "sentence": 0,
+      "text": "Same quality.",
+      "start": 553.805,
+      "end": 555.122,
+      "duration": 1.318
+    },
+    {
+      "index": 131,
+      "paragraph": 45,
+      "sentence": 1,
+      "text": "Half the time.",
+      "start": 555.222,
+      "end": 556.535,
+      "duration": 1.313
+    },
+    {
+      "index": 132,
+      "paragraph": 45,
+      "sentence": 2,
+      "text": "On a laptop.",
+      "start": 556.635,
+      "end": 558.1,
+      "duration": 1.464
+    },
+    {
+      "index": 133,
+      "paragraph": 46,
+      "sentence": 0,
+      "text": "If you want the full write-up, the GitHub issue links and the plugin are in the description.",
+      "start": 558.9,
+      "end": 564.048,
+      "duration": 5.148
+    },
+    {
+      "index": 134,
+      "paragraph": 46,
+      "sentence": 1,
+      "text": "See you in the next one.",
+      "start": 564.148,
+      "end": 565.824,
+      "duration": 1.676
+    }
+  ]
+}

@@ -41,5 +41,5 @@
 <text x="210" y="918" font-family="DejaVu Sans" font-size="26" font-weight="normal" fill="#94a3b8" text-anchor="start" opacity="1.0" >OpenCL&#x27;s re-laid expert layout can&#x27;t write one expert at a time — issue #936, still open.</text>
 <line x1="80" y1="1008" x2="1840" y2="1008" stroke="#22304d" stroke-width="2"/>
 <text x="80" y="1048" font-family="DejaVu Sans" font-size="22" font-weight="normal" fill="#64748b" text-anchor="start" opacity="1.0" >Tested on Adreno X2-90 · benchmarks/bmoe_v061_2026-12-30/</text>
-<text x="1840" y="1048" font-family="DejaVu Sans" font-size="26" font-weight="bold" fill="#94a3b8" text-anchor="end" opacity="1.0" >X2 LAB</text>
+<text x="1840" y="1048" font-family="DejaVu Sans" font-size="26" font-weight="bold" fill="#94a3b8" text-anchor="end" opacity="1.0" >X2 LLM LAB</text>
 </svg>

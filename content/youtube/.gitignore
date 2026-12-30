@@ -1,0 +1,14 @@
+# local tooling / large generated working files
+.venv/
+scripts/node_modules/
+ep01-faster-local-ai/raw/*
+!ep01-faster-local-ai/raw/.gitkeep
+ep01-faster-local-ai/audio/paragraphs_*/
+ep01-faster-local-ai/audio/sentences_*/
+ep01-faster-local-ai/audio/*.wav
+ep01-faster-local-ai/audio/normalized_text.txt
+ep01-faster-local-ai/audio/lexicon-custom.txt
+ep01-faster-local-ai/draft/*.mp4
+ep01-faster-local-ai/draft/slides_*.txt
+ep01-faster-local-ai/draft/cues_*.json
+ep01-faster-local-ai/draft/animatic_*.mp4

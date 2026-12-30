@@ -1,11 +1,13 @@
 # EP. 01 — "We made a laptop AI twice as fast"
 
-**Channel:** X2 Lab · **Topic:** Snapdragon X2 Elite Extreme, local AI, no NVIDIA
+**Channel:** X2 LLM Lab · **Topic:** Snapdragon X2 Elite Extreme, local AI, no NVIDIA
 **Target runtime:** 8:50–9:20 · **Format:** faceless explainer (screen capture + data cards + voiceover)
 **Voice:** plain, calm, first-person plural ("we tested", "it didn't work")
 **Assets:** all cards/charts live in `assets/png/` (SVG in `assets/svg/`, regenerate with `scripts/package.json` → `npm run assets`)
 
 > **Rule for this channel:** every claim on screen is backed by a log or a file in the repo. Where a number is n=1, say so on screen.
+>
+> **Actual cut timings:** the timestamps in this script are shooting estimates. The TTS draft (`audio/vo_ep01_michael.mp3`, 8:57) and its 33-slide cut list (`draft/cues_michael.json`) are the reference for the final edit; chapter timestamps in `youtube-metadata.md` match the draft.
 
 ---
 

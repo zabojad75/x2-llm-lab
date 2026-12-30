@@ -21,8 +21,8 @@
 <text x="330" y="760" font-family="DejaVu Sans Mono" font-size="120" font-weight="bold" fill="#22304d" text-anchor="middle" opacity="1.0" >X2</text>
 <rect x="2080" y="570" width="300" height="300" fill="none" rx="40" stroke="#22304d" stroke-width="6" opacity="0.8"/>
 <text x="2230" y="760" font-family="DejaVu Sans Mono" font-size="120" font-weight="bold" fill="#22304d" text-anchor="middle" opacity="1.0" >X2</text>
-<text x="1280" y="660" font-family="DejaVu Sans" font-size="190" font-weight="bold" fill="#f1f5f9" text-anchor="middle" opacity="1.0" letter-spacing="12">X2 LAB</text>
-<rect x="1080" y="710" width="400" height="10" fill="#a3e635" rx="5" stroke="none" stroke-width="0" opacity="1.0"/>
+<text x="1280" y="660" font-family="DejaVu Sans" font-size="168" font-weight="bold" fill="#f1f5f9" text-anchor="middle" opacity="1.0" letter-spacing="10">X2 LLM LAB</text>
+<rect x="1050" y="710" width="460" height="10" fill="#a3e635" rx="5" stroke="none" stroke-width="0" opacity="1.0"/>
 <text x="1280" y="810" font-family="DejaVu Sans" font-size="62" font-weight="bold" fill="#22d3ee" text-anchor="middle" opacity="1.0" >Local AI on Snapdragon X2 Elite</text>
 <text x="1280" y="890" font-family="DejaVu Sans" font-size="44" font-weight="normal" fill="#94a3b8" text-anchor="middle" opacity="1.0" >Benchmarks · hacks · honest numbers</text>
 </svg>

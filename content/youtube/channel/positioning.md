@@ -1,12 +1,12 @@
-# Channel strategy — X2 Lab
+# Channel strategy — X2 LLM Lab
 
 ## Name & handle
 
-- **Recommended:** **X2 Lab** — short, says "lab/benchmarks", scales beyond one chip generation.
-- Alternatives: "Snapdragon X2 Lab" (most searchable), "X2 Diaries", "On-Device X2", "Elite Bench".
+- **Recommended:** **X2 LLM Lab** — short, says "lab/benchmarks", scales beyond one chip generation.
+- Alternatives: "Snapdragon X2 LLM Lab" (most searchable), "X2 Diaries", "On-Device X2", "Elite Bench".
 - Handle suggestions: `@x2lab`, `@x2lab.ai`, `@snapdragonx2lab`.
 - Channel keywords (YouTube settings → keywords): `Snapdragon X2 Elite, X2 Elite Extreme, Qualcomm, local AI, NPU, Adreno, Windows on ARM, WSL2, llama.cpp, on-device AI`.
-- All assets use **X2 LAB**; to rename, change the `brand` strings and regenerate (`content/youtube/scripts/`).
+- All assets use **X2 LLM LAB**; to rename, change the `brand` strings and regenerate (`content/youtube/scripts/`).
 
 ## One-line promise
 
@@ -58,7 +58,7 @@ Defined in `content/youtube/scripts/gen_assets.py` (regenerate everything with `
 
 - Font: DejaVu Sans Bold for headlines, DejaVu Sans Mono for big stats (rendered via `sharp`; swap in Inter + JetBrains Mono in the editor if you want a more produced look).
 - Chapter cards: `PART NN` kicker, big title, subtitle, lime underline.
-- Thumbnail formula: **big real number + 3–5 word stake + chip/hardware cue**; lime for the win, white for contrast; test A vs B.
+- Thumbnail formula: **big real number or clear claim + 3–5 word stake + chip/hardware cue**; lime for the win, white for contrast. EP.01 variants: `thumb-a` "FASTER QWEN USING THE NPU" (recommended), `thumb-b` "2.5h → 1h 19m", `thumb-c` "THE NPU MADE QWEN 2× FASTER".
 - Channel assets: `channel/assets/png/avatar.png` (800×800), `channel/assets/png/banner.png` (2560×1440, safe area centered).
 
 ## Voice & tone
@@ -79,7 +79,7 @@ Defined in `content/youtube/scripts/gen_assets.py` (regenerate everything with `
 ## Channel description (YouTube "About", ≤ 1000 chars)
 
 ```
-X2 Lab is about local AI on the Snapdragon X2 Elite — real benchmarks, clear wins, and honest numbers.
+X2 LLM Lab is about local AI on the Snapdragon X2 Elite — real benchmarks, clear wins, and honest numbers.
 
 We run LLMs on a Snapdragon X2 Elite Extreme laptop (48 GB, Adreno X2-90, Hexagon NPU), measure what actually helps, and publish the logs, settings and open-source fixes behind every video.
 
@@ -102,7 +102,7 @@ Subscribe if you want to know what this laptop can really do.
 
 **0:30** `[card-v061.png]` **VO:** "And we found real bugs in the GPU stack, reported them, and tested the fixes on this exact laptop."
 
-**0:37** `[avatar/banner + end-card.png]` **VO:** "X2 Lab. Benchmarks, hacks, honest numbers — local AI on the Snapdragon X2 Elite. Full story in episode one."
+**0:37** `[avatar/banner + end-card.png]` **VO:** "X2 LLM Lab. Benchmarks, hacks, honest numbers — local AI on the Snapdragon X2 Elite. Full story in episode one."
 
 ## Video backlog (next 12)
 

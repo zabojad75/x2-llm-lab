@@ -1,4 +1,4 @@
-# X2 Lab — YouTube channel content
+# X2 LLM Lab — YouTube channel content
 
 Channel about **local AI on Snapdragon X2 Elite**. Everything here is derived from the benchmark logs in `benchmarks/` and the plugin/commits in this repo.
 
@@ -8,13 +8,17 @@ content/youtube/
 ├── ASSISTANCE-NEEDED.md          ← decisions + footage/voice items needed from you
 ├── channel/
 │   ├── positioning.md            ← name, promise, audience, format, backlog, trailer script, About text
+│   ├── editing-guide.md          ← editor choice (Clipchamp, native ARM64), local TTS/draft workflow
 │   └── assets/{svg,png}/         ← avatar.png (800×800), banner.png (2560×1440)
 ├── ep01-faster-local-ai/
 │   ├── script.md                 ← 9-min shooting script (VO + visuals + fact-check)
 │   ├── voiceover.txt             ← VO-only text for TTS/reading
 │   ├── shotlist.md               ← 27-row timeline + exact recording commands
 │   ├── youtube-metadata.md       ← titles, description, chapters, tags, pinned comment, Shorts, checklist
-│   └── assets/{svg,png}/         ← 24 ready cards/charts/thumbnails (1920×1080 + 1280×720)
+│   ├── audio/                    ← TTS voiceovers (michael 8:57, heart 9:26), timing JSON, SRT captions
+│   ├── draft/                    ← animatic_ep01_michael.mp4 (8:57, 1080p30, local ffmpeg draft)
+│   ├── raw/                      ← your OBS screen captures (C01…C10)
+│   └── assets/{svg,png}/         ← cards/charts/thumbnails (27 SVG → PNG at 2×)
 └── scripts/
     ├── gen_assets.py             ← regenerates every SVG from the numbers in the reports
     ├── svg_to_png.mjs            ← converts SVG → PNG via sharp
@@ -53,7 +57,7 @@ All PNGs are rendered from 1920×1080 SVG at 2× (3840×2160; thumbnails 2560×1
 | `chart-scoreboard.png` | keep vs drop/wait |
 | `card-next.png` | next three experiments |
 | `end-card.png` | close |
-| `thumb-a.png` / `thumb-b.png` (1280×720) | A/B thumbnails |
+| `thumb-a.png` / `thumb-b.png` / `thumb-c.png` (1280×720) | 3 thumbnail variants (A/B/C) |
 
 Channel: `channel/assets/png/avatar.png` (800×800), `banner.png` (2560×1440).
 

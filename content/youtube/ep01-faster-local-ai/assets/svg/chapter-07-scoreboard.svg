@@ -21,5 +21,5 @@
 <text x="110" y="470" font-family="DejaVu Sans" font-size="108" font-weight="bold" fill="#f1f5f9" text-anchor="start" opacity="1.0" >Where we landed</text>
 <text x="110" y="570" font-family="DejaVu Sans" font-size="44" font-weight="normal" fill="#94a3b8" text-anchor="start" opacity="1.0" >The scoreboard</text>
 <rect x="110" y="660" width="220" height="8" fill="#a3e635" rx="4" stroke="none" stroke-width="0" opacity="1.0"/>
-<text x="110" y="1010" font-family="DejaVu Sans" font-size="30" font-weight="bold" fill="#94a3b8" text-anchor="start" opacity="1.0" letter-spacing="4">X2 LAB</text>
+<text x="110" y="1010" font-family="DejaVu Sans" font-size="30" font-weight="bold" fill="#94a3b8" text-anchor="start" opacity="1.0" letter-spacing="4">X2 LLM LAB</text>
 </svg>

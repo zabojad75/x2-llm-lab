@@ -41,5 +41,5 @@
 <text x="104" y="982" font-family="DejaVu Sans" font-size="25" font-weight="normal" fill="#fbbf24" text-anchor="start" opacity="1.0" >But streamed GPU prefill on NemoChonk is still blocked by #936 (single-expert write into the re-laid tensor).</text>
 <line x1="80" y1="1008" x2="1840" y2="1008" stroke="#22304d" stroke-width="2"/>
 <text x="80" y="1048" font-family="DejaVu Sans" font-size="22" font-weight="normal" fill="#64748b" text-anchor="start" opacity="1.0" >Source: benchmarks/bmoe_v061_2026-12-30/plan_noenv.txt</text>
-<text x="1840" y="1048" font-family="DejaVu Sans" font-size="26" font-weight="bold" fill="#94a3b8" text-anchor="end" opacity="1.0" >X2 LAB</text>
+<text x="1840" y="1048" font-family="DejaVu Sans" font-size="26" font-weight="bold" fill="#94a3b8" text-anchor="end" opacity="1.0" >X2 LLM LAB</text>
 </svg>

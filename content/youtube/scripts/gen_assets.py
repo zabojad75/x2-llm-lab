@@ -78,7 +78,7 @@ def base(w, h):
     return out
 
 
-def footer(w, h, source, brand="X2 LAB"):
+def footer(w, h, source, brand="X2 LLM LAB"):
     return [
         f'<line x1="80" y1="{h-72}" x2="{w-80}" y2="{h-72}" stroke="{STROKE}" stroke-width="2"/>',
         text(80, h - 32, source, 22, DIM),
@@ -284,7 +284,7 @@ def chapter_card(num, title, sub, fname):
     parts.append(text(110, 470, title, 108, TEXT, "bold"))
     parts.append(text(110, 570, sub, 44, MUTED))
     parts.append(rect(110, 660, 220, 8, LIME, rx=4))
-    parts.append(text(110, 1010, "X2 LAB", 30, MUTED, "bold", extra='letter-spacing="4"'))
+    parts.append(text(110, 1010, "X2 LLM LAB", 30, MUTED, "bold", extra='letter-spacing="4"'))
     save(EP / fname, svg(w, h, parts))
 
 
@@ -392,8 +392,8 @@ def card_next():
 def end_card():
     w, h = 1920, 1080
     parts = base(w, h)
-    parts.append(text(960, 380, "X2 LAB", 150, TEXT, "bold", anchor="middle", extra='letter-spacing="8"'))
-    parts.append(rect(760, 430, 400, 8, LIME, rx=4))
+    parts.append(text(960, 380, "X2 LLM LAB", 126, TEXT, "bold", anchor="middle", extra='letter-spacing="8"'))
+    parts.append(rect(730, 425, 460, 8, LIME, rx=4))
     parts.append(text(960, 520, "Local AI on Snapdragon X2 Elite", 46, CYAN, "bold", anchor="middle"))
     parts.append(text(960, 600, "Benchmarks · hacks · honest numbers", 34, MUTED, anchor="middle"))
     parts.append(text(960, 760, "Full write-up & links in the description", 32, MUTED, anchor="middle"))
@@ -403,21 +403,34 @@ def end_card():
 
 
 def thumbs():
-    # Thumbnail A
     w, h = 1280, 720
+
+    # Thumbnail A — direct ask: "Faster Qwen using the NPU"
+    parts = base(w, h)
+    parts.append(f'<rect x="0" y="0" width="{w}" height="{h}" fill="#070b14" opacity="0.55"/>')
+    parts.append(text(56, 92, "SNAPDRAGON X2 ELITE · NO NVIDIA", 34, CYAN, "bold", extra='letter-spacing="2"'))
+    parts.append(text(56, 260, "FASTER QWEN", 136, TEXT, "bold"))
+    parts.append(text(56, 400, "USING THE NPU", 112, LIME, "bold"))
+    parts.append(text(56, 505, "−49% wall time · same quality", 46, TEXT, "bold"))
+    parts.append(text(56, 650, "Snapdragon X2 Elite Extreme", 36, MUTED))
+    # badge bottom-right
+    parts.append(rect(1010, 462, 210, 190, PANEL, rx=28, stroke=LIME, sw=6))
+    parts.append(text(1115, 558, "−49%", 62, LIME, "bold", anchor="middle"))
+    parts.append(text(1115, 617, "WALL TIME", 23, MUTED, "bold", anchor="middle"))
+    save(EP / "thumb-a.svg", svg(w, h, parts))
+
+    # Thumbnail B — the number story with chip motif
     parts = base(w, h)
     parts.append(f'<rect x="0" y="0" width="{w}" height="{h}" fill="#070b14" opacity="0.55"/>')
     parts.append(text(64, 108, "LOCAL 35B AI · NO NVIDIA", 38, CYAN, "bold", extra='letter-spacing="3"'))
     parts.append(text(64, 275, "2.5h", 155, TEXT, "bold"))
-    parts.append(text(64, 435, "→ 1h 18m", 132, LIME, "bold"))
+    parts.append(text(64, 435, "→ 1h 19m", 126, LIME, "bold"))
     parts.append(text(64, 548, "SAME QUALITY ✓", 56, TEXT, "bold"))
     parts.append(text(64, 640, "Snapdragon X2 Elite Extreme", 40, MUTED))
-    # chip motif right
     parts.append('<g opacity="0.9">')
     parts.append(rect(950, 190, 260, 260, PANEL, rx=34, stroke=CYAN, sw=6))
     parts.append(rect(1005, 245, 150, 150, "#0b1220", rx=22, stroke=STROKE, sw=4))
     parts.append(text(1080, 343, "X2", 74, CYAN, "bold", anchor="middle", mono=True))
-    # pins hugging the chip
     for i in range(4):
         p = 250 + i * 48
         parts.append(f'<rect x="920" y="{p}" width="30" height="12" fill="{CYAN}" opacity="0.7"/>')
@@ -425,21 +438,17 @@ def thumbs():
         parts.append(f'<rect x="{970 + i * 52}" y="160" width="12" height="30" fill="{CYAN}" opacity="0.7"/>')
         parts.append(f'<rect x="{970 + i * 52}" y="450" width="12" height="30" fill="{CYAN}" opacity="0.7"/>')
     parts.append('</g>')
-    save(EP / "thumb-a.svg", svg(w, h, parts))
+    save(EP / "thumb-b.svg", svg(w, h, parts))
 
-    # Thumbnail B
+    # Thumbnail C — curiosity variant
     parts = base(w, h)
     parts.append(f'<rect x="0" y="0" width="{w}" height="{h}" fill="#070b14" opacity="0.55"/>')
-    parts.append(text(64, 100, "SNAPDRAGON X2 ELITE", 36, CYAN, "bold", extra='letter-spacing="3"'))
-    parts.append(text(64, 245, "THE NPU", 128, TEXT, "bold"))
-    parts.append(text(64, 395, "IS THE SECRET", 100, LIME, "bold"))
-    parts.append(text(64, 510, "3 questions per turn → −49% time", 44, TEXT, "bold"))
-    parts.append(text(64, 610, "A tiny 1.2B coach on the Hexagon NPU", 38, MUTED))
-    # badge
-    parts.append(rect(1040, 430, 190, 190, PANEL, rx=28, stroke=LIME, sw=6))
-    parts.append(text(1135, 520, "−49%", 58, LIME, "bold", anchor="middle"))
-    parts.append(text(1135, 578, "WALL TIME", 23, MUTED, "bold", anchor="middle"))
-    save(EP / "thumb-b.svg", svg(w, h, parts))
+    parts.append(text(56, 96, "LOCAL 35B AI · NO NVIDIA", 36, CYAN, "bold", extra='letter-spacing="3"'))
+    parts.append(text(56, 255, "THE NPU MADE", 104, TEXT, "bold"))
+    parts.append(text(56, 395, "QWEN 2× FASTER", 112, LIME, "bold"))
+    parts.append(text(56, 505, "2.5h → 1h 19m · same quality", 46, TEXT, "bold"))
+    parts.append(text(56, 630, "A tiny 1.2B coach on the Hexagon NPU", 34, MUTED))
+    save(EP / "thumb-c.svg", svg(w, h, parts))
 
 
 def channel_assets():
@@ -449,20 +458,19 @@ def channel_assets():
 <stop offset="0" stop-color="{BG1}"/><stop offset="1" stop-color="{BG2}"/></linearGradient></defs>'''
     parts = [defs, f'<rect width="{w}" height="{h}" fill="url(#bg)"/>',
              f'<circle cx="400" cy="400" r="330" fill="none" stroke="{CYAN}" stroke-width="10" opacity="0.35"/>']
-    parts.append(text(400, 450, "X2", 230, CYAN, "bold", anchor="middle", mono=True))
-    parts.append(rect(250, 520, 300, 10, LIME, rx=5))
-    parts.append(text(400, 610, "LAB", 110, TEXT, "bold", anchor="middle", extra='letter-spacing="10"'))
+    parts.append(text(400, 420, "X2", 210, CYAN, "bold", anchor="middle", mono=True))
+    parts.append(rect(250, 480, 300, 10, LIME, rx=5))
+    parts.append(text(400, 585, "LLM LAB", 84, TEXT, "bold", anchor="middle", extra='letter-spacing="4"'))
     save(CH / "avatar.svg", svg(w, h, parts))
 
     # Banner 2560x1440 (safe area centre 1546x423)
     w, h = 2560, 1440
     parts = base(w, h)
-    # decorative chip left/right outside safe area
     for cx in (330, 2230):
         parts.append(rect(cx - 150, 570, 300, 300, "none", rx=40, stroke=STROKE, sw=6, opacity=0.8))
         parts.append(text(cx, 760, "X2", 120, STROKE, "bold", anchor="middle", mono=True))
-    parts.append(text(1280, 660, "X2 LAB", 190, TEXT, "bold", anchor="middle", extra='letter-spacing="12"'))
-    parts.append(rect(1080, 710, 400, 10, LIME, rx=5))
+    parts.append(text(1280, 660, "X2 LLM LAB", 168, TEXT, "bold", anchor="middle", extra='letter-spacing="10"'))
+    parts.append(rect(1050, 710, 460, 10, LIME, rx=5))
     parts.append(text(1280, 810, "Local AI on Snapdragon X2 Elite", 62, CYAN, "bold", anchor="middle"))
     parts.append(text(1280, 890, "Benchmarks · hacks · honest numbers", 44, MUTED, anchor="middle"))
     save(CH / "banner.svg", svg(w, h, parts))

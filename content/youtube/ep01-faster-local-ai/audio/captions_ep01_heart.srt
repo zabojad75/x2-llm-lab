@@ -1,0 +1,610 @@
+1
+00:00:00,350 --> 00:00:05,935
+Imagine asking your laptop to build a real coding project — not a toy, a full
+multi-file job.
+
+2
+00:00:05,935 --> 00:00:11,339
+And it sits there for two and a half hours and burns two hundred thousand tokens
+doing it.
+
+3
+00:00:12,139 --> 00:00:15,927
+That is what happened on my Snapdragon laptop.
+
+4
+00:00:15,927 --> 00:00:17,163
+No NVIDIA card.
+
+5
+00:00:17,163 --> 00:00:17,904
+No cloud.
+
+6
+00:00:17,904 --> 00:00:20,292
+Everything running on-device.
+
+7
+00:00:21,092 --> 00:00:25,178
+Today: how we cut that time almost in half, what failed along the way,
+
+8
+00:00:25,178 --> 00:00:29,614
+and the surprise part of the laptop that turned out to be the secret weapon.
+
+9
+00:00:30,414 --> 00:00:37,283
+The machine is a Snapdragon X2 Elite Extreme: an ARM processor, 48 gigabytes of
+shared memory,
+
+10
+00:00:37,283 --> 00:00:39,767
+and an Adreno X2-90 graphics chip.
+
+11
+00:00:39,767 --> 00:00:43,421
+It is a phone-style chip scaled up to laptop size.
+
+12
+00:00:44,221 --> 00:00:45,952
+The model is Qwen4-35B.
+
+13
+00:00:45,952 --> 00:00:51,068
+It is a mixture-of-experts model: 35 billion parameters in the file,
+
+14
+00:00:51,068 --> 00:00:54,605
+but only about 3 billion wake up for each word.
+
+15
+00:00:54,605 --> 00:00:57,464
+That is why it can run locally at all.
+
+16
+00:00:58,264 --> 00:01:03,338
+Our benchmark task is called M4p2 — a realistic coding job.
+
+17
+00:01:03,338 --> 00:01:08,240
+On the untouched setup it took: 153 minutes of wall time.
+
+18
+00:01:08,240 --> 00:01:10,132
+198,000 output tokens.
+
+19
+00:01:10,132 --> 00:01:13,486
+133 assistant turns and 172 tool calls.
+
+20
+00:01:13,486 --> 00:01:21,656
+And one compaction: the context filled up, so the model summarized everything and
+started over.
+
+21
+00:01:22,456 --> 00:01:24,642
+Two rules for every experiment.
+
+22
+00:01:24,642 --> 00:01:28,520
+One: keep the machine quiet, no other apps burning CPU.
+
+23
+00:01:28,520 --> 00:01:32,115
+Two: never let it get worse just to make it faster.
+
+24
+00:01:32,115 --> 00:01:34,583
+Same quality, or it does not count.
+
+25
+00:01:35,383 --> 00:01:42,771
+First instinct: there is software that puts the model's expert layers in the GPU
+cache to speed things up.
+
+26
+00:01:42,771 --> 00:01:43,817
+Sounds perfect.
+
+27
+00:01:44,617 --> 00:01:46,566
+Except — no ARM build.
+
+28
+00:01:46,566 --> 00:01:50,818
+It only ships for x86 and big workstation cards.
+
+29
+00:01:50,818 --> 00:01:53,033
+Our laptop cannot run it.
+
+30
+00:01:53,033 --> 00:01:53,830
+Dead end.
+
+31
+00:01:53,830 --> 00:01:54,539
+Move on.
+
+32
+00:01:55,339 --> 00:01:57,131
+That is down number one.
+
+33
+00:01:57,931 --> 00:02:04,029
+There is a reason the model was slow: it writes a huge amount of thinking before
+every answer.
+
+34
+00:02:04,029 --> 00:02:06,884
+Thousands of words of reasoning, every turn.
+
+35
+00:02:07,684 --> 00:02:10,803
+We found a community fine-tune called ThinkingCap.
+
+36
+00:02:10,803 --> 00:02:13,798
+Same base model, trained to reason more briefly.
+
+37
+00:02:14,598 --> 00:02:20,966
+On the same task: time went from 153 minutes to 90 minutes — down 42 percent.
+
+38
+00:02:20,966 --> 00:02:23,695
+Output tokens dropped 47 percent.
+
+39
+00:02:23,695 --> 00:02:26,507
+Reasoning text dropped 57 percent.
+
+40
+00:02:26,507 --> 00:02:29,319
+Compactions went from one to zero.
+
+41
+00:02:29,319 --> 00:02:29,980
+Quality?
+
+42
+00:02:29,980 --> 00:02:30,807
+Identical.
+
+43
+00:02:30,807 --> 00:02:37,010
+The tests passed, the build was clean, and it solved the task in 106 turns.
+
+44
+00:02:37,810 --> 00:02:39,814
+That is a real win already.
+
+45
+00:02:39,814 --> 00:02:42,634
+Same answer quality, half the chatter.
+
+46
+00:02:43,434 --> 00:02:44,781
+One small side bonus:
+
+47
+00:02:44,781 --> 00:02:51,964
+we also rigged up a multi-token-prediction head — a small piece that lets the model
+guess its next words faster.
+
+48
+00:02:51,964 --> 00:02:53,439
+It gave a modest boost.
+
+49
+00:02:53,439 --> 00:02:57,672
+Getting that piece out of the big model file was fragile at first:
+
+50
+00:02:57,672 --> 00:03:01,392
+the file has to start at exactly the right byte alignment.
+
+51
+00:03:01,392 --> 00:03:04,407
+One misalignment and the model decodes garbage.
+
+52
+00:03:04,407 --> 00:03:11,077
+We fixed it, the extracted piece is byte-for-byte identical, and 72 percent of its
+guesses are accepted.
+
+53
+00:03:11,077 --> 00:03:12,873
+Not bad for a bonus feature.
+
+54
+00:03:13,673 --> 00:03:19,514
+There is a second model we use: NemoChonk-95B — huge, 95 billion parameters.
+
+55
+00:03:19,514 --> 00:03:22,127
+It is slow for a different reason.
+
+56
+00:03:22,127 --> 00:03:27,199
+Before it can say a word, it has to read your entire prompt first.
+
+57
+00:03:27,199 --> 00:03:35,653
+That step is called prefill, and on this laptop it is painfully slow: about 30
+tokens a second, instead of 80.
+
+58
+00:03:36,453 --> 00:03:44,835
+A community project called BigMoeOnEdge lets a small slice of the model stream from
+disk onto the GPU.
+
+59
+00:03:44,835 --> 00:03:46,807
+That should fix prefill.
+
+60
+00:03:46,807 --> 00:03:53,380
+On paper, the GPU is much faster: 205 gigabytes a second versus 115 for the CPU.
+
+61
+00:03:53,380 --> 00:03:55,106
+Almost twice as fast.
+
+62
+00:03:55,906 --> 00:03:58,269
+We tried it, and it crashed instantly.
+
+63
+00:03:58,269 --> 00:04:02,623
+The OpenCL layer of the graphics driver died in the middle of startup.
+
+64
+00:04:03,423 --> 00:04:09,899
+So we dug through the source code, found the exact line, and reported it upstream on
+GitHub with a workaround.
+
+65
+00:04:09,899 --> 00:04:13,785
+A few days later the developer shipped a pre-release with the fix.
+
+66
+00:04:13,785 --> 00:04:16,847
+We downloaded it and tested it on the real hardware.
+
+67
+00:04:17,647 --> 00:04:24,661
+The result: no crash, no workaround flags, and the GPU probes cleanly at that 205
+gigabytes a second.
+
+68
+00:04:24,661 --> 00:04:31,189
+The planner even refuses the broken setup up front, with the reason, instead of
+failing later.
+
+69
+00:04:31,989 --> 00:04:32,659
+So...
+
+70
+00:04:32,659 --> 00:04:33,194
+win?
+
+71
+00:04:33,194 --> 00:04:34,132
+Partly.
+
+72
+00:04:34,932 --> 00:04:38,264
+Because it still does not turn on GPU prefill.
+
+73
+00:04:38,264 --> 00:04:43,334
+The last blocker is technical: to stream prefill one expert at a time,
+
+74
+00:04:43,334 --> 00:04:47,752
+the GPU's memory layout has to allow writing a single expert.
+
+75
+00:04:47,752 --> 00:04:48,911
+It does not yet.
+
+76
+00:04:48,911 --> 00:04:52,605
+That issue is still open, with no fix in a release.
+
+77
+00:04:53,405 --> 00:04:57,161
+So NemoChonk's slow prefill stays slow — for now.
+
+78
+00:04:57,161 --> 00:04:59,691
+Good bug hunting, no speedup yet.
+
+79
+00:05:00,491 --> 00:05:02,011
+Here is the pivot.
+
+80
+00:05:02,811 --> 00:05:07,697
+The laptop has a third chip that nobody was using: the NPU.
+
+81
+00:05:07,697 --> 00:05:11,590
+A tiny AI accelerator built for small, fast AI.
+
+82
+00:05:12,390 --> 00:05:17,084
+What if, instead of making the big model faster, we gave it a coach?
+
+83
+00:05:17,884 --> 00:05:21,623
+We put a tiny 1.2-billion-parameter model on the NPU.
+
+84
+00:05:21,623 --> 00:05:28,609
+After every step, the coach gets a short summary and answers three questions: Should
+we keep going?
+
+85
+00:05:28,609 --> 00:05:29,737
+Are we finished?
+
+86
+00:05:29,737 --> 00:05:31,078
+How confident am I?
+
+87
+00:05:31,878 --> 00:05:35,896
+Then we feed that back to the big model as a short, neutral note.
+
+88
+00:05:36,696 --> 00:05:38,436
+The coach does not code.
+
+89
+00:05:38,436 --> 00:05:39,740
+It does not think.
+
+90
+00:05:39,740 --> 00:05:42,422
+It just keeps the big model on track.
+
+91
+00:05:43,222 --> 00:05:53,326
+On the stock Qwen4 — no fine-tune, just the coach: time went from 153 minutes to 79
+minutes — down 49 percent.
+
+92
+00:05:53,326 --> 00:05:56,357
+Output tokens dropped 64 percent.
+
+93
+00:05:56,357 --> 00:05:58,746
+Turns went from 133 to 55.
+
+94
+00:05:58,746 --> 00:06:00,491
+Quality: identical.
+
+95
+00:06:01,291 --> 00:06:04,377
+That is a bigger win than the fine-tune.
+
+96
+00:06:04,377 --> 00:06:11,476
+And it cost almost nothing: 53 quick NPU calls, 13 seconds in total across an
+hour-long run.
+
+97
+00:06:12,276 --> 00:06:14,622
+It sounds too good, so we poked at it.
+
+98
+00:06:15,422 --> 00:06:18,396
+First, an ablation: what actually helps?
+
+99
+00:06:18,396 --> 00:06:25,607
+If we just insert a generic "stay focused" note, without calling the NPU, tokens
+drop 18 percent.
+
+100
+00:06:25,607 --> 00:06:29,325
+With the NPU's real numbers, they drop 40 percent.
+
+101
+00:06:29,325 --> 00:06:31,555
+So the statistics do the work.
+
+102
+00:06:32,355 --> 00:06:36,205
+Second, stacking both wins: ThinkingCap plus the coach.
+
+103
+00:06:36,205 --> 00:06:37,255
+Result — worse.
+
+104
+00:06:37,255 --> 00:06:44,676
+The NPU gave mixed signals, like "revise" and "backtrack", and ThinkingCap started
+second-guessing itself.
+
+105
+00:06:44,676 --> 00:06:48,666
+It burned 16,000 tokens in a single turn and hit the cap.
+
+106
+00:06:48,666 --> 00:06:49,646
+We aborted it.
+
+107
+00:06:49,646 --> 00:06:51,116
+Lesson: do not stack.
+
+108
+00:06:51,916 --> 00:06:55,496
+So we built the refined plugin: clean stats only,
+
+109
+00:06:55,496 --> 00:07:00,538
+and only inject a note when the coach is confident — over 60 percent.
+
+110
+00:07:00,538 --> 00:07:01,707
+We ran it again.
+
+111
+00:07:01,707 --> 00:07:05,799
+The second run saved 28 percent of tokens instead of 40.
+
+112
+00:07:05,799 --> 00:07:08,502
+The direction holds, the size varies.
+
+113
+00:07:08,502 --> 00:07:11,863
+We say that on screen, honestly, n equals one.
+
+114
+00:07:12,663 --> 00:07:19,093
+Third, a trap test: a small bug-fix task where the visible test passes with the
+wrong answer,
+
+115
+00:07:19,093 --> 00:07:21,790
+and a hidden check catches sloppy work.
+
+116
+00:07:21,790 --> 00:07:26,422
+Both with and without the coach got it right — no premature "done".
+
+117
+00:07:26,422 --> 00:07:30,916
+But on a tiny 80-second task, the coach made it take 157 seconds.
+
+118
+00:07:30,916 --> 00:07:31,539
+Overhead.
+
+119
+00:07:31,539 --> 00:07:34,581
+It is a tool for long tasks, not short ones.
+
+120
+00:07:35,381 --> 00:07:39,477
+Fourth, we tried another model, Glimmer, with the same coach.
+
+121
+00:07:39,477 --> 00:07:46,258
+It stopped freezing, which was progress — but after 73 minutes it still had not
+edited a single file.
+
+122
+00:07:46,258 --> 00:07:46,862
+Too slow.
+
+123
+00:07:46,862 --> 00:07:50,286
+Shelved until someone tries lower reasoning effort.
+
+124
+00:07:51,086 --> 00:07:56,813
+The coach is now a plugin — committed, in the global config, enabled for Qwen4.
+
+125
+00:07:56,813 --> 00:08:00,583
+When the CPU server is off, the machine stays quiet.
+
+126
+00:08:00,583 --> 00:08:03,990
+The laptop can still run local coding sessions.
+
+127
+00:08:04,790 --> 00:08:10,360
+The scoreboard: ThinkingCap — down 42 percent time, same quality.
+
+128
+00:08:10,360 --> 00:08:10,788
+Keep.
+
+129
+00:08:10,788 --> 00:08:17,986
+NPU coach on stock Qwen4 — down 49 percent time and 64 percent tokens, same quality.
+
+130
+00:08:17,986 --> 00:08:18,415
+Keep.
+
+131
+00:08:18,415 --> 00:08:20,214
+Stacking the two: no.
+
+132
+00:08:20,214 --> 00:08:28,440
+BigMoeOnEdge v0.61.0 — bugs fixed and verified, GPU prefill still waiting on one
+upstream issue.
+
+133
+00:08:28,440 --> 00:08:30,154
+Glimmer — not ready.
+
+134
+00:08:30,954 --> 00:08:32,540
+Three things to watch.
+
+135
+00:08:33,340 --> 00:08:39,704
+One: when that last BigMoeOnEdge issue gets fixed, retry GPU prefill for NemoChonk.
+
+136
+00:08:39,704 --> 00:08:46,144
+The GPU measured almost twice the CPU's speed, so expect a meaningful prefill boost.
+
+137
+00:08:46,944 --> 00:08:49,918
+Two: try the gated coach with ThinkingCap.
+
+138
+00:08:49,918 --> 00:08:53,671
+The earlier stack test used the old, noisier version.
+
+139
+00:08:54,471 --> 00:09:00,064
+Three: Glimmer with lower reasoning effort, if anyone wants a 30B-class alternative.
+
+140
+00:09:00,864 --> 00:09:03,586
+The big lesson was not "buy better hardware."
+
+141
+00:09:04,386 --> 00:09:07,997
+We got our biggest speedup not by making the big model faster,
+
+142
+00:09:07,997 --> 00:09:13,005
+but by making it think less — and letting a tiny model on an unused chip be its
+coach.
+
+143
+00:09:13,805 --> 00:09:15,237
+Same quality.
+
+144
+00:09:15,237 --> 00:09:16,778
+Half the time.
+
+145
+00:09:16,778 --> 00:09:18,100
+On a laptop.
+
+146
+00:09:18,900 --> 00:09:24,391
+If you want the full write-up, the GitHub issue links and the plugin are in the
+description.
+
+147
+00:09:24,391 --> 00:09:25,824
+See you in the next one.

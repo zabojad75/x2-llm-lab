@@ -3,6 +3,8 @@
 Companion to `script.md`. Everything marked **ASSET** already exists in `assets/png/`.
 Everything marked **CAPTURE** is a real screen recording you need to make (or I can cut around if you skip it).
 
+The timestamps below are the shooting estimates; the TTS draft `draft/animatic_ep01_michael.mp4` (8:57) and `draft/cues_michael.json` give the exact per-slide cut points already aligned to the voiceover.
+
 **Recording setup**
 - OBS Studio, 1920×1080, 30 or 60 fps, MP4/MKV, separate clip per row below.
 - Dark theme everywhere (terminal, editor, browser). Hide bookmarks bar, close notifications.

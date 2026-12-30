@@ -17,17 +17,17 @@ We cut a 2.5-hour local coding task down to 79 minutes on a Snapdragon X2 Elite 
 
 In this episode: the 35B model and the task, the GPU-cache software that couldn't run on ARM, a fine-tune that thinks less (ThinkingCap), a GPU detour into BigMoeOnEdge (two bugs fixed, one blocker left), and the surprise winner: a tiny 1.2B model running on the idle Hexagon NPU as a per-turn "coach".
 
-Chapters
+Chapters (timed to the michael TTS draft; adjust ±2 s for the final cut)
 0:00 The 2.5-hour task
-0:35 The setup: X2 Elite Extreme + Qwen4-35B
-1:20 Why the obvious answer didn't work
-1:45 Win #1: make it think less (ThinkingCap)
-2:50 The GPU detour: BigMoeOnEdge
-4:40 The surprise: use the NPU as a coach
-5:50 Testing it honestly (ablation, stacking, variance, a trap)
-7:40 The scoreboard
-8:20 What's next
-9:05 The lesson
+0:29 The setup: X2 Elite Extreme + Qwen4-35B
+1:31 Why the obvious answer didn't work
+1:52 Win #1: make it think less (ThinkingCap)
+3:05 The GPU detour: BigMoeOnEdge
+4:47 The surprise: use the NPU as a coach
+5:53 Testing it honestly (ablation, stacking, variance, a trap)
+7:27 The scoreboard
+8:04 What's next
+8:33 The lesson
 
 Numbers (all from logs in the repo, n=1 per arm on M4p2):
 • Baseline: 153 min 21 s · 197,956 output tokens · 133 turns · 172 tool calls · 1 compaction
@@ -78,13 +78,15 @@ Each Short: 9:16, big captions, start with the result, end with "full video on t
 
 ## Thumbnails (A/B)
 
-- `assets/png/thumb-a.png` — "2.5h → 1h 18m / SAME QUALITY ✓ / Snapdragon X2 Elite Extreme" (recommended test first: number-driven).
-- `assets/png/thumb-b.png` — "THE NPU IS THE SECRET / −49% WALL TIME" (curiosity-driven).
-- YouTube "Test & compare" supports 3 thumbnails; upload both plus one variant with your own face if you're comfortable on camera.
+- `assets/png/thumb-a.png` — **"FASTER QWEN / USING THE NPU"** + "−49% wall time · same quality" *(recommended first: direct, matches the user's brief)*.
+- `assets/png/thumb-b.png` — "2.5h → 1h 19m / SAME QUALITY ✓" + Snapdragon X2 chip motif (number-driven).
+- `assets/png/thumb-c.png` — "THE NPU MADE / QWEN 2× FASTER / 2.5h → 1h 19m · same quality" (curiosity-driven).
+- YouTube "Test & compare" supports 3 thumbnails; upload all three. A face variant can be added later if you want one.
 
 ## Upload checklist
 
-- [ ] Final video 1920×1080, H.264/AAC MP4, −14 LUFS, loudness normalized
+- [ ] Final video 1920×1080, H.264/AAC MP4, −14 LUFS, loudness normalized (draft is −16 LUFS; add ~2 dB or run loudnorm I=-14 in export)
+- [ ] Voiceover chosen: `audio/vo_ep01_michael.mp3` (8:57) or `audio/vo_ep01_heart.mp3` (9:26)
 - [ ] Custom thumbnail uploaded (A/B test on)
 - [ ] Title + description + tags + hashtags pasted
 - [ ] Chapters in description (first must be `0:00`, ≥ 3 chapters, each ≥ 10 s)
