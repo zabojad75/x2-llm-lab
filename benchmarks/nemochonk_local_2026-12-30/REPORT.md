@@ -237,3 +237,48 @@ the same "both" plugin; 19 injections, 0 errors).
   uncertain "revise" signal is worse than none.
 
 Artifacts: `bc_session.log`, `bc_session_stats_aborted.json`, `bc_npu_assist.log`, `bc_monitor.log`.
+
+## Glimmer + operational plugin (stats-only + gate) — aborted at 73 min (partial verdict)
+
+Session `ses_d388750c5ffeuSLXO3Vm8LqRM1` in `/home/fabien/llmnpu-m4p2-glimmer-c`, Glimmer UD-Q4_K_XL
+lane (manual `--alias muse-glimmer-30b`, `-t 18 -ctk q8_0 -ctv q8_0 -np 1`, ctx 262144, no drafter),
+operational plugin (stats-only, gate 0.6).
+
+- Yesterday (no plugin): froze at 9 turns / 25 tools from t+35 on into one 33+ min reasoning turn,
+  killed at 66 min with **0 edits**.
+- Today (plugin): **no hard stall** — at t+73 min: 18 turns / 32 tools / 8,589 output tokens,
+  reasoning 21,609 chars, still advancing (last update 25 s ago), plugin 6 injected / 12 skipped.
+  But **0 edits** after 73 min (~2 tok/s effective at xhigh + growing prefill) → still impracticable
+  for M4p2. The plugin seems to break the freeze but Glimmer at default xhigh effort remains too slow;
+  a real Glimmer trial would need lower reasoning effort.
+- Artifacts: `glimmer_c_session.log`, `glimmer_c_session_stats_aborted.json`,
+  `glimmer_c_npu_assist.log`, `glimmer_c_monitor.log`.
+
+## Variance repeat (smoke C1, operational plugin: stats-only + gate)
+
+| Arm | Wall | Out tokens | Reasoning chars | Turns / tools | Oracle |
+|---|---:|---:|---:|---:|---|
+| Baseline (n=1) | 1,452 s | 41,659 | 108,111 | 19 / 20 | PASS |
+| Stats-only run 1 (no gate) | 915 s (−37 %) | 25,104 (−40 %) | 65,713 | 7 / 6 | PASS |
+| Stats-only run 2 (gated: 7 injected / 10 skipped) | 1,359 s (−6 %) | 30,074 (−28 %) | 94,558 | 18 / 21 | PASS |
+| Both (C) | 1,053 s (−27 %) | 24,861 (−40 %) | 55,069 | 10 / 13 | PASS |
+
+Variance is real: the two stats-only runs are −40 % and −28 % output tokens (both positive, mean
+−34 %), wall −37 % and −6 % (mean −22 %). The direction holds, the magnitude varies. Baseline has
+only n=1, so treat the percentages as indicative.
+
+## Wrong-first-plan probe (bugfix C1, Python "trap" task)
+
+Tiny task where the visible test passes with a naive fix but `ISSUE.md` requires last-wins dedupe
+(hidden oracle checks last-wins, last-occurrence order, mixed duplicates, visible cases).
+
+| Arm | Wall | Out tokens | Reasoning chars | Oracle (6 checks) |
+|---|---:|---:|---:|---|
+| Baseline | 82 s | 2,320 | 4,496 | **6/6 PASS** |
+| Assist (stats-only + gate: 4 injected / 4 skipped) | 157 s | 3,713 | 9,582 | **6/6 PASS** |
+
+Both read the spec and implemented last-wins; the assist did not trigger premature "done" (quality held),
+but on a trivial 80 s task the injected notes added overhead (~2× wall, reasoning 4.5K→9.6K chars) —
+the assist is a win on long tasks, neutral-to-costly on tiny ones. (n=1.)
+
+Artifacts: `bugfix_c_*.log` copied into this folder.

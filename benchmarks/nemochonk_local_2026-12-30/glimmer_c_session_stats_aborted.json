@@ -1,0 +1,47 @@
+{
+  "session": {
+    "id": "ses_d388750c5ffeuSLXO3Vm8LqRM1",
+    "title": "Glimmer+NPU-assist local M4p2: model catalog + ctx",
+    "model": {
+      "id": "muse-glimmer-30b",
+      "providerID": "unsloth"
+    },
+    "tokens_input": 79212,
+    "tokens_output": 8589,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 832080,
+    "tokens_cache_write": 0,
+    "cost_reported": 0.0,
+    "time_created": "2026-12-30T16:01:44.894000",
+    "time_updated": "2026-12-30T17:14:35.211000",
+    "wall_seconds": 4370.317,
+    "messages": {
+      "assistant": 18,
+      "user": 1
+    },
+    "parts": {
+      "reasoning": 16,
+      "text": 3,
+      "tool": 32
+    }
+  },
+  "jobs_in_session": {
+    "jobs": 51,
+    "completion_tokens": 1611,
+    "prompt_tokens": 161591,
+    "cached_prompt_tokens": 159903,
+    "duration_s_sum": 4368.5,
+    "decode_tps": {
+      "n": 4,
+      "median": 6.102,
+      "min": 4.15,
+      "max": 7.494
+    },
+    "prefill_tps": {
+      "n": 4,
+      "median": 31.941,
+      "min": 20.188,
+      "max": 39.038
+    }
+  }
+}
