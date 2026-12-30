@@ -1,0 +1,17 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/main.rs (target/debug/build/llmnpu-panel/70181bbf83e3845a/out/llmnpu_panel-70181bbf83e3845a)
+
+running 10 tests
+test tests::catalog_defaults_sidecars_and_validation_match_python ... ok
+test tests::estimate_bills_moe_pinned_weights_and_sidecar ... ok
+test tests::estimate_dense_model_uses_q8_cpu_kv_and_rounds_like_python ... ok
+test tests::ctx_query_parsing_matches_pydantic ... ok
+test tests::catalog_complete_models_are_not_partial ... ok
+test tests::catalog_collapses_shards_and_counts_part_bytes ... ok
+test tests::round_dec_matches_cpython_round ... ok
+test tests::estimate_qwen36_gpu_kv_is_q8_scaled ... ok
+test tests::estimate_returns_the_empty_fallback_when_gguf_metrics_are_missing ... ok
+test tests::estimate_real_local_models ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+

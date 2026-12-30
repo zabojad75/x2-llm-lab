@@ -1,0 +1,86 @@
+PASS panel status
+PASS panel html identical
+PASS panel content-type
+PASS status code
+PASS status top keys
+PASS status.gpu keys
+PASS status.cpu keys
+PASS status.npu keys
+PASS status.stt keys
+PASS status.jobs_llm counts
+PASS status llm job cards
+PASS status.gateway
+PASS status.decide_up
+PASS jobs/history
+PASS jobs/history?limit=5
+PASS jobs/history?model=NemoChonk
+PASS jobs/history?start=2026-12-20&end=2026-12-23&limit=1000
+PASS jobs/history?start=2026-12-01
+PASS jobs/history?start=not-a-date
+PASS quantize/targets
+PASS logs /api/logs/gpu?n=3
+PASS logs /api/logs/npu?n=2
+PASS logs /api/logs/bogus
+PASS logs /api/logs/gpu?n=0
+PASS host guard (DNS rebinding)
+PASS write guard: POST w/o header
+PASS write guard: POST + header -> 404
+PASS GET on POST route falls through to proxy
+PASS proxy GET / status
+PASS proxy GET / body
+PASS proxy GET /api/nonexistent status
+PASS proxy GET /api/nonexistent body
+PASS proxy GET /auth/nope status
+PASS proxy GET /auth/nope body
+PASS unmatched /api not host-guarded
+PASS models names
+PASS models entry Hy-MT2-1.8B-BF16.gguf
+PASS models entry Muse-Glimmer-1.5-30B-Ora-2.5bpw.gguf
+PASS models entry Muse-Glimmer-1.5-30B-Ora-3.1bpw.gguf
+PASS models entry Muse-Glimmer-1.5-30B-UD-Q2_K_XL.gguf
+PASS models entry Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf
+PASS models entry NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf
+PASS models entry NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf
+PASS models entry Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+PASS models entry Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf
+PASS models entry ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf (hotfix excepted)
+PASS models entry ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf default_ctx (panel.py)
+PASS models entry bielik-11b-v3.1-Q8_0.gguf
+PASS models entry dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+PASS models entry gemma-4-26B-A4B-it-Q4_0.gguf
+PASS models entry gpt-oss-20b-Q4_0.gguf
+PASS models entry qwen3-8b-Q5_0.gguf
+PASS models entry tev1-0.8b-q8_0.gguf
+PASS models entry tev1-4b.gguf
+PASS estimate Hy-MT2-1.8B-BF16.gguf
+PASS estimate Muse-Glimmer-1.5-30B-Ora-2.5bpw.gguf
+PASS estimate Muse-Glimmer-1.5-30B-Ora-3.1bpw.gguf
+PASS estimate Muse-Glimmer-1.5-30B-UD-Q2_K_XL.gguf
+PASS estimate Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf
+PASS estimate NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf
+PASS estimate NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf
+PASS estimate Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+PASS estimate Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf
+PASS estimate ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf code
+PASS estimate ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf label (panel.py)
+PASS estimate ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf kv_cpu factor (panel.py)
+PASS estimate bielik-11b-v3.1-Q8_0.gguf
+PASS estimate dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+PASS estimate gemma-4-26B-A4B-it-Q4_0.gguf
+PASS estimate gpt-oss-20b-Q4_0.gguf
+PASS estimate qwen3-8b-Q5_0.gguf
+PASS estimate tev1-0.8b-q8_0.gguf
+PASS estimate tev1-4b.gguf
+PASS estimate error: missing params
+PASS estimate error: missing model
+PASS estimate error: missing ctx
+PASS estimate error: non-integer ctx
+PASS estimate error: float ctx
+PASS estimate error: ctx below range
+PASS estimate error: ctx above range
+PASS estimate error: huge ctx
+PASS estimate error: model not found
+PASS estimate error: bad model name
+PASS estimate error: wrong extension
+
+== 84 passed, 0 failed ==

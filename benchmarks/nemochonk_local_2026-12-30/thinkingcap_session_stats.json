@@ -1,0 +1,49 @@
+{
+  "session": {
+    "id": "ses_d39966960ffemECi5IaNH2NK99",
+    "title": "ThinkingCap local M4p2: model catalog + ctx",
+    "model": {
+      "id": "ThinkingCap-Qwen4-35B-A3B",
+      "providerID": "unsloth"
+    },
+    "tokens_input": 124183,
+    "tokens_output": 104048,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 15411834,
+    "tokens_cache_write": 0,
+    "cost_reported": 0.0,
+    "time_created": "2026-12-30T11:05:38.511000",
+    "time_updated": "2026-12-30T12:35:12.529000",
+    "wall_seconds": 5374.018,
+    "messages": {
+      "assistant": 106,
+      "idle": 1,
+      "synthetic": 1,
+      "user": 1
+    },
+    "parts": {
+      "reasoning": 106,
+      "text": 36,
+      "tool": 140
+    }
+  },
+  "jobs_in_session": {
+    "jobs": 107,
+    "completion_tokens": 95705,
+    "prompt_tokens": 14571920,
+    "cached_prompt_tokens": 14534361,
+    "duration_s_sum": 5592.4,
+    "decode_tps": {
+      "n": 92,
+      "median": 26.24,
+      "min": 20.925,
+      "max": 42.795
+    },
+    "prefill_tps": {
+      "n": 92,
+      "median": 78.836,
+      "min": 57.529,
+      "max": 119.776
+    }
+  }
+}

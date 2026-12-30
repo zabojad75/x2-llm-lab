@@ -201,6 +201,10 @@ fn catalog_defaults_sidecars_and_validation_match_python() {
     write_sized(&models.join("mtp-Qwen4-test-Q4_0.gguf"), 1);
     assert_eq!(default_ctx("NemoChonk-test-Q4_0.gguf"), 262_144);
     assert_eq!(default_ctx("Qwen4-test-Q4_K_M.gguf"), 131_072);
+    assert_eq!(
+        default_ctx("ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"),
+        131_072
+    );
     assert_eq!(default_ctx("other.gguf"), 16_384);
     assert_eq!(
         model_base("Qwen4-test-Q4_K_M-00001-of-00002.gguf"),

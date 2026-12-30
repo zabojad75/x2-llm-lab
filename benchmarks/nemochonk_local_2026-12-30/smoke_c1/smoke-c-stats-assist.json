@@ -1,0 +1,48 @@
+{
+  "session": {
+    "id": "ses_d39b642b3ffe9Vpk2ZDERAGMZv",
+    "title": "smoke C1 assist",
+    "model": {
+      "id": "Qwen4-35B-A3B",
+      "providerID": "unsloth"
+    },
+    "tokens_input": 28853,
+    "tokens_output": 24861,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 213631,
+    "tokens_cache_write": 0,
+    "cost_reported": 0.0,
+    "time_created": "2026-12-30T10:30:51.087000",
+    "time_updated": "2026-12-30T10:48:23.906000",
+    "wall_seconds": 1052.819,
+    "messages": {
+      "assistant": 10,
+      "idle": 1,
+      "user": 1
+    },
+    "parts": {
+      "reasoning": 10,
+      "text": 6,
+      "tool": 13
+    }
+  },
+  "jobs_in_session": {
+    "jobs": 19,
+    "completion_tokens": 8082,
+    "prompt_tokens": 170184,
+    "cached_prompt_tokens": 163518,
+    "duration_s_sum": 1051.2,
+    "decode_tps": {
+      "n": 7,
+      "median": 35.174,
+      "min": 27.034,
+      "max": 39.481
+    },
+    "prefill_tps": {
+      "n": 7,
+      "median": 85.323,
+      "min": 82.476,
+      "max": 95.032
+    }
+  }
+}

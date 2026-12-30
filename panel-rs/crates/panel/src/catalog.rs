@@ -27,6 +27,7 @@ pub fn default_ctx(model_file: &str) -> u32 {
     for (prefix, ctx) in [
         ("qwen_qwen3.6", 131_072),
         ("qwen4", 131_072),
+        ("thinkingcap-qwen4", 131_072),
         ("nemochonk", 262_144),
         ("devstral", 32_768),
         ("bielik", 32_768),

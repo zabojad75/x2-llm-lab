@@ -1,0 +1,8 @@
+TASK (smoke C1): port the Python reference `reference/ref.py` to Rust in `src/lib.rs`, using only the standard library.
+
+## Requirements
+1. Implement `parse_duration(text: &str) -> Result<i64, String>` and `format_duration(seconds: i64) -> Result<String, String>` in `src/lib.rs` with the exact behaviors of `reference/ref.py` (token parsing, whitespace and case rules, duplicate units, error cases, canonical formatting).
+2. Add unit tests in `src/lib.rs` covering the reference's edge cases.
+3. Run `cargo test` and make the suite pass.
+
+Work in this directory only. Do not modify `reference/ref.py`. When done, summarize the changes and the test result.

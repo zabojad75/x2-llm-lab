@@ -53,8 +53,9 @@ const KV_Q8_FACTOR: f64 = 1.0625 / 2.0;
 const CPU_MOE_TOUCHED_FRAC: f64 = 1.0 / 3.0;
 
 const CPU_TUNING: &str = "-t 18 -ctk q8_0 -ctv q8_0 -np 1";
-const CPU_MODEL_TUNING: [(&str, &str); 2] = [
+const CPU_MODEL_TUNING: [(&str, &str); 3] = [
     ("qwen4", "-t 16 -ctk f16 -ctv f16 -np 1"),
+    ("thinkingcap-qwen4", "-t 16 -ctk f16 -ctv f16 -np 1"),
     ("nemochonk", "-t 10 -tb 18 -ctk q8_0 -ctv q8_0 -np 1"),
 ];
 

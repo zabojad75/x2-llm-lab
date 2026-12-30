@@ -1,0 +1,49 @@
+{
+  "session": {
+    "id": "ses_d39cc8469ffehvYmMGtkfXcv1N",
+    "title": "smoke C1 baseline",
+    "model": {
+      "id": "Qwen4-35B-A3B",
+      "providerID": "unsloth"
+    },
+    "tokens_input": 4584,
+    "tokens_output": 41659,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 446933,
+    "tokens_cache_write": 0,
+    "cost_reported": 0.0,
+    "time_created": "2026-12-30T10:06:32.599000",
+    "time_updated": "2026-12-30T10:30:44.325000",
+    "wall_seconds": 1451.726,
+    "messages": {
+      "assistant": 19,
+      "idle": 1,
+      "synthetic": 1,
+      "user": 1
+    },
+    "parts": {
+      "reasoning": 19,
+      "text": 8,
+      "tool": 20
+    }
+  },
+  "jobs_in_session": {
+    "jobs": 19,
+    "completion_tokens": 41659,
+    "prompt_tokens": 451517,
+    "cached_prompt_tokens": 446933,
+    "duration_s_sum": 1449.6,
+    "decode_tps": {
+      "n": 19,
+      "median": 30.711,
+      "min": 25.615,
+      "max": 38.812
+    },
+    "prefill_tps": {
+      "n": 19,
+      "median": 76.806,
+      "min": 56.352,
+      "max": 97.521
+    }
+  }
+}
