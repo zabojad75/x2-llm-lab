@@ -123,5 +123,5 @@ Subscribe if you want to know what this laptop can really do.
 
 ## Repo / link plan
 
-- Keep the benchmark repo private until you're ready to publish; description currently says "see repo". When public, add the real URL to the metadata template.
+- Public repo: **https://github.com/zabojad75/x2-llm-lab** (sanitized: local password/email removed from STATUS.md + history, no keys/tokens; Vast.ai account snapshots excluded). Link it in descriptions and pinned comments.
 - Every episode folder follows the same layout: `script.md`, `voiceover.txt`, `shotlist.md`, `youtube-metadata.md`, `assets/png/`. Future episodes can copy `ep01-faster-local-ai/` as a template and reuse the generator for new charts.

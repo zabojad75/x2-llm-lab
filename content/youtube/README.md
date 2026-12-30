@@ -1,5 +1,7 @@
 # X2 LLM Lab — YouTube channel content
 
+Public repo: https://github.com/zabojad75/x2-llm-lab
+
 Channel about **local AI on Snapdragon X2 Elite**. Everything here is derived from the benchmark logs in `benchmarks/` and the plugin/commits in this repo.
 
 ```

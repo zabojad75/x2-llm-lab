@@ -41,7 +41,8 @@ Links & sources:
 • BigMoeOnEdge #972 (our bug reports + v0.61.0 test): https://github.com/Helldez/BigMoeOnEdge/issues/972
 • #974 (merged fixes): https://github.com/Helldez/BigMoeOnEdge/issues/974
 • #936 (GPU prefill blocker): https://github.com/Helldez/BigMoeOnEdge/issues/936
-• Plugin (operational, stats-only + confidence gate): https://github.com/Helldez/BigMoeOnEdge (see repo scripts/opencode-plugins/npu-assist)
+• Repo, benchmark logs & plugin (stats-only + confidence gate): https://github.com/zabojad75/x2-llm-lab
+• Plugin source: https://github.com/zabojad75/x2-llm-lab/blob/main/scripts/opencode-plugins/npu-assist/index.ts
 • ThinkingCap-Qwen4-35B-A3B-GGUF: https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B-GGUF
 • Qwen4-35B-A3B GGUF: https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF
 
