@@ -1,0 +1,93 @@
+Imagine asking your laptop to build a real coding project — not a toy, a full multi-file job. And it sits there for two and a half hours and burns two hundred thousand tokens doing it.
+
+That is what happened on my Snapdragon laptop. No NVIDIA card. No cloud. Everything running on-device.
+
+Today: how we cut that time almost in half, what failed along the way, and the surprise part of the laptop that turned out to be the secret weapon.
+
+The machine is a Snapdragon X2 Elite Extreme: an ARM processor, 48 gigabytes of shared memory, and an Adreno X2-90 graphics chip. It is a phone-style chip scaled up to laptop size.
+
+The model is Qwen4-35B. It is a mixture-of-experts model: 35 billion parameters in the file, but only about 3 billion wake up for each word. That is why it can run locally at all.
+
+Our benchmark task is called M4p2 — a realistic coding job. On the untouched setup it took: 153 minutes of wall time. 198,000 output tokens. 133 assistant turns and 172 tool calls. And one compaction: the context filled up, so the model summarized everything and started over.
+
+Two rules for every experiment. One: keep the machine quiet, no other apps burning CPU. Two: never let it get worse just to make it faster. Same quality, or it does not count.
+
+First instinct: there is software that puts the model's expert layers in the GPU cache to speed things up. Sounds perfect.
+
+Except — no ARM build. It only ships for x86 and big workstation cards. Our laptop cannot run it. Dead end. Move on.
+
+That is down number one.
+
+There is a reason the model was slow: it writes a huge amount of thinking before every answer. Thousands of words of reasoning, every turn.
+
+We found a community fine-tune called ThinkingCap. Same base model, trained to reason more briefly.
+
+On the same task: time went from 153 minutes to 90 minutes — down 42 percent. Output tokens dropped 47 percent. Reasoning text dropped 57 percent. Compactions went from one to zero. Quality? Identical. The tests passed, the build was clean, and it solved the task in 106 turns.
+
+That is a real win already. Same answer quality, half the chatter.
+
+One small side bonus: we also rigged up a multi-token-prediction head — a small piece that lets the model guess its next words faster. It gave a modest boost. Getting that piece out of the big model file was fragile at first: the file has to start at exactly the right byte alignment. One misalignment and the model decodes garbage. We fixed it, the extracted piece is byte-for-byte identical, and 72 percent of its guesses are accepted. Not bad for a bonus feature.
+
+There is a second model we use: NemoChonk-95B — huge, 95 billion parameters. It is slow for a different reason. Before it can say a word, it has to read your entire prompt first. That step is called prefill, and on this laptop it is painfully slow: about 30 tokens a second, instead of 80.
+
+A community project called BigMoeOnEdge lets a small slice of the model stream from disk onto the GPU. That should fix prefill. On paper, the GPU is much faster: 205 gigabytes a second versus 115 for the CPU. Almost twice as fast.
+
+We tried it, and it crashed instantly. The OpenCL layer of the graphics driver died in the middle of startup.
+
+So we dug through the source code, found the exact line, and reported it upstream on GitHub with a workaround. A few days later the developer shipped a pre-release with the fix. We downloaded it and tested it on the real hardware.
+
+The result: no crash, no workaround flags, and the GPU probes cleanly at that 205 gigabytes a second. The planner even refuses the broken setup up front, with the reason, instead of failing later.
+
+So... win? Partly.
+
+Because it still does not turn on GPU prefill. The last blocker is technical: to stream prefill one expert at a time, the GPU's memory layout has to allow writing a single expert. It does not yet. That issue is still open, with no fix in a release.
+
+So NemoChonk's slow prefill stays slow — for now. Good bug hunting, no speedup yet.
+
+Here is the pivot.
+
+The laptop has a third chip that nobody was using: the NPU. A tiny AI accelerator built for small, fast AI.
+
+What if, instead of making the big model faster, we gave it a coach?
+
+We put a tiny 1.2-billion-parameter model on the NPU. After every step, the coach gets a short summary and answers three questions: Should we keep going? Are we finished? How confident am I?
+
+Then we feed that back to the big model as a short, neutral note.
+
+The coach does not code. It does not think. It just keeps the big model on track.
+
+On the stock Qwen4 — no fine-tune, just the coach: time went from 153 minutes to 79 minutes — down 49 percent. Output tokens dropped 64 percent. Turns went from 133 to 55. Quality: identical.
+
+That is a bigger win than the fine-tune. And it cost almost nothing: 53 quick NPU calls, 13 seconds in total across an hour-long run.
+
+It sounds too good, so we poked at it.
+
+First, an ablation: what actually helps? If we just insert a generic "stay focused" note, without calling the NPU, tokens drop 18 percent. With the NPU's real numbers, they drop 40 percent. So the statistics do the work.
+
+Second, stacking both wins: ThinkingCap plus the coach. Result — worse. The NPU gave mixed signals, like "revise" and "backtrack", and ThinkingCap started second-guessing itself. It burned 16,000 tokens in a single turn and hit the cap. We aborted it. Lesson: do not stack.
+
+So we built the refined plugin: clean stats only, and only inject a note when the coach is confident — over 60 percent. We ran it again. The second run saved 28 percent of tokens instead of 40. The direction holds, the size varies. We say that on screen, honestly, n equals one.
+
+Third, a trap test: a small bug-fix task where the visible test passes with the wrong answer, and a hidden check catches sloppy work. Both with and without the coach got it right — no premature "done". But on a tiny 80-second task, the coach made it take 157 seconds. Overhead. It is a tool for long tasks, not short ones.
+
+Fourth, we tried another model, Glimmer, with the same coach. It stopped freezing, which was progress — but after 73 minutes it still had not edited a single file. Too slow. Shelved until someone tries lower reasoning effort.
+
+The coach is now a plugin — committed, in the global config, enabled for Qwen4. When the CPU server is off, the machine stays quiet. The laptop can still run local coding sessions.
+
+The scoreboard: ThinkingCap — down 42 percent time, same quality. Keep. NPU coach on stock Qwen4 — down 49 percent time and 64 percent tokens, same quality. Keep. Stacking the two: no. BigMoeOnEdge v0.61.0 — bugs fixed and verified, GPU prefill still waiting on one upstream issue. Glimmer — not ready.
+
+Three things to watch.
+
+One: when that last BigMoeOnEdge issue gets fixed, retry GPU prefill for NemoChonk. The GPU measured almost twice the CPU's speed, so expect a meaningful prefill boost.
+
+Two: try the gated coach with ThinkingCap. The earlier stack test used the old, noisier version.
+
+Three: Glimmer with lower reasoning effort, if anyone wants a 30B-class alternative.
+
+The big lesson was not "buy better hardware."
+
+We got our biggest speedup not by making the big model faster, but by making it think less — and letting a tiny model on an unused chip be its coach.
+
+Same quality. Half the time. On a laptop.
+
+If you want the full write-up, the GitHub issue links and the plugin are in the description. See you in the next one.

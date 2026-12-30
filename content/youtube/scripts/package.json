@@ -1,0 +1,11 @@
+{
+  "name": "x2lab-yt-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "python3 gen_assets.py && node svg_to_png.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.34.0"
+  }
+}
