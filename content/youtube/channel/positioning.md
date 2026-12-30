@@ -2,9 +2,8 @@
 
 ## Name & handle
 
-- **Recommended:** **X2 LLM Lab** — short, says "lab/benchmarks", scales beyond one chip generation.
-- Alternatives: "Snapdragon X2 LLM Lab" (most searchable), "X2 Diaries", "On-Device X2", "Elite Bench".
-- Handle suggestions: `@x2lab`, `@x2lab.ai`, `@snapdragonx2lab`.
+- **Chosen name:** **X2 LLM Lab** — clearly about local LLMs on Snapdragon X2 and scales beyond one chip generation.
+- Handle suggestions: `@x2llmlab`, `@x2llm_lab`, `@x2llmlabai` (fallback: `@snapdragonx2llmlab`).
 - Channel keywords (YouTube settings → keywords): `Snapdragon X2 Elite, X2 Elite Extreme, Qualcomm, local AI, NPU, Adreno, Windows on ARM, WSL2, llama.cpp, on-device AI`.
 - All assets use **X2 LLM LAB**; to rename, change the `brand` strings and regenerate (`content/youtube/scripts/`).
 

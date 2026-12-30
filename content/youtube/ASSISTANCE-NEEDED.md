@@ -21,7 +21,8 @@
   `STATUS.md` **including git history** (filter-branch rewrite, 22 commits; hashes changed).
   Secret scan over tracked files + full history: no API keys/tokens/private keys found. Untracked
   Vast.ai billing/account JSON (with personal email) and other scratch artifacts are ignored and
-  **not** committed. Public GitHub repo: see final summary / `git remote -v`.
+  **not** committed. Public GitHub repo: **https://github.com/zabojad75/x2-llm-lab** (visibility PUBLIC;
+  description: local AI on Snapdragon X2 Elite — benchmarks, Rust panel, NPU/GPU experiments, kit).
 
 ## What I need from you (tomorrow)
 
