@@ -1,0 +1,38 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/llmnpu-gguf/f90526d8d340e6ce/out/llmnpu_gguf-f90526d8d340e6ce)
+
+running 11 tests
+test tests::optional_metadata_and_python_compatible_formatting ... ok
+test tests::exposes_the_complete_reference_quant_map ... ok
+test tests::parses_all_metadata_types_and_tensor_infos ... ok
+test derived::tests::derives_dense_kv_moe_and_mtp ... ok
+test derived::tests::missing_architecture_leaves_other_capabilities_available ... ok
+test tests::derives_metrics_from_a_synthetic_gguf_header ... ok
+test derived::tests::hybrid_interval_and_per_layer_key_length_follow_reference ... ok
+test derived::tests::hybrid_recurrent_mask_excludes_tail_and_uses_selected_heads ... ok
+test derived::tests::empty_arrays_are_missing_like_the_python_parser ... ok
+test tests::rejects_invalid_magic ... ok
+test tests::parses_v2_counts_for_derived_metadata ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/llmnpu-gguf/fcf9ee2a90ec31e7/out/llmnpu_gguf-fcf9ee2a90ec31e7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parity.rs (target/debug/build/llmnpu-gguf/ea26f71b3d5d23dd/out/parity-ea26f71b3d5d23dd)
+
+running 2 tests
+test matches_python_for_the_tev1_model ... ok
+test derives_real_nemochonk_metadata_when_available ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+   Doc-tests llmnpu_gguf
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

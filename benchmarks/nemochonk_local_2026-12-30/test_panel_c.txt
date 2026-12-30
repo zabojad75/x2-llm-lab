@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/main.rs (target/debug/build/llmnpu-panel/70181bbf83e3845a/out/llmnpu_panel-70181bbf83e3845a)
+
+running 6 tests
+test tests::ctx_query_parsing_matches_pydantic_int_coercion ... ok
+test tests::estimate_returns_the_empty_fallback_for_bad_gguf ... ok
+test tests::estimate_bills_moe_pinned_weights_and_sidecar ... ok
+test tests::catalog_defaults_sidecars_and_validation_match_python ... ok
+test tests::estimate_uses_derived_kv_and_cpu_lane_factors ... ok
+test tests::catalog_collapses_shards_and_counts_part_bytes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

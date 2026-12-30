@@ -1,0 +1,17 @@
+FAIL model ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf
+  oracle: {'default_ctx': 131072, 'expected': None, 'name': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'partial': False, 'size': 35184587328}
+  cand  : {'default_ctx': 16384, 'expected': None, 'name': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'partial': False, 'size': 35184587328}
+FAIL estimate ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf @512
+  oracle: (200, {'ctx': 512, 'kv_cpu_gb_per_tok': 2.048e-05, 'kv_cpu_label': 'f16', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'moe': True, 'need_c
+  cand  : (200, {'ctx': 512, 'kv_cpu_gb_per_tok': 1.0880000000000001e-05, 'kv_cpu_label': 'q8_0', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'moe':
+FAIL estimate ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf @16384
+  oracle: (200, {'ctx': 16384, 'kv_cpu_gb_per_tok': 2.048e-05, 'kv_cpu_label': 'f16', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'moe': True, 'need
+  cand  : (200, {'ctx': 16384, 'kv_cpu_gb_per_tok': 1.0880000000000001e-05, 'kv_cpu_label': 'q8_0', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'moe
+FAIL estimate ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf @65536
+  oracle: (200, {'ctx': 65536, 'kv_cpu_gb_per_tok': 2.048e-05, 'kv_cpu_label': 'f16', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'moe': True, 'need
+  cand  : (200, {'ctx': 65536, 'kv_cpu_gb_per_tok': 1.0880000000000001e-05, 'kv_cpu_label': 'q8_0', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'moe
+FAIL estimate ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf @262144
+  oracle: (200, {'ctx': 262144, 'kv_cpu_gb_per_tok': 2.048e-05, 'kv_cpu_label': 'f16', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'moe': True, 'nee
+  cand  : (200, {'ctx': 262144, 'kv_cpu_gb_per_tok': 1.0880000000000001e-05, 'kv_cpu_label': 'q8_0', 'kv_gb_per_tok': 2.048e-05, 'kv_gb_per_tok_fp16': 2.048e-05, 'model': 'ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf', 'mo
+
+== 122 passed, 5 failed ==

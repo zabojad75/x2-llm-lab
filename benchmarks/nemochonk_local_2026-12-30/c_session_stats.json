@@ -1,0 +1,49 @@
+{
+  "session": {
+    "id": "ses_d3942d432ffew6jMsAb7N5Mn51",
+    "title": "Qwen4+NPU-assist local M4p2: model catalog + ctx",
+    "model": {
+      "id": "Qwen4-35B-A3B",
+      "providerID": "unsloth"
+    },
+    "tokens_input": 182358,
+    "tokens_output": 71488,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 6404695,
+    "tokens_cache_write": 0,
+    "cost_reported": 0.0,
+    "time_created": "2026-12-30T12:36:56.020000",
+    "time_updated": "2026-12-30T13:55:33.338000",
+    "wall_seconds": 4717.318,
+    "messages": {
+      "assistant": 55,
+      "idle": 1,
+      "synthetic": 1,
+      "user": 1
+    },
+    "parts": {
+      "reasoning": 55,
+      "text": 14,
+      "tool": 82
+    }
+  },
+  "jobs_in_session": {
+    "jobs": 110,
+    "completion_tokens": 49091,
+    "prompt_tokens": 4555312,
+    "cached_prompt_tokens": 4520490,
+    "duration_s_sum": 4939.7,
+    "decode_tps": {
+      "n": 34,
+      "median": 29.228,
+      "min": 24.625,
+      "max": 36.476
+    },
+    "prefill_tps": {
+      "n": 34,
+      "median": 79.803,
+      "min": 77.343,
+      "max": 108.253
+    }
+  }
+}

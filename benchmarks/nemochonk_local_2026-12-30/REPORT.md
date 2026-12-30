@@ -106,8 +106,86 @@ per request (no TTL cache; values identical).
 - `m4p2_thinkingcap.patch` (16 files vs baseline), `m4p2_thinkingcap_sources.tar.gz`
 - `prompt_m4p2_thinkingcap.txt`, `thinkingcap_short.jsonl` (smoke bench row)
 
-## Option C (Qwen4 + NPU decision-assist) M4p2 — in progress
+## Option C (Qwen4 + NPU decision-assist) M4p2 — same task, same day
 
-Launched 12:37 in `/home/fabien/llmnpu-m4p2-c` (pristine baseline copy + `.opencode/plugins/npu-assist/`,
-`prompt_m4p2_c.txt`), Qwen4-35B-A3B lane same tuning/ctx 262144, session
-`ses_d3942d432ffew6jMsAb7N5Mn51`; artifacts to be added here when it finishes.
+Date: 2026-12-30 · Repo: `/home/fabien/llmnpu-m4p2-c` (pristine baseline copy + project-local plugin
+`.opencode/plugins/npu-assist/index.ts`, `prompt_m4p2_c.txt`)
+Session: `ses_d3942d432ffew6jMsAb7N5Mn51` — "Qwen4+NPU-assist local M4p2: model catalog + ctx"
+Model: stock `Qwen4-35B-A3B` Q4_K_M (ggml-org, 3 shards) + stock MTP sidecar, CPU lane :8082 via the
+Rust panel, ctx 262144, `-t 16 -ctk f16 -ctv f16 -np 1`, build b13729-e555b548a.
+
+**Plugin**: on the opencode V2 `session.hook("context")` (agent loop, before model dispatch), when the
+last message is a tool result: builds a compact state (task + last tool call/result + last reasoning,
+truncated), POSTs to the GenieX NPU decide lane (`LiquidAI/d1-2B-GGUF:Q4_0`, Hexagon NPU,
+`:8080/v1/decisions`) three choice questions (`step` proceed/revise/backtrack, `done` continue/finish,
+`conf` high/medium/low), and appends a tail-only `[npu-decision-assist]` stats note as a new user
+message (keeps llama-server prefix KV reuse). No tev escalation; trigger is deterministic (Qwen does
+not ask). 53 injections, 0 errors, 13.2 s total (median 186 ms). Verdicts: `step=proceed` 50/53,
+`revise` 3/53; `done=finish` never exceeded 0.22 (median 0.04) — the gain is decisiveness/pacing, not
+early-stopping.
+
+### 3-way comparison — same M4p2 task, same Qwen4 base
+
+| Metric | Stock Qwen4 | ThinkingCap Qwen4 | **Qwen4 + NPU-assist** |
+|---|---:|---:|---:|
+| Wall time | 2 h 33 min 21 s (9,201 s) | 1 h 29 min 34 s (5,374 s) | **1 h 18 min 37 s (4,717 s)** |
+| Δ wall | — | −41.6 % | **−48.7 %** |
+| Output tokens | 197,956 | 104,048 (−47.4 %) | **71,488 (−63.9 %)** |
+| Input tokens | 161,469 | 124,183 | 182,358 |
+| Cache-read tokens | 16,313,980 | 15,411,834 | 6,404,695 |
+| Assistant turns | 133 | 106 | **55** |
+| Tool calls | 172 | 140 | **82** |
+| Reasoning chars | 382,503 | 165,927 (−56.6 %) | **143,253 (−62.6 %)** |
+| Compaction | 1 (~12 min) | 0 | **0** |
+| Decode median (n) | 29.05 (123) | 26.24 (92) | **29.23 (34)** |
+| Prefill median (n) | 78.86 (123) | 78.84 (92) | **79.80 (34)** |
+
+Time split (same method): active wall 4,717 s; in LLM requests 4,647 s (98.5 %); **decode 43 min
+(55 %)**, **prefill 34 min (44 %)**, tools + opencode overhead 70 s (1.5 %). (C made fewer but longer
+prefill passes; total in-request time is far lower than Qwen4's 146.5 min.)
+
+### Quality / validation (C)
+
+| Check | Result |
+|---|---|
+| `cargo test -p llmnpu-gguf` | **11 passed** (+ 2 integration passed: parity + derived test) |
+| `cargo test -p llmnpu-panel` | **6 passed** |
+| clippy / fmt / build release | clean / clean / built |
+| External oracle eval (m4p2_eval.py, 127 checks) | **122 passed, 5 failed** — the same 5 ThinkingCap-model rows (production tuning drift, not the port) |
+| Parity harness (`parity_check.py` 8190 vs 8191) | **64 passed, 0 failed** |
+| GGUF CLI parity vs production binary | **23 / 23 identical** |
+| Patch | `m4p2_c.patch` — 17 files (same deliverables as Qwen4/TC: derived.rs, catalog.rs, estimate.rs, api route, tests, parity sections) |
+
+Noted deviations (agent): production `thinkingcap-qwen4` tuning drift (intentional, documented);
+GGUF v1/v2 count parsing fixed (robustness; v3/CLI unchanged); derived-metadata cache by (len, mtime)
+instead of permanent per-path; float elements inside `head_count_kv` → unknown vs float (synthetic);
+duplicate query keys first-vs-last (no real-world impact); catalog computed per request. The candidate
+added fewer unit tests (11+2 gguf, 6 panel vs 13+1+15 for Qwen4) and a shorter parity extension (64
+checks vs 84/107) — all deliverables validated by the oracle/CLI checks.
+
+### Caveats (both B and C)
+
+- n = 1 run per arm; task-level variance is not measured. The smoke pair (n=1 each) suggested −40 %
+  tokens for C, and here it was −64 %.
+- C's injected note includes a guidance sentence ("if step=proceed is high-confidence, act on your
+  current plan…") and the stats were mostly uninformative (`proceed`/`continue`): an ablation
+  (guidance-only vs stats-only vs both) would separate the effect of the statistics from the
+  instruction. The plugin also adds an extra user message per decision point (small prefill cost).
+- B's decode rate is ~10 % lower (MTP acceptance 72.6 %) but token savings dominate; B is a drop-in
+  model swap (no plugin), C keeps stock Qwen4 weights and needs the NPU lane up.
+- Both beat stock Qwen4 on wall and tokens with equal validated quality on this task; C was faster
+  in this single run (78.6 vs 89.6 min, 71.5K vs 104K tokens, 55 vs 106 turns). They can stack
+  (ThinkingCap + NPU-assist) — untested.
+
+### Files (C)
+
+`c_session_stats.json`, `c_session.log`, `c_npu_assist.log`, `eval_c.txt`, `eval_result_c.txt`,
+`parity_check_c.txt`, `test_gguf_c.txt`, `test_panel_c.txt`, `clippy_c.txt`, `build_c.txt`,
+`m4p2_c.patch`, `m4p2_c_sources.tar.gz`, `prompt_m4p2_c.txt`
+Plugin: `smoke_c1/npu-assist-plugin.ts` (identical copy in `/home/fabien/llmnpu-m4p2-c/.opencode/plugins/npu-assist/index.ts`)
+
+### End state
+
+Production CPU lane restored: **NemoChonk `UD-Q2_K_XL` @262144, b13729-e555b548a, MTP n=3 sidecar**;
+GPU off, NPU/STT/decide up. Panel keeps the `thinkingcap-qwen4` tuning entry (committed `6e61dc9`);
+opencode config keeps both `Qwen4-35B-A3B` and `ThinkingCap-Qwen4-35B-A3B` entries.
