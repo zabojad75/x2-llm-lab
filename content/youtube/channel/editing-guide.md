@@ -37,29 +37,21 @@ In `content/youtube/ep01-faster-local-ai/`:
   (`.venv/bin/python scripts/tts_kokoro.py --text ... --voice-id 16 --voice-name michael`).
 - `scripts/build_animatic.py` — rebuild the draft slideshow after changing charts or voice.
 
-## If Clipchamp won't import the MP4
+## If Clipchamp won't import the MP4 (troubleshooting note)
 
-Two likely causes and fixes, both already handled:
+If Clipchamp ever refuses a file, the causes seen on this machine were:
 
-1. **WSL paths** — Clipchamp is a Store app and the file picker can fail on `\\wsl.localhost\...`.
-   Everything is staged on the Windows drive at **`C:\Users\fabie\Videos\X2LLMLab_EP01\`**
-   (`assets/`, `audio/`, `captions/`, `draft/`, `thumbnails/`). Import from there.
-2. **Codec/container quirk** — a conservative re-encode is provided:
+1. **WSL paths** — Clipchamp is a Store app and its file picker can fail on `\\wsl.localhost\...`.
+   Copy the needed files to a temporary folder on the Windows drive, import from there, then
+   delete the copy (it has been removed; the canonical files live in this repo).
+2. **Codec/container quirk** — a conservative re-encode is included in the repo:
    `draft/animatic_ep01_michael_clipchamp.mp4` (H.264 High@4.0, yuv420p, 30 fps CFR,
-   AAC-LC 48 kHz stereo, faststart, 32 MB). There is also a 10 s test clip
-   `draft/clipchamp_test_10s.mp4` to check import quickly.
+   AAC-LC 48 kHz stereo, faststart, 32 MB).
 
-If Clipchamp still refuses video files on this ARM64 install, use the **native ARM64 Shotcut**
-portable installed for you at:
-
-```
-C:\Users\fabie\Apps\Shotcut-ARM64\Shotcut\shotcut.exe
-```
-
-(desktop shortcut "Shotcut ARM64"; Shotcut 26.11.15 win_ARM build → File → Open File →
-`animatic_ep01_michael_clipchamp.mp4`, then export H.264 MP4 1080p). It reads the same PNGs,
-MP3s, MP4s and SRT captions from `C:\Users\fabie\Videos\X2LLMLab_EP01\`. As a last resort,
-I can assemble the final video straight from raw clips with ffmpeg — no GUI needed.
+Native ARM64 fallback also installed on this laptop:
+`C:\Users\fabie\Apps\Shotcut-ARM64\Shotcut\shotcut.exe`
+(desktop shortcut "Shotcut ARM64"; Shotcut 26.11.15 win_ARM build, reads the same PNGs/MP3s/MP4s/SRT).
+As a last resort, the final video can be assembled directly from raw clips with ffmpeg.
 
 ## Clipchamp workflow (about 30–45 min)
 
