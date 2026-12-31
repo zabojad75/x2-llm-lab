@@ -8,6 +8,7 @@ Channel about **local AI on Snapdragon X2 Elite**. Everything here is derived fr
 content/youtube/
 ├── README.md                     ← this file
 ├── ASSISTANCE-NEEDED.md          ← decisions + footage/voice items needed from you
+├── PRODUCTION-NOTES.md           ← single-file record: tools, pipeline, decisions, state, next steps
 ├── channel/
 │   ├── positioning.md            ← name, promise, audience, format, backlog, trailer script, About text
 │   ├── editing-guide.md          ← editor choice (Clipchamp, native ARM64), local TTS/draft workflow
