@@ -11,8 +11,12 @@
 - **Draft video rendered locally** (ffmpeg 7.0.2 static ARM64 installed at `~/.local/bin`):
   `ep01-faster-local-ai/draft/animatic_ep01_michael.mp4` — 8:57, 1080p30, all 33 card/chart cuts
   timed to the voiceover, −16 LUFS. No screen recordings yet.
-- **Editor chosen: Clipchamp** — already installed on this laptop as a native ARM64 app (free 1080p
-  export, captions). Full workflow + alternatives in `channel/editing-guide.md`.
+- **Editor:** Clipchamp is installed natively (ARM64), but if it refuses MP4 imports use the staged
+  Windows copy `C:\Users\fabie\Videos\X2LLMLab_EP01\` (WSL paths can break the Store file picker)
+  and the conservative re-encode `draft/animatic_ep01_michael_clipchamp.mp4`. A **native ARM64
+  Shotcut 26.11.15** portable is installed at `C:\Users\fabie\Apps\Shotcut-ARM64\Shotcut\shotcut.exe`
+  (desktop shortcut "Shotcut ARM64") as a guaranteed-working fallback. Full workflow in
+  `channel/editing-guide.md`.
 - **Thumbnails proposed (3 variants, 1280×720, 2× rendered)**:
   - `thumb-a.png` — "FASTER QWEN / USING THE NPU" + "−49% wall time · same quality" *(direct ask, recommended)*
   - `thumb-b.png` — "2.5h → 1h 19m / SAME QUALITY ✓" + chip motif (number story)
